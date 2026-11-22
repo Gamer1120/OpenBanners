@@ -1,6 +1,11 @@
 FROM node:24-alpine
 
-RUN apk add --no-cache nginx su-exec
+# CI passes a new value on every run, so this layer is never reused from the build cache
+# and each image gets Alpine's latest security fixes (e.g. nginx 1.30.7 for nginx2shell).
+ARG APK_CACHE_BUST=
+RUN echo "apk cache bust: ${APK_CACHE_BUST}" \
+  && apk upgrade --no-cache \
+  && apk add --no-cache nginx su-exec
 
 COPY docker/nginx.conf /etc/nginx/http.d/default.conf
 COPY docker/entrypoint.sh /usr/local/bin/openbanners-entrypoint

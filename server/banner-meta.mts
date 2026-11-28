@@ -6,6 +6,11 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { DEFAULT_IMAGE, isKnownPath, matchPage, SITE_ORIGIN as PAGE_ORIGIN, staticPreview } from "./page-meta.mjs";
+import { createPlanImageRenderer, MAX_PREVIEW_BANNERS, PLAN_IMAGE_HEIGHT, PLAN_IMAGE_WIDTH } from "./plan-preview-image.mts";
+
+const PLAN_ID = /^[A-Za-z0-9_-]{22}$/;
+const PLAN_IMAGE_PREFIX = "/_openbanners/plan-preview/";
+const PLAN_IMAGE_NAME = /^([A-Za-z0-9_-]{22})\.jpg$/;
 
 export const SITE_ORIGIN = "https://openbanners.org";
 const SITE_NAME = "OpenBanners";
@@ -46,6 +51,7 @@ type BannerMetadata = {
   url: string;
   // "" = no image: pages without a picture of their own get a text-only preview.
   image: string;
+  imageDetails?: { width: number; height: number; alt: string; mimeType?: string };
   type?: "website" | "article";
   // Bannergress says the banner doesn't exist: status 404 and noindex.
   notFound?: boolean;
@@ -108,9 +114,10 @@ export function slimPlan(plan: Record<string, unknown>): Record<string, unknown>
   return {
     title: slimText(plan.title),
     readOnly: plan.readOnly === true,
+    viewId: slimText(plan.viewId),
     // The preview only counts items and done items.
     items: items.map((item) => ({ done: isPlainObject(item) && item.done === true })),
-    banners: banners.slice(0, 3).map(slimText),
+    banners: banners.slice(0, MAX_PREVIEW_BANNERS).map(slimText),
     bannerCount: banners.length,
   };
 }
@@ -216,12 +223,11 @@ export function injectMetadata(html: string, metadata: BannerMetadata): string {
   const description = escapeHtml(metadata.description);
   const url = escapeHtml(metadata.url);
   const image = escapeHtml(metadata.image);
-  // Image tags right after og:url, with the matching Twitter card size. The
-  // site's own card (DEFAULT_IMAGE) also gets its size and alt text; banner
-  // and plan pictures come in any size.
-  const isDefaultImage = metadata.image === DEFAULT_IMAGE.url;
-  const imageDetails = isDefaultImage
-    ? `\n<meta property="og:image:width" content="${DEFAULT_IMAGE.width}" />\n<meta property="og:image:height" content="${DEFAULT_IMAGE.height}" />\n<meta property="og:image:alt" content="${escapeHtml(DEFAULT_IMAGE.alt)}" />\n<meta name="twitter:image:alt" content="${escapeHtml(DEFAULT_IMAGE.alt)}" />`
+  // Put the structured image tags immediately after their og:image.
+  const details: BannerMetadata["imageDetails"] = metadata.imageDetails ?? (metadata.image === DEFAULT_IMAGE.url ? DEFAULT_IMAGE : undefined);
+  const imageDetails = details
+    ? `\n<meta property="og:image:width" content="${details.width}" />\n<meta property="og:image:height" content="${details.height}" />\n<meta property="og:image:alt" content="${escapeHtml(details.alt)}" />\n<meta name="twitter:image:alt" content="${escapeHtml(details.alt)}" />`
+      + (details.mimeType ? `\n<meta property="og:image:type" content="${details.mimeType}" />` : "")
     : "";
   const afterUrl = (image
     ? `\n<meta property="og:image" content="${image}" />${imageDetails}\n<meta name="twitter:image" content="${image}" />`
@@ -267,6 +273,7 @@ export function createBannerMetaServer(options: BannerMetaServerOptions = {}) {
     ?? (normalizeText(process.env.OPENBANNERS_INDEX_HTML) || DEFAULT_INDEX_HTML_PATH);
   const fetchImpl = options.fetchImpl ?? fetch;
   const now = options.now ?? Date.now;
+  const renderPlanImage = createPlanImageRenderer(fetchImpl, now);
   const cache = new Map<string, CacheEntry>();
   const jsonCache = new Map<string, JsonCacheEntry>();
   const plansApi = (options.plansApi ?? (normalizeText(process.env.OPENBANNERS_PLANS_API) || DEFAULT_PLANS_API)).replace(/\/+$/, "");
@@ -382,11 +389,12 @@ export function createBannerMetaServer(options: BannerMetaServerOptions = {}) {
     return staleBanner !== null ? Promise.resolve(staleBanner) : pending;
   }
 
-  // Places and plans: fetched like banners (fresh for 15 minutes, stale when the source fails).
+  // Metadata lookups use route-specific TTLs. Only catalog data can be served stale.
   async function fetchJson(
     url: string,
     ttlMs: number,
     slim: (value: Record<string, unknown>) => Record<string, unknown>,
+    allowStale = true,
   ): Promise<Record<string, unknown> | null> {
     const entry = jsonCache.get(url);
     if (entry !== undefined && now() - entry.storedAt <= ttlMs) {
@@ -398,9 +406,13 @@ export function createBannerMetaServer(options: BannerMetaServerOptions = {}) {
         redirect: "manual",
         signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
       });
+      if (!allowStale && (apiResponse.status === 404 || apiResponse.status === 410)) {
+        jsonCache.delete(url);
+        return null;
+      }
       const raw: unknown = apiResponse.status === 200 ? await apiResponse.json() : null;
       if (!isPlainObject(raw)) {
-        return entry?.value ?? null;
+        return allowStale ? entry?.value ?? null : null;
       }
       const value = slim(raw);
       jsonCache.delete(url);
@@ -414,8 +426,38 @@ export function createBannerMetaServer(options: BannerMetaServerOptions = {}) {
       }
       return value;
     } catch {
-      return entry?.value ?? null;
+      return allowStale ? entry?.value ?? null : null;
     }
+  }
+
+  async function loadPlanPreview(planId: string, requireReadOnly = false) {
+    if (!PLAN_ID.test(planId)) return null;
+    // A plan id is a capability, not public catalog data. Don't serve a stale
+    // plan after the plan service stops returning it.
+    const plan = await fetchJson(`${plansApi}/plans/${planId}`, 60_000, slimPlan, false);
+    if (!plan || (requireReadOnly && plan.readOnly !== true)) return null;
+    const bannerIds = Array.isArray(plan.banners) ? plan.banners.map(normalizeText).filter(Boolean) : [];
+    const banners = (await Promise.all(bannerIds.map(fetchBanner))).filter((banner): banner is Banner => banner !== null);
+    const pictures = banners.map((banner) => toAbsoluteImageUrl(banner.picture)).filter(Boolean);
+    return { plan, banners, pictures };
+  }
+
+  async function sendPlanImage(planId: string, response: ServerResponse, request: IncomingMessage) {
+    const data = await loadPlanPreview(planId, true);
+    const image = data && await renderPlanImage(data.pictures);
+    if (!image) {
+      response.writeHead(404, { "Cache-Control": "no-store" });
+      response.end();
+      return;
+    }
+    response.writeHead(200, {
+      "Content-Type": "image/jpeg",
+      "Content-Length": image.length,
+      "Cache-Control": "private, no-store",
+      "X-Content-Type-Options": "nosniff",
+      "X-Robots-Tag": "noindex",
+    });
+    response.end(request.method === "HEAD" ? undefined : image);
   }
 
   const withPrefix = (prefix: unknown, title: string) => (typeof prefix === "string" && prefix ? `${prefix}: ${title}` : title);
@@ -463,26 +505,33 @@ export function createBannerMetaServer(options: BannerMetaServerOptions = {}) {
     }
 
     if (page.kind === "plan") {
-      const plan = await fetchJson(`${plansApi}/plans/${encodeURIComponent(params.planId)}`, 60 * 1000, slimPlan);
-      if (plan === null) {
-        return base;
-      }
+      const data = await loadPlanPreview(params.planId);
+      if (data === null) return base;
+      const { plan, banners, pictures } = data;
       const items = Array.isArray(plan.items) ? plan.items.filter(isPlainObject) : [];
-      const bannerIds = Array.isArray(plan.banners) ? plan.banners.map(normalizeText).filter(Boolean) : [];
-      const banners = (await Promise.all(bannerIds.slice(0, 3).map((id) => fetchBanner(id)))).filter((banner): banner is Banner => banner !== null);
       const done = items.filter((item) => item.done === true).length;
       const titles = banners.map((banner) => normalizeText(banner.title)).filter(Boolean);
       const parts = [
         `${items.length} ${items.length === 1 ? "mission" : "missions"} planned`,
         done ? `${done} done` : "",
-        titles.length ? `from ${titles.join(", ")}${Math.max(bannerIds.length, toFiniteNumber(plan.bannerCount) ?? 0) > titles.length ? " and more" : ""}` : "",
+        titles.length ? `from ${titles.join(", ")}${(toFiniteNumber(plan.bannerCount) ?? 0) > titles.length ? " and more" : ""}` : "",
       ].filter(Boolean);
-      const picture = banners.find((banner) => normalizeText(banner.picture) !== "");
+      // Never put the edit capability in the subordinate image URL.
+      const viewId = plan.readOnly === true ? params.planId : normalizeText(plan.viewId);
+      const collage = PLAN_ID.test(viewId) && await renderPlanImage(pictures);
       return {
         ...base,
         title: normalizeText(plan.title) || base.title,
         description: `Mission Day plan: ${parts.join(", ")}.${plan.readOnly === true ? " View only." : ""}`,
-        image: picture ? toAbsoluteImageUrl(picture.picture) : base.image,
+        image: collage
+          ? `${SITE_ORIGIN}${PLAN_IMAGE_PREFIX}${viewId}.jpg`
+          : pictures[0] ?? base.image,
+        imageDetails: collage ? {
+          width: PLAN_IMAGE_WIDTH,
+          height: PLAN_IMAGE_HEIGHT,
+          alt: "Banner artwork from this Mission Day plan",
+          mimeType: "image/jpeg",
+        } : undefined,
       };
     }
 
@@ -499,6 +548,18 @@ export function createBannerMetaServer(options: BannerMetaServerOptions = {}) {
     if (request.method !== "GET" && request.method !== "HEAD") {
       response.writeHead(405, { Allow: "GET, HEAD" });
       response.end();
+      return;
+    }
+
+    const path = (request.url ?? "").split("?", 1)[0];
+    if (path.startsWith(PLAN_IMAGE_PREFIX)) {
+      const imageMatch = PLAN_IMAGE_NAME.exec(path.slice(PLAN_IMAGE_PREFIX.length));
+      if (imageMatch) {
+        await sendPlanImage(imageMatch[1], response, request);
+      } else {
+        response.writeHead(404, { "Cache-Control": "no-store" });
+        response.end();
+      }
       return;
     }
 

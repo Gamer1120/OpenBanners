@@ -3,6 +3,7 @@ import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import sharp from "sharp";
 
 import {
   bannerIdFromRequestUrl,
@@ -370,6 +371,7 @@ test("the preview cache keeps only what a plan preview counts", () => {
   const slim = slimPlan({
     title: "Day out",
     readOnly: true,
+    viewId: "mock-view",
     secret: "should not be kept",
     items: [{ done: true, notes: "n".repeat(5000) }, { done: false }, "junk"],
     banners: ["a", "b", "c", "d", "e"],
@@ -377,8 +379,144 @@ test("the preview cache keeps only what a plan preview counts", () => {
   assert.deepEqual(slim, {
     title: "Day out",
     readOnly: true,
+    viewId: "mock-view",
     items: [{ done: true }, { done: false }, { done: false }],
     banners: ["a", "b", "c"],
     bannerCount: 5,
   });
+});
+
+const previewAgents = ["TelegramBot (like TwitterBot)", "WhatsApp/2.24.1"];
+const viewId = "SyntheticPlanView00001";
+const editId = "SyntheticPlanEdit00001";
+const singleId = "SyntheticPlanView00002";
+const imagePath = `/_openbanners/plan-preview/${viewId}.jpg`;
+
+async function createArtwork(background: string) {
+  return sharp({ create: { width: 480, height: 240, channels: 3, background } }).png().toBuffer();
+}
+
+function imageUrl(html: string) {
+  const matches = [...html.matchAll(/<meta property="og:image" content="([^"]+)"/g)];
+  assert.equal(matches.length, 1);
+  return new URL(matches[0][1]);
+}
+
+test("Telegram and WhatsApp get an ordered raster collage for edit and read-only plan links", async (t) => {
+  const red = await createArtwork("red");
+  const blue = await createArtwork("blue");
+  const green = await createArtwork("lime");
+  let now = 0;
+  let pictureRequests = 0;
+  let deleted = false;
+  const base = await startServer(t, async (url, options) => {
+    const { pathname } = new URL(String(url));
+    switch (pathname.split("/").at(-1)) {
+      case viewId:
+      case editId:
+        return deleted ? jsonResponse({}, 404) : jsonResponse({
+          title: "Synthetic walk", viewId, readOnly: pathname.endsWith(viewId),
+          banners: ["mock-red", "mock-blue", "mock-green", "outside-preview-budget"], items: [{ done: true }, {}],
+        });
+      case "mock-red":
+      case "mock-blue":
+      case "mock-green": {
+        const id = pathname.split("/").at(-1)!;
+        return jsonResponse({ id, title: id, picture: `/bnrs/pictures/art-${id}` });
+      }
+      case "art-mock-red":
+      case "art-mock-blue":
+      case "art-mock-green": {
+        assert.equal(options?.redirect, "error");
+        pictureRequests++;
+        return new Response(pathname.endsWith("red") ? red : pathname.endsWith("blue") ? blue : green);
+      }
+      default:
+        assert.fail(`Unexpected upstream request: ${url}`);
+    }
+  }, () => now);
+
+  for (const agent of previewAgents) {
+    const headers = { "User-Agent": agent };
+    for (const id of [viewId, editId]) {
+      const response = await fetch(`${base}/planner/${id}`, { headers });
+      assert.equal(response.status, 200);
+      const html = await response.text();
+      assert.match(html, /og:title" content="Synthetic walk"/);
+      assert.match(html, /2 missions planned, 1 done, from mock-red, mock-blue, mock-green and more\./);
+      assert.equal(html.includes("View only."), id === viewId);
+      assert.match(html, new RegExp(`og:url" content="https://openbanners.org/planner/${id}"`));
+      assert.match(html, /og:image:width" content="1200"/);
+      assert.match(html, /og:image:height" content="630"/);
+      assert.match(html, /og:image:type" content="image\/jpeg"/);
+      const url = imageUrl(html);
+      assert.equal(url.href, `https://openbanners.org${imagePath}`);
+      assert.ok(html.includes(`name="twitter:image" content="${url.href}"`));
+
+      const image = await fetch(`${base}${url.pathname}`, { headers });
+      assert.equal(image.status, 200);
+      assert.equal(image.headers.get("content-type"), "image/jpeg");
+      assert.equal(image.headers.get("cache-control"), "private, no-store");
+      const bytes = Buffer.from(await image.arrayBuffer());
+      assert.equal(Number(image.headers.get("content-length")), bytes.length);
+      assert.ok(bytes.length < 280_000);
+      const { format, width, height } = await sharp(bytes).metadata();
+      assert.deepEqual({ format, width, height }, { format: "jpeg", width: 1200, height: 630 });
+      const pixels = await sharp(bytes).removeAlpha().raw().toBuffer();
+      for (const [x, channel] of [[210, 0], [600, 2], [990, 1]]) {
+        const rgb = pixels.subarray((315 * width! + x) * 3, (315 * width! + x) * 3 + 3);
+        assert.ok(rgb[channel] > 235 && [...rgb].every((value, i) => i === channel || value < 20));
+      }
+      const head = await fetch(`${base}${url.pathname}`, { method: "HEAD", headers });
+      assert.equal(head.status, 200);
+      assert.equal(head.headers.get("content-length"), String(bytes.length));
+      assert.equal((await head.arrayBuffer()).byteLength, 0);
+    }
+  }
+  assert.equal(pictureRequests, 3, "both crawlers reuse the same cached collage");
+  assert.equal((await fetch(`${base}/_openbanners/plan-preview/${editId}.jpg`)).status, 404);
+  deleted = true;
+  now += 60_001;
+  assert.equal((await fetch(`${base}${imagePath}`)).status, 404, "deleted plans no longer serve a cached image");
+});
+
+test("Telegram and WhatsApp retain the original single-banner image", async (t) => {
+  const red = await createArtwork("red");
+  let artworkFetches = 0;
+  const base = await startServer(t, async (url) => {
+    const { pathname } = new URL(String(url));
+    if (pathname.endsWith(`/plans/${singleId}`)) return jsonResponse({ title: "Synthetic single", banners: ["mock-red"], items: [], readOnly: true });
+    if (pathname === "/bnrs/mock-red") return jsonResponse({ id: "mock-red", title: "Scarlet banner", picture: "/bnrs/pictures/art-red" });
+    artworkFetches++;
+    return new Response(red, { headers: { "Content-Type": "image/png" } });
+  });
+  for (const agent of previewAgents) {
+    const response = await fetch(`${base}/planner/${singleId}`, { headers: { "User-Agent": agent } });
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.match(html, /og:title" content="Synthetic single"/);
+    assert.doesNotMatch(html, /og:image:width/);
+    assert.equal(imageUrl(html).href, "https://api.bannergress.com/bnrs/pictures/art-red");
+  }
+  assert.equal(artworkFetches, 0, "the original single image is fetched directly by chat clients, not recomposed");
+});
+
+test("a failed picture falls back to existing artwork, and an unknown image is not the SPA shell", async (t) => {
+  const red = await createArtwork("red");
+  const base = await startServer(t, async (url) => {
+    const { pathname } = new URL(String(url));
+    if (pathname.endsWith(`/plans/${viewId}`)) return jsonResponse({ banners: ["mock-red", "mock-missing", "mock-other"], readOnly: true });
+    if (pathname === "/bnrs/mock-red") return jsonResponse({ id: "mock-red", picture: "/bnrs/pictures/art-red" });
+    if (pathname === "/bnrs/mock-missing") return jsonResponse({ id: "mock-missing", picture: "/bnrs/pictures/art-missing" });
+    if (pathname === "/bnrs/mock-other") return jsonResponse({ id: "mock-other", picture: "https://unapproved.example/photo.png" });
+    if (pathname === "/bnrs/pictures/art-red") return new Response(red);
+    return jsonResponse({}, 404);
+  });
+  const html = await fetch(`${base}/planner/${viewId}`, { headers: { "User-Agent": previewAgents[0] } }).then((r) => r.text());
+  assert.equal(imageUrl(html).href, "https://api.bannergress.com/bnrs/pictures/art-red");
+  for (const path of [imagePath, "/_openbanners/plan-preview/invalid.jpg"]) {
+    const response = await fetch(`${base}${path}`);
+    assert.equal(response.status, 404);
+    assert.equal(await response.text(), "");
+  }
 });

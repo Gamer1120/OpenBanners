@@ -23,6 +23,9 @@ import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import SecurityRoundedIcon from "@mui/icons-material/SecurityRounded";
 import BannerTogetherHeader from "./BannerTogetherHeader";
 import { BannerTile } from "./BannerWall";
+import SortingButtons from "./SortingButtons";
+import { DEFAULT_BANNER_FILTERS, countActiveBannerFilters } from "../bannerFilters";
+import { sortAndFilterRoomResults } from "../bannerTogetherResults";
 import BannerTogetherGroupComparisonBuilder from "./BannerTogetherGroupComparisonBuilder";
 import {
   BANNERGRESS_AUTH_REQUEST_EVENT,
@@ -67,6 +70,8 @@ import { createBannerTogetherPeerMeshSession } from "../bannerTogetherPeerMesh";
 import { getLanguage, t, tk, tn } from "../i18n";
 
 const RESULT_PAGE_SIZE = 24;
+const ROOM_SORT_OPTIONS = ["A-Z", "Distance", "Nr. of Missions", "Efficiency"];
+const DEFAULT_ROOM_SORT = { option: "A-Z", order: "ASC" };
 const MAX_ROOM_PARTICIPANTS = 8;
 const ROOM_MAX_AGE_MS = 4 * 60 * 60 * 1000;
 const CACHE_WRITE_WARNING = tk(
@@ -268,6 +273,8 @@ export default function BannerTogetherLivePage({ placeId, roomId = null }) {
   const [cacheWarning, setCacheWarning] = useState("");
   const [clauses, setClauses] = useState([]);
   const [visibleResultCount, setVisibleResultCount] = useState(RESULT_PAGE_SIZE);
+  const [resultFilters, setResultFilters] = useState(DEFAULT_BANNER_FILTERS);
+  const [resultSort, setResultSort] = useState(DEFAULT_ROOM_SORT);
   const [cacheAgeNow, setCacheAgeNow] = useState(() => Date.now());
   const sessionRef = useRef(null);
   const skipReconnectRef = useRef(null);
@@ -1013,11 +1020,29 @@ export default function BannerTogetherLivePage({ placeId, roomId = null }) {
       };
     }
   }, [access, catalog, catalogStatus, clauses, comparisonParticipants]);
-  const visibleResults = comparison.results.slice(0, visibleResultCount);
+  const filteredResults = useMemo(
+    () => sortAndFilterRoomResults(comparison.results, resultFilters, resultSort),
+    [comparison.results, resultFilters, resultSort]
+  );
+  const visibleResults = filteredResults.slice(0, visibleResultCount);
+
+  const handleResultSort = (option) => {
+    setResultSort((current) => ({
+      option,
+      order: current.option === option
+        ? current.order === "ASC" ? "DESC" : "ASC"
+        : option === "A-Z" ? "ASC" : "DESC",
+    }));
+  };
+
+  useEffect(() => {
+    setResultFilters(DEFAULT_BANNER_FILTERS);
+    setResultSort(DEFAULT_ROOM_SORT);
+  }, [placeId, roomId]);
 
   useEffect(() => {
     setVisibleResultCount(RESULT_PAGE_SIZE);
-  }, [clauses, participantSignature, roomId]);
+  }, [clauses, participantSignature, roomId, resultFilters, resultSort]);
 
   const persistAccess = (
     response,
@@ -1923,6 +1948,20 @@ export default function BannerTogetherLivePage({ placeId, roomId = null }) {
             {t("Matching banners")}
           </Typography>
 
+          {comparison.results.length > 0 ? (
+            <Box sx={{ mb: 2 }}>
+              <SortingButtons
+                handleSort={handleResultSort}
+                sortOption={resultSort.option}
+                sortOrder={resultSort.order}
+                sortOptions={ROOM_SORT_OPTIONS}
+                bannerFilters={resultFilters}
+                onBannerFiltersChange={setResultFilters}
+                showListStateFilters={false}
+              />
+            </Box>
+          ) : null}
+
           {comparison.missingMatchingCatalogCount > 0 ? (
             <Alert severity="warning" sx={{ mb: 2, maxWidth: 960 }}>
               {tn(
@@ -1946,6 +1985,22 @@ export default function BannerTogetherLivePage({ placeId, roomId = null }) {
               {comparison.missingMatchingCatalogCount > 0
                 ? t("No matching catalog cards are available.")
                 : t("No banners match this comparison.")}
+            </Alert>
+          ) : filteredResults.length === 0 ? (
+            <Alert
+              severity="info"
+              sx={{ maxWidth: 960 }}
+              action={countActiveBannerFilters(resultFilters) > 0 ? (
+                <Button color="inherit" onClick={() => setResultFilters(DEFAULT_BANNER_FILTERS)}>
+                  {t("Reset")}
+                </Button>
+              ) : (
+                <Button color="inherit" onClick={() => setResultFilters({ ...DEFAULT_BANNER_FILTERS, showOfflineBanners: true })}>
+                  {t("Show offline banners")}
+                </Button>
+              )}
+            >
+              {t("No banners matched this selection.")}
             </Alert>
           ) : (
             <div className="bt-grid" role="list" aria-label={t("Matching banners")}>
@@ -1976,14 +2031,14 @@ export default function BannerTogetherLivePage({ placeId, roomId = null }) {
             </div>
           )}
 
-          {visibleResultCount < comparison.results.length ? (
+          {visibleResultCount < filteredResults.length ? (
             <Button
               variant="outlined"
               onClick={() =>
                 setVisibleResultCount((currentValue) =>
                   Math.min(
                     currentValue + RESULT_PAGE_SIZE,
-                    comparison.results.length
+                    filteredResults.length
                   )
                 )
               }

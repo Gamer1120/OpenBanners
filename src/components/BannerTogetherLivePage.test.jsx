@@ -641,8 +641,8 @@ test("leaves the ephemeral room and clears local access", async () => {
   expect(loadBannerTogetherLiveAccess({ roomId: ROOM_ID, placeId: PLACE_ID })).toBeNull();
 });
 
-async function joinAsGuest() {
-  mocks.fetchMembership.mockResolvedValue(membership({ todo: ["shared"] }));
+async function joinAsGuest(ownMembership = membership({ todo: ["shared"] })) {
+  mocks.fetchMembership.mockResolvedValue(ownMembership);
   const inviteHash = createBannerTogetherLiveInviteHash({
     roomSecret: ROOM_SECRET,
   });
@@ -758,4 +758,66 @@ test("falls back to You / Participant labels for accounts without an agent name"
   expect(
     await screen.findByText(`Participant ${PEER_ONE_ID.slice(0, 4)} - sharing`)
   ).toBeInTheDocument();
+});
+
+test("sorts and filters an active room locally without changing matches or sharing", async () => {
+  authenticate();
+  const catalog = [
+    { id: "alpha", title: "Alpha", lengthMeters: 4000, numberOfMissions: 18, numberOfDisabledMissions: 0 },
+    { id: "beta", title: "Beta", lengthMeters: 3000, numberOfMissions: 12, numberOfDisabledMissions: 1 },
+    { id: "delta", title: "Delta", lengthMeters: 1000, numberOfMissions: 6, numberOfDisabledMissions: 6 },
+    { id: "gamma", title: "Gamma", lengthMeters: 5000, numberOfMissions: 24 },
+    { id: "omega", title: "Omega" },
+  ];
+  const sharedLists = membership({ todo: [...catalog.map(({ id }) => id), "missing"] });
+  mocks.fetchCatalog.mockResolvedValue(catalog);
+  mocks.decryptSnapshot.mockResolvedValue({ ...sharedLists, agentName: "AgentOne" });
+  await joinAsGuest(sharedLists);
+  await act(async () => {
+    sessionOptions.onParticipantState({ participantId: PEER_ONE_ID, state: "connected" });
+    await sessionOptions.onSnapshot({ participantId: PEER_ONE_ID, sequence: 1, envelope: ENVELOPE });
+  });
+
+  const titles = () => [...screen.getByRole("list", { name: "Matching banners" }).querySelectorAll("a")]
+    .map((link) => catalog.find(({ id }) => link.getAttribute("href") === `/banner/${id}`)?.title);
+  const openFilters = () => fireEvent.click(screen.getByRole("button", { name: /^Filters/ }));
+  const closeMenu = () => fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+  const chooseSort = async (option) => {
+    fireEvent.click(screen.getByRole("button", { name: /^Sort:/ }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: option }));
+  };
+
+  await screen.findByText("Alpha");
+  expect(titles()).toEqual(["Alpha", "Gamma", "Omega"]);
+  expect(screen.getByText(/1 shared list entry matches this comparison but cannot be shown/)).toBeInTheDocument();
+  expect(screen.getByText("5 banners")).toBeInTheDocument();
+
+  openFilters();
+  const showOffline = await screen.findByRole("checkbox", { name: "Show offline banners" });
+  expect(showOffline).not.toBeChecked();
+  fireEvent.click(showOffline);
+  fireEvent.click(screen.getByRole("button", { name: "< 5 km" }));
+  fireEvent.click(screen.getByRole("button", { name: "12+" }));
+  closeMenu();
+  await chooseSort("Distance");
+  expect(titles()).toEqual(["Alpha", "Beta"]);
+  await chooseSort("Distance");
+  expect(titles()).toEqual(["Beta", "Alpha"]);
+  expect(screen.getByRole("button", { name: "Sort: Shortest first" })).toBeVisible();
+
+  openFilters();
+  await screen.findByRole("checkbox", { name: "Show offline banners" });
+  fireEvent.click(screen.getByRole("button", { name: "< 5 km" }));
+  fireEvent.click(screen.getByRole("button", { name: "12+" }));
+  // Switching to custom distance lets this viewer filter out every card.
+  fireEvent.click(screen.getByRole("group", { name: "Distance" }).querySelector("button:last-child"));
+  fireEvent.change(screen.getByRole("spinbutton", { name: "Maximum km" }), { target: { value: "1" } });
+  closeMenu();
+  expect(screen.getByText("No banners matched this selection.")).toBeInTheDocument();
+  expect(screen.getByText("5 banners")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+  expect(titles()).toEqual(["Alpha", "Gamma", "Omega"]);
+  expect(screen.getByRole("button", { name: "Sort: Shortest first" })).toBeVisible();
+  expect(mocks.fetchCatalog).toHaveBeenCalledTimes(1);
+  expect(session.publishSnapshot).not.toHaveBeenCalled();
 });

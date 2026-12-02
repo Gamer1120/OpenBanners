@@ -5,7 +5,7 @@
   "packageManager": "yarn@1.22.22",
   "dependencies": {
     "@emotion/react": "^11.11.1",
-    "@emotion/styled": "^11.11.0",
+    "@emotion/styled": "^11.14.1",
     "@mui/icons-material": "^5.11.16",
     "@mui/material": "^5.13.4",
     "font-awesome": "^4.7.0",

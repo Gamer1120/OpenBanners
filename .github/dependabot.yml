@@ -1,31 +1,43 @@
-# Batch routine updates weekly. The cooldown is release age; security PRs bypass it.
+# Use explicit per-updater schedules and groups: hosted runs used neither the
+# schedule nor grouping from multi-ecosystem-groups. Cooldown is release age.
 version: 2
-multi-ecosystem-groups:
-  weekly-dependencies:
-    schedule:
-      interval: weekly
-      day: monday
-      time: 09:00
-      timezone: Europe/Amsterdam
 updates:
 - package-ecosystem: npm
   directory: /
   cooldown:
     default-days: 7
-  patterns:
-  - '*'
-  multi-ecosystem-group: weekly-dependencies
+  schedule:
+    interval: weekly
+    day: monday
+    time: '09:00'
+    timezone: Europe/Amsterdam
+  groups:
+    weekly-dependencies:
+      applies-to: version-updates
+      patterns: ['*']
 - package-ecosystem: npm
   directory: /server
   cooldown:
     default-days: 7
-  patterns:
-  - '*'
-  multi-ecosystem-group: weekly-dependencies
+  schedule:
+    interval: weekly
+    day: monday
+    time: '09:00'
+    timezone: Europe/Amsterdam
+  groups:
+    weekly-dependencies:
+      applies-to: version-updates
+      patterns: ['*']
 - package-ecosystem: github-actions
   directory: /
   cooldown:
     default-days: 7
-  patterns:
-  - '*'
-  multi-ecosystem-group: weekly-dependencies
+  schedule:
+    interval: weekly
+    day: monday
+    time: '09:00'
+    timezone: Europe/Amsterdam
+  groups:
+    weekly-dependencies:
+      applies-to: version-updates
+      patterns: ['*']

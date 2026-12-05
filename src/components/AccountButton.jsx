@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { AccountCircleOutlined } from "@mui/icons-material";
 import { t } from "../i18n";
 
@@ -65,11 +66,24 @@ function measureRoom(button) {
   return bar.clientWidth - horizontalExtra(barStyle, "padding") - others;
 }
 
+// Only link a name that can round-trip through the author route as one segment.
+function agentPath(name) {
+  if (!name || name === "." || name === ".." || /[/\\]|%2f/i.test(name)) {
+    return null;
+  }
+
+  try {
+    return `/agent/${encodeURIComponent(name)}`;
+  } catch {
+    return null;
+  }
+}
+
 // Signed-in indicator in the top bar: "Signed in as <agent>" when it fits,
 // otherwise just the agent name (cut with "…" if even that is too wide).
 // Without a known agent name: person icon + "Signed in". The full text is
 // always the tooltip and the accessible name.
-export default function AccountButton({ agentName, title, onClick }) {
+export default function AccountButton({ agentName, title }) {
   const buttonRef = useRef(null);
   const measureRef = useRef(null);
   const [showLong, setShowLong] = useState(true);
@@ -128,14 +142,15 @@ export default function AccountButton({ agentName, title, onClick }) {
     };
   }, [longLabel]);
 
+  const to = agentPath(agentName);
+  const AccountControl = to ? Link : "span";
+
   return (
-    <button
+    <AccountControl
       ref={buttonRef}
-      type="button"
+      {...(to ? { to, "aria-label": title } : {})}
       className={`btn tonal sl ob-account${agentName ? "" : " no-name"}`}
       title={title}
-      aria-label={title}
-      onClick={onClick}
     >
       {agentName ? (
         <>
@@ -159,6 +174,6 @@ export default function AccountButton({ agentName, title, onClick }) {
           <span className="ob-account-label">{t("Signed in")}</span>
         </>
       )}
-    </button>
+    </AccountControl>
   );
 }

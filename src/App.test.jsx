@@ -1828,7 +1828,7 @@ test("top menu shows the signed-in button when bannergress auth is stored locall
   );
 
   expect(
-    await screen.findByRole("button", { name: /signed in with bannergress/i }, { timeout: 3000 })
+    await screen.findByText("Signed in", { exact: true }, { timeout: 3000 })
   ).toBeInTheDocument();
   await waitFor(() => expect(syncSpy).toHaveBeenCalledTimes(1));
 });
@@ -1868,7 +1868,7 @@ test("top menu does not duplicate Banner Together list loading", async () => {
   );
 
   expect(
-    await screen.findByRole("button", { name: /signed in with bannergress/i }, { timeout: 3000 })
+    await screen.findByText("Signed in", { exact: true }, { timeout: 3000 })
   ).toBeInTheDocument();
   await new Promise((resolve) => setTimeout(resolve, 0));
   expect(syncSpy).not.toHaveBeenCalled();

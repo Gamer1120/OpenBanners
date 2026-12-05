@@ -97,7 +97,7 @@ export default function TopMenu({
   const isSignedIn = Boolean(authStatus?.authenticated);
   // Agent name for the signed-in indicator: cached Bannergress /user agent
   // name, fetched again when missing or old (the tokens don't carry it).
-  const displayName = useBannergressDisplayName(isSignedIn);
+  const displayName = useBannergressDisplayName(isSignedIn, { verifiedOnly: true });
 
   const handleRerouterClick = () => {
     if (typeof onRerouterClick === "function") {
@@ -511,7 +511,6 @@ export default function TopMenu({
             <AccountButton
               agentName={agentName}
               title={authButtonTitle}
-              onClick={handleAuthButtonClick}
             />
           ) : (
             <button

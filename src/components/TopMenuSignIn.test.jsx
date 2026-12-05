@@ -1,7 +1,7 @@
 import React from "react";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useParams } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import TopMenu from "./TopMenu";
 import { BANNERGRESS_AUTH_PENDING_STORAGE_KEY, BANNERGRESS_AUTH_STORAGE_KEY } from "../bannergressSync";
@@ -16,6 +16,28 @@ const DESKTOP = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like
 
 function setUserAgent(value) {
   Object.defineProperty(window.navigator, "userAgent", { configurable: true, get: () => value });
+}
+
+function storeSession(claims = {}) {
+  const payload = btoa(JSON.stringify({ iss: "https://login.example", sub: "user-1", ...claims }))
+    .replace(/=+$/, "")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_");
+  window.localStorage.setItem(
+    BANNERGRESS_AUTH_STORAGE_KEY,
+    JSON.stringify({
+      accessToken: `h.${payload}.s`,
+      refreshToken: "test-refresh-token",
+      accessExpiresAt: Date.now() + 5 * 60 * 1000,
+      refreshExpiresAt: Date.now() + 30 * 60 * 1000,
+      updatedAt: Date.now(),
+    })
+  );
+}
+
+function AgentPage() {
+  const { agentName } = useParams();
+  return <h1>Banners by {agentName}</h1>;
 }
 
 async function renderMenu() {
@@ -38,6 +60,7 @@ describe("sign-in button", () => {
   afterEach(() => {
     setUserAgent(originalUserAgent);
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
     window.localStorage.clear();
     __setCatalogForTests("en", {});
   });
@@ -81,72 +104,59 @@ describe("sign-in button", () => {
     await waitFor(() => expect(popup.location.href).toContain("login.bannergress.com"));
   });
 
-  it("shows the agent name from Bannergress when signed in", async () => {
-    const payload = btoa(JSON.stringify({ iss: "https://login.example", sub: "user-1" }))
-      .replace(/=+$/, "")
-      .replace(/\+/g, "-")
-      .replace(/\//g, "_");
-    window.localStorage.setItem(
-      BANNERGRESS_AUTH_STORAGE_KEY,
-      JSON.stringify({
-        accessToken: `h.${payload}.s`,
-        refreshToken: "test-refresh-token",
-        accessExpiresAt: Date.now() + 5 * 60 * 1000,
-        refreshExpiresAt: Date.now() + 30 * 60 * 1000,
-        updatedAt: Date.now(),
-      })
-    );
-    const fetchMock = vi.fn((url) =>
-      Promise.resolve(
-        String(url) === "https://api.bannergress.com/user"
-          ? { ok: true, status: 200, json: () => Promise.resolve({ agent: { name: "Gamer1120" } }) }
-          : { ok: false, status: 500, json: () => Promise.resolve(null) }
-      )
-    );
+  it("links the signed-in agent to their authored banners", async () => {
+    storeSession({ preferred_username: "NotTheAgent" });
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ agent: { name: "Test Agent" } }),
+    }));
     vi.stubGlobal("fetch", fetchMock);
     render(
       <MemoryRouter initialEntries={["/together/x"]}>
-        <TopMenu onTitleClick={vi.fn()} />
+        <Routes>
+          <Route path="/together/x" element={<TopMenu onTitleClick={vi.fn()} />} />
+          <Route path="/agent/:agentName" element={<AgentPage />} />
+        </Routes>
       </MemoryRouter>
     );
 
-    const button = await screen.findByRole(
-      "button",
-      { name: "Signed in with Bannergress as Gamer1120" },
-      { timeout: 3000 }
-    );
-    expect(button).toHaveAttribute("title", "Signed in with Bannergress as Gamer1120");
-    await waitFor(() => expect(button.querySelector(".ob-account-label")).toHaveTextContent(/^Signed in as Gamer1120$/));
+    const link = await screen.findByRole("link", { name: "Signed in with Bannergress as Test Agent" });
+    expect(link).toHaveAttribute("title", "Signed in with Bannergress as Test Agent");
+    expect(link).toHaveAttribute("href", "/agent/Test%20Agent");
+    expect(link.querySelector(".ob-account-label")).toHaveTextContent(/^Signed in as Test Agent$/);
     expect(fetchMock).toHaveBeenCalledWith("https://api.bannergress.com/user", expect.anything());
-    vi.unstubAllGlobals();
+
+    await userEvent.setup().click(link);
+    expect(screen.getByRole("heading", { name: "Banners by Test Agent" })).toBeInTheDocument();
+    expect(window.open).not.toHaveBeenCalled();
   });
 
-  it("is replaced by a Signed in button (never a letter) when signed in", async () => {
-    vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new TypeError("offline"))));
-    window.localStorage.setItem(
-      BANNERGRESS_AUTH_STORAGE_KEY,
-      JSON.stringify({
-        accessToken: "test-access-token",
-        refreshToken: "test-refresh-token",
-        accessExpiresAt: Date.now() + 5 * 60 * 1000,
-        refreshExpiresAt: Date.now() + 30 * 60 * 1000,
-        updatedAt: Date.now(),
-      })
-    );
+  it.each([
+    ["no verified agent", {}, "Signed in"],
+    ["an unusable author route", { agent: { name: ".." } }, "Signed in as .."],
+  ])("does not offer an account link with %s", async (_scenario, accountData, label) => {
+    storeSession({ preferred_username: "NotTheAgent" });
+    vi.stubGlobal("fetch", vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => accountData,
+    })));
     render(
       <MemoryRouter initialEntries={["/together/x"]}>
         <TopMenu onTitleClick={vi.fn()} />
       </MemoryRouter>
     );
 
-    const account = await screen.findByRole("button", { name: "Signed in with Bannergress" }, { timeout: 3000 });
-    expect(account).toHaveTextContent(/^Signed in$/);
-    expect(account.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    const accountLabel = await screen.findByText(label, { selector: ".ob-account-label" });
+    const account = accountLabel.closest(".ob-account");
+    expect(account).not.toHaveAttribute("href");
+    expect(account.tagName).toBe("SPAN");
     expect(screen.queryByRole("button", { name: "Sign in" })).toBeNull();
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "More options" }));
     expect(screen.queryByRole("menuitem", { name: "Sign in with Bannergress" })).toBeNull();
-    vi.unstubAllGlobals();
+    expect(screen.getByRole("menuitem", { name: "Settings" })).toBeInTheDocument();
   });
 
   it("explains in Telegram's browser instead of opening Google", async () => {

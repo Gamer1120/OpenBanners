@@ -494,6 +494,10 @@ body {
   overflow: hidden;
 }
 
+.ob-bar span.ob-account {
+  cursor: default;
+}
+
 .ob-bar .ob-account.no-name {
   padding-left: 12px;
 }

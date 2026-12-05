@@ -6,7 +6,7 @@ import BannerTogetherLauncher from "./BannerTogetherLauncher";
 import BannerWall, { BannerRows, useInfiniteScroll } from "./BannerWall";
 import { useRememberEntry, useRestoredEntry } from "../scrollRestoration";
 import ViewModeToggle, { useBannerViewMode } from "./ViewModeToggle";
-import { loadCachedNearbyLocation, saveCachedNearbyLocation } from "./BannersNearMe";
+import { loadCachedNearbyLocation, saveCachedNearbyLocation } from "../nearbyLocation";
 import { toPrefixQuery } from "./BrowseBannerList";
 import {
   LIST_STATUS_FILTERS,

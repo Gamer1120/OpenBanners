@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ChevronRight,
@@ -12,7 +12,15 @@ import {
 import BannerWall from "./BannerWall";
 import AboutNotice from "./AboutNotice";
 import FirstVisitIntro from "./FirstVisitIntro";
-import { loadCachedNearbyLocation, saveCachedNearbyLocation } from "./BannersNearMe";
+import {
+  forgetNearbyLocationUse,
+  getNearbyPosition,
+  hasUsedNearbyLocation,
+  loadCachedNearbyLocation,
+  queryNearbyLocationPermission,
+  saveCachedNearbyLocation,
+  supportsNearbyLocation,
+} from "../nearbyLocation";
 import { fetchBannergress, useBannergressSync } from "../bannergressSync";
 import { useRememberEntry, useRestoredEntry } from "../scrollRestoration";
 import { withoutHiddenBanners } from "../bannerFilters";
@@ -28,29 +36,6 @@ import { t, tk, tn } from "../i18n";
 
 const TOP_COUNT = 3;
 const LOCATION_OPTIONS = { enableHighAccuracy: false, maximumAge: 5 * 60 * 1000, timeout: 8000 };
-
-function getPosition() {
-  return new Promise((resolve, reject) => {
-    navigator.geolocation.getCurrentPosition(
-      (position) =>
-        resolve({ latitude: position.coords.latitude, longitude: position.coords.longitude }),
-      reject,
-      LOCATION_OPTIONS
-    );
-  });
-}
-
-async function getLocationPermission() {
-  if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
-    return "unsupported";
-  }
-
-  try {
-    return (await navigator.permissions?.query?.({ name: "geolocation" }))?.state ?? "prompt";
-  } catch {
-    return "prompt";
-  }
-}
 
 function PlaceButton({ place, icon: Icon, kind }) {
   const flag = kind === "Country" ? getFlagForPlace(place.formattedAddress) : "";
@@ -86,49 +71,80 @@ export default function BannersStartPage() {
   // Back to this page shows the same banners right away (no refetch).
   const { entryKey, restored } = useRestoredEntry("start");
   const restoredRef = useRef(restored);
-  const [location, setLocation] = useState(
-    () => restored?.location ?? loadCachedNearbyLocation()
-  );
+  const [location, setLocation] = useState(null);
   const [locating, setLocating] = useState(false);
   const [banners, setBanners] = useState(restored?.banners ?? null);
   const [bannerError, setBannerError] = useState("");
   const [hierarchy, setHierarchy] = useState(restored?.hierarchy ?? null);
   const savedCity = useMemo(() => readCachedCity()?.place ?? null, []);
 
-  const locate = () => {
+  const positionRequestRef = useRef(null);
+  const locate = useCallback(() => {
+    const request = {};
+    positionRequestRef.current = request;
     setLocating(true);
-    getPosition()
+    getNearbyPosition(LOCATION_OPTIONS)
       .then((nextLocation) => {
+        if (positionRequestRef.current !== request) {
+          return;
+        }
+
         saveCachedNearbyLocation(nextLocation);
         setLocation(nextLocation);
         setPermission("granted");
       })
-      .catch(() => setPermission((current) => (current === "granted" ? "error" : "denied")))
-      .finally(() => setLocating(false));
-  };
+      .catch((error) => {
+        if (positionRequestRef.current === request) {
+          if (error?.code === 1) { // GeolocationPositionError.PERMISSION_DENIED
+            forgetNearbyLocationUse();
+            setPermission("denied");
+          } else {
+            setPermission("prompt");
+          }
+        }
+      })
+      .finally(() => {
+        if (positionRequestRef.current === request) {
+          positionRequestRef.current = null;
+          setLocating(false);
+        }
+      });
+  }, []);
 
   useEffect(() => {
-    let ignore = false;
+    if (!supportsNearbyLocation()) {
+      setPermission("unsupported");
+      return;
+    }
 
-    getLocationPermission().then((state) => {
+    let ignore = false;
+    queryNearbyLocationPermission().then((result) => {
       if (ignore) {
         return;
       }
 
+      const state = result?.state === "granted" || result?.state === "denied" ? result.state : "prompt";
       setPermission(state);
+      if (state === "denied") {
+        forgetNearbyLocationUse();
+        return;
+      }
 
-      // Without location the start page stays: it offers "Use my location"
-      // and All countries instead of redirecting to /browse/.
-      if (state === "granted" && !location) {
+      const cachedLocation = loadCachedNearbyLocation();
+      const usedLocation = hasUsedNearbyLocation(cachedLocation);
+      // Keep using a recent fix (and restore the same banners on Back).
+      if (restored?.location || cachedLocation) {
+        setLocation(restored?.location ?? cachedLocation);
+      } else if (state === "granted" || usedLocation) {
         locate();
       }
     });
 
     return () => {
       ignore = true;
+      positionRequestRef.current = null;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [locate, restored]);
 
   // Nearest banners + the place hierarchy of where you are.
   useEffect(() => {
@@ -212,7 +228,7 @@ export default function BannersStartPage() {
       ? { location, banners, hierarchy }
       : null
   );
-  const canAskLocation = permission !== "denied" && permission !== "unsupported";
+  const canAskLocation = permission === "prompt" || locating;
   const placeButtons = hierarchy
     ? [
         hierarchy.country && { place: hierarchy.country, icon: Public, kind: tk("Country") },

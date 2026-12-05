@@ -20,11 +20,18 @@ import {
 import { getBrowseStateScope, resetBrowseState } from "../browseState";
 import { getPlaceName, readCachedCity, resolveCityAt } from "../cityPlace";
 import { t } from "../i18n";
+import {
+  forgetNearbyLocationUse,
+  getNearbyPosition,
+  hasUsedNearbyLocation,
+  loadCachedNearbyLocation,
+  queryNearbyLocationPermission,
+  saveCachedNearbyLocation,
+  supportsNearbyLocation,
+} from "../nearbyLocation";
 
 const NEARBY_PAGE_SIZE = 24;
 
-const NEARBY_LOCATION_STORAGE_KEY = "openbanners-nearby-location";
-const CACHED_LOCATION_MAX_AGE_MS = 10 * 60 * 1000;
 const CACHED_LOCATION_OPTIONS = {
   enableHighAccuracy: false,
   maximumAge: Infinity,
@@ -35,62 +42,6 @@ const FRESH_LOCATION_OPTIONS = {
   maximumAge: 0,
   timeout: 4000,
 };
-
-export function loadCachedNearbyLocation() {
-  if (typeof window === "undefined") {
-    return null;
-  }
-
-  try {
-    const storedValue = window.sessionStorage.getItem(NEARBY_LOCATION_STORAGE_KEY);
-
-    if (!storedValue) {
-      return null;
-    }
-
-    const parsedValue = JSON.parse(storedValue);
-
-    if (
-      !Number.isFinite(parsedValue?.latitude) ||
-      !Number.isFinite(parsedValue?.longitude) ||
-      !Number.isFinite(parsedValue?.savedAt)
-    ) {
-      return null;
-    }
-
-    if (Date.now() - parsedValue.savedAt > CACHED_LOCATION_MAX_AGE_MS) {
-      return null;
-    }
-
-    return {
-      latitude: parsedValue.latitude,
-      longitude: parsedValue.longitude,
-    };
-  } catch {
-    return null;
-  }
-}
-
-export function saveCachedNearbyLocation(location) {
-  if (
-    typeof window === "undefined" ||
-    !Number.isFinite(location?.latitude) ||
-    !Number.isFinite(location?.longitude)
-  ) {
-    return;
-  }
-
-  try {
-    window.sessionStorage.setItem(
-      NEARBY_LOCATION_STORAGE_KEY,
-      JSON.stringify({
-        latitude: location.latitude,
-        longitude: location.longitude,
-        savedAt: Date.now(),
-      })
-    );
-  } catch {}
-}
 
 // Small GPS jitter keeps the loaded list.
 function isSameSpot(a, b) {
@@ -109,7 +60,7 @@ export default function BannersNearMe({
   // Back to this page brings the loaded pages for the same spot (no refetch).
   const { entryKey, restored } = useRestoredEntry("near");
   const restoredRef = useRef(restored);
-  const [location, setLocation] = useState(restored?.location ?? null);
+  const [location, setLocation] = useState(null);
   const [bannerData, setBannerData] = useState(restored?.bannerData ?? []);
   // Coming back here drops banners that were only kept visible right after "Hide".
   useState(forgetTemporarilyVisibleHiddenBanners);
@@ -139,7 +90,7 @@ export default function BannersNearMe({
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(restored?.hasMore ?? true);
-  const [showPermissionPrompt, setShowPermissionPrompt] = useState(false);
+  const [locating, setLocating] = useState(false);
   const [error, setError] = useState("");
   const [permissionState, setPermissionState] = useState("checking");
   const [city, setCity] = useState(() => {
@@ -149,105 +100,128 @@ export default function BannersNearMe({
   const sentinelRef = useRef(null);
   const requestInFlightRef = useRef(false);
 
-  const requestCurrentPosition = (options, { silent = false } = {}) => {
-    setError("");
+  const positionRequestRef = useRef(null);
+  const hasRequestedPositionRef = useRef(false);
 
-    if (!silent) {
-      setLoading(true);
+  const requestCurrentPosition = useCallback(({ silent = false, tryBrowserCache = false } = {}) => {
+    const request = {};
+    positionRequestRef.current = request;
+    hasRequestedPositionRef.current = true;
+    setError("");
+    setLocating(!silent);
+
+    const accept = (nextLocation) => {
+      saveCachedNearbyLocation(nextLocation);
+      setLocation((currentLocation) =>
+        isSameSpot(currentLocation, nextLocation) ? currentLocation : nextLocation
+      );
+      setLocating(false);
+    };
+
+    // Only try two fixes when the browser has already confirmed permission.
+    // The quick browser-cached fix must not overwrite a fresh fix if it arrives later.
+    let usedBrowserCache = false;
+    if (tryBrowserCache) {
+      getNearbyPosition(CACHED_LOCATION_OPTIONS).then((nextLocation) => {
+        if (positionRequestRef.current === request) {
+          usedBrowserCache = true;
+          accept(nextLocation);
+        }
+      }).catch(() => {});
     }
 
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const { latitude, longitude } = position.coords;
-        const nextLocation = { latitude, longitude };
-        saveCachedNearbyLocation(nextLocation);
-        setLocation((currentLocation) =>
-          isSameSpot(currentLocation, nextLocation)
-            ? currentLocation
-            : nextLocation
-        );
-      },
-      (positionError) => {
-        console.error("Error getting location:", positionError);
+    getNearbyPosition(FRESH_LOCATION_OPTIONS).then((nextLocation) => {
+      if (positionRequestRef.current === request) {
+        positionRequestRef.current = null;
+        accept(nextLocation);
+      }
+    }).catch((positionError) => {
+      if (positionRequestRef.current !== request) {
+        return;
+      }
 
-        if (!silent) {
-          setLoading(false);
-          setError(
-            t("Couldn't determine your location. Please check your browser location settings and try again.")
-          );
-        }
-      },
-      options
-    );
-  };
+      positionRequestRef.current = null;
+      setLocating(false);
+      if (positionError?.code === 1) { // GeolocationPositionError.PERMISSION_DENIED
+        forgetNearbyLocationUse();
+        setPermissionState("denied");
+        setLocation(null);
+      } else if (!silent && !usedBrowserCache) {
+        setError(t("Couldn't determine your location. Please check your browser location settings and try again."));
+      }
+    });
+  }, []);
 
   useEffect(() => {
-    let ignore = false;
-    const cachedLocation = loadCachedNearbyLocation();
+    if (!supportsNearbyLocation()) {
+      setPermissionState("unsupported");
+      setError(t("This browser does not support geolocation."));
+      return;
+    }
 
-    const handlePermission = (status) => {
+    let ignore = false;
+    let result;
+    let previousState;
+    const handlePermission = () => {
       if (ignore) {
         return;
       }
 
+      const status = result?.state === "granted" || result?.state === "denied" ? result.state : "prompt";
+      if (status === previousState) {
+        return;
+      }
+
+      const firstCheck = previousState === undefined;
+      previousState = status;
       setPermissionState(status);
-
-      if (status === "granted") {
-        setShowPermissionPrompt(false);
-        if (cachedLocation) {
-          setLocation((currentLocation) =>
-            isSameSpot(currentLocation, cachedLocation)
-              ? currentLocation
-              : cachedLocation
-          );
-        }
-        if (!cachedLocation) {
-          setError("");
-          setLoading(true);
-        }
-
-        requestCurrentPosition(CACHED_LOCATION_OPTIONS, {
-          silent: true,
-        });
-        requestCurrentPosition(FRESH_LOCATION_OPTIONS, {
-          silent: Boolean(cachedLocation),
-        });
-      } else if (status === "prompt") {
-        setShowPermissionPrompt(true);
+      if (status === "denied") {
+        forgetNearbyLocationUse();
+        positionRequestRef.current = null;
+        hasRequestedPositionRef.current = false;
+        setLocation(null);
+        setError("");
+        setLocating(false);
         setLoading(false);
-      } else {
-        setShowPermissionPrompt(false);
-        setLoading(false);
+        return;
+      }
+
+      const cachedLocation = loadCachedNearbyLocation();
+      const usedLocation = firstCheck && hasUsedNearbyLocation(cachedLocation);
+      if (status === "granted" || usedLocation) {
+        // Back keeps the exact position object and the loaded list for that history entry.
+        const initialLocation = (firstCheck && restored?.location) || cachedLocation;
+        if (initialLocation) {
+          setLocation((currentLocation) => currentLocation ?? initialLocation);
+        }
+        if (!hasRequestedPositionRef.current) {
+          requestCurrentPosition({
+            silent: Boolean(initialLocation),
+            tryBrowserCache: status === "granted" && !initialLocation,
+          });
+        }
       }
     };
 
-    if ("geolocation" in navigator && navigator.permissions?.query) {
-      navigator.permissions
-        .query({ name: "geolocation" })
-        .then((result) => {
-          handlePermission(result.state);
-          result.onchange = () => {
-            handlePermission(result.state);
-          };
-        })
-        .catch((permissionError) => {
-          console.error("Error checking location permissions:", permissionError);
-          setPermissionState("unknown");
-          setShowPermissionPrompt(true);
-        });
-    } else if ("geolocation" in navigator) {
-      setPermissionState("unknown");
-      setShowPermissionPrompt(true);
-    } else {
-      setPermissionState("unsupported");
-      setLoading(false);
-      setError(t("This browser does not support geolocation."));
-    }
+    queryNearbyLocationPermission().then((permission) => {
+      if (!ignore) {
+        result = permission;
+        handlePermission();
+        if (result) {
+          result.onchange = handlePermission;
+        }
+      }
+    });
 
     return () => {
       ignore = true;
+      positionRequestRef.current = null;
+      hasRequestedPositionRef.current = false;
+      if (result) {
+        result.onchange = null;
+      }
     };
-  }, []);
+  }, [requestCurrentPosition, restored]);
 
   const loadPage = useCallback(
     async (offset, { signal } = {}) => {
@@ -373,23 +347,21 @@ export default function BannersNearMe({
     itemCount: bannerData.length,
   });
 
-  const handleGrantLocationAccess = () => {
-    setShowPermissionPrompt(false);
-    requestCurrentPosition(FRESH_LOCATION_OPTIONS);
-  };
-
-  const handleRetry = () => {
-    if (location) {
-      requestCurrentPosition(FRESH_LOCATION_OPTIONS);
+  const handleRetry = async () => {
+    if (!supportsNearbyLocation()) {
       return;
     }
 
-    if (permissionState === "denied" || permissionState === "unsupported") {
-      setShowPermissionPrompt(true);
-      return;
+    // A user may have changed site/browser settings before clicking Retry.
+    if (permissionState === "denied") {
+      if ((await queryNearbyLocationPermission())?.state === "denied") {
+        return;
+      }
+      setPermissionState("prompt");
     }
-
-    handleGrantLocationAccess();
+    if (!positionRequestRef.current) {
+      requestCurrentPosition();
+    }
   };
 
   const cityName = getPlaceName(city);
@@ -440,7 +412,7 @@ export default function BannersNearMe({
           <ViewModeToggle viewMode={viewMode} onChange={setViewMode} />
         </div>
 
-        {!location && (showPermissionPrompt || permissionState === "checking" || permissionState === "unknown") ? (
+        {!location && permissionState === "prompt" && !locating && !error ? (
           <div className="loc-card">
             <span className="loc-ic">
               <NearMe />
@@ -453,7 +425,7 @@ export default function BannersNearMe({
                 )}
               </span>
               <div className="acts">
-                <button type="button" className="btn filled sl" onClick={handleGrantLocationAccess}>
+                <button type="button" className="btn filled sl" onClick={() => requestCurrentPosition()}>
                   <MyLocation fontSize="small" />
                   {t("Grant location access")}
                 </button>
@@ -462,7 +434,7 @@ export default function BannersNearMe({
           </div>
         ) : null}
 
-        {!showPermissionPrompt && permissionState === "denied" ? (
+        {permissionState === "denied" ? (
           <div className="ob-alert warn" role="alert">
             <div className="grow">
               {blockedBeforeLink}
@@ -484,7 +456,7 @@ export default function BannersNearMe({
           </div>
         ) : null}
 
-        {loading && !showPermissionPrompt ? (
+        {(loading || locating) ? (
           viewMode === "compact" ? (
             <BannerRows banners={[]} loadingMore label={t("Loading banners")} />
           ) : (
@@ -492,11 +464,11 @@ export default function BannersNearMe({
           )
         ) : null}
 
-        {!loading && !error && location && visibleBanners.length === 0 && (!hasMore || bannerData.length === 0) ? (
+        {!loading && !locating && !error && location && visibleBanners.length === 0 && (!hasMore || bannerData.length === 0) ? (
           <div className="ob-alert">{t("No nearby banners match.")}</div>
         ) : null}
 
-        {!loading && (visibleBanners.length > 0 || loadingMore) ? (
+        {location && !loading && !locating && (visibleBanners.length > 0 || loadingMore) ? (
           viewMode === "compact" ? (
             <BannerRows
               banners={visibleBanners}

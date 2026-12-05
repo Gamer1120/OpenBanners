@@ -14,6 +14,8 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { vi } from "vitest";
 import * as bannergressSync from "./bannergressSync";
 import BannersNearMe from "./components/BannersNearMe";
+import BannersStartPage from "./components/BannersStartPage";
+import { saveCachedNearbyLocation } from "./nearbyLocation";
 import { BannerRows } from "./components/BannerWall";
 import BannerFilterButton from "./components/BannerFilterButton";
 import BrowsingPage from "./components/BrowsingPage";
@@ -436,6 +438,7 @@ beforeEach(() => {
   };
   window.open = vi.fn();
   window.localStorage.clear();
+  window.sessionStorage.clear();
   Object.defineProperty(navigator, "share", {
     configurable: true,
     value: vi.fn().mockResolvedValue(undefined),
@@ -469,6 +472,110 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.clearAllMocks();
+});
+
+describe.each([
+  { page: "/near", Component: BannersNearMe, cta: /grant location access/i },
+  { page: "/", Component: BannersStartPage, cta: /use my location/i },
+])("nearby location on $page", ({ page, Component, cta }) => {
+  const location = { latitude: 52.22, longitude: 6.89 };
+  const cacheKey = "openbanners-nearby-location";
+  const useKey = "openbanners-nearby-location-used";
+
+  function renderPage() {
+    global.fetch.mockImplementation((url) =>
+      jsonResponse(url.includes("orderBy=proximityStartPoint")
+        ? [{ id: "location-regression", title: "Nearby regression banner", numberOfMissions: 6 }]
+        : [])
+    );
+    return renderWithProviders(<React.StrictMode><Component /></React.StrictMode>, { route: page });
+  }
+
+  test.each(["prompt", "missing", "throws", "rejects"])("automatically locates after previous successful use (%s)", async (permission) => {
+    // Lists uses the same successful-fix writer. A later tab has no coordinates.
+    saveCachedNearbyLocation(location);
+    window.sessionStorage.removeItem(cacheKey);
+    expect(window.localStorage.getItem(useKey)).toBe("1");
+    expect(window.localStorage.getItem(cacheKey)).toBeNull();
+    if (permission === "missing") {
+      Object.defineProperty(navigator, "permissions", { configurable: true, value: undefined });
+    } else if (permission === "throws") {
+      navigator.permissions.query.mockImplementation(() => { throw new Error("Unavailable"); });
+    } else if (permission === "rejects") {
+      navigator.permissions.query.mockRejectedValue(new Error("Unavailable"));
+    }
+
+    renderPage();
+
+    expect(await screen.findByText("Nearby regression banner")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: cta })).not.toBeInTheDocument();
+    expect(navigator.geolocation.getCurrentPosition).toHaveBeenCalledTimes(1);
+  });
+
+  test("recognizes the existing session cache as prior use", async () => {
+    window.sessionStorage.setItem(cacheKey, JSON.stringify({ ...location, savedAt: Date.now() }));
+    const request = navigator.geolocation.getCurrentPosition.mockImplementation(() => {});
+
+    renderPage();
+
+    expect(await screen.findByText("Nearby regression banner")).toBeInTheDocument();
+    expect(window.localStorage.getItem(useKey)).toBe("1");
+    expect(request).toHaveBeenCalledTimes(page === "/near" ? 1 : 0);
+  });
+
+  test("requires a click with no prior use or fresh cache", async () => {
+    window.sessionStorage.setItem(cacheKey, JSON.stringify({ ...location, savedAt: Date.now() - 11 * 60 * 1000 }));
+
+    renderPage();
+
+    const button = await screen.findByRole("button", { name: cta });
+    expect(navigator.geolocation.getCurrentPosition).not.toHaveBeenCalled();
+    expect(window.localStorage.getItem(useKey)).toBeNull();
+    await userEvent.click(button);
+    expect(await screen.findByText("Nearby regression banner")).toBeInTheDocument();
+    expect(window.localStorage.getItem(useKey)).toBe("1");
+  });
+
+  test("does not locate or use cached coordinates when permission is denied", async () => {
+    saveCachedNearbyLocation(location);
+    navigator.permissions.query.mockResolvedValue({ state: "denied" });
+
+    renderPage();
+
+    await act(async () => {});
+    expect(navigator.geolocation.getCurrentPosition).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: cta })).not.toBeInTheDocument();
+    expect(global.fetch).not.toHaveBeenCalledWith(expect.stringContaining("proximityLatitude="), expect.anything());
+  });
+
+  test("forgets prior use when an inconclusive permission check is followed by a denial", async () => {
+    saveCachedNearbyLocation(location);
+    window.sessionStorage.removeItem(cacheKey);
+    const request = navigator.geolocation.getCurrentPosition.mockImplementationOnce((_, failure) => failure({ code: 1 }));
+
+    const { unmount } = renderPage();
+    await waitFor(() => expect(window.localStorage.getItem(useKey)).toBeNull());
+    expect(request).toHaveBeenCalledTimes(1);
+    unmount();
+
+    renderPage();
+    expect(await screen.findByRole("button", { name: cta })).toBeInTheDocument();
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  test("offers a manual retry without looping after a transient automatic failure", async () => {
+    saveCachedNearbyLocation(location);
+    window.sessionStorage.removeItem(cacheKey);
+    const request = navigator.geolocation.getCurrentPosition.mockImplementationOnce((_, failure) => failure({ code: 3 }));
+
+    renderPage();
+
+    const retry = await screen.findByRole("button", { name: page === "/near" ? /^retry$/i : cta });
+    expect(request).toHaveBeenCalledTimes(1);
+    await userEvent.click(retry);
+    expect(await screen.findByText("Nearby regression banner")).toBeInTheDocument();
+    expect(request).toHaveBeenCalledTimes(2);
+  });
 });
 
 test("renders nearby banners after granting location access", async () => {

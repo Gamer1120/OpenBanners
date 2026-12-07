@@ -6,15 +6,15 @@
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@mui/icons-material": "^5.11.16",
-    "@mui/material": "^5.13.4",
+    "@mui/icons-material": "^9.6.0",
+    "@mui/material": "^9.6.0",
     "font-awesome": "^4.7.0",
     "leaflet": "^1.9.3",
     "leaflet-easybutton": "^2.4.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "react-leaflet": "^4.2.0",
-    "react-router-dom": "^6.30.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-leaflet": "^5.0.0",
+    "react-router-dom": "^7.18.7",
     "web-vitals": "^6.2.3"
   },
   "scripts": {
@@ -38,14 +38,14 @@
     ]
   },
   "devDependencies": {
-    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.13",
     "@types/leaflet": "^1.9.23",
-    "@vitejs/plugin-react": "^5.2.0",
-    "jsdom": "^25.0.1",
-    "vite": "^5.4.10",
-    "vitest": "^2.1.4"
+    "@vitejs/plugin-react": "^6.3.0",
+    "jsdom": "^31.0.1",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   }
 }

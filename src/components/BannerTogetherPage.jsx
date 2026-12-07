@@ -505,16 +505,15 @@ export function LegacyBannerTogetherPage({ placeId }) {
           <Stack
             direction={{ xs: "column", sm: "row" }}
             spacing={2}
-            alignItems={{ xs: "stretch", sm: "center" }}
-            justifyContent="space-between"
+            sx={{ alignItems: { xs: "stretch", sm: "center" }, justifyContent: "space-between" }}
           >
-            <Stack direction="row" spacing={1.25} alignItems="center">
+            <Stack direction="row" spacing={1.25} sx={{ alignItems: "center" }}>
               <GroupRoundedIcon color="primary" />
               <Box>
                 <Typography variant="subtitle1" component="h2">
                   {isGuest ? t("Comparison") : t("Your snapshot")}
                 </Typography>
-                <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
+                <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
                   {isGuest ? (
                     <>
                       <Chip
@@ -553,8 +552,7 @@ export function LegacyBannerTogetherPage({ placeId }) {
               direction="row"
               spacing={1}
               useFlexGap
-              flexWrap="wrap"
-              alignItems="center"
+              sx={{ flexWrap: "wrap", alignItems: "center" }}
             >
               <Tooltip title={t("Refresh my to-do list")}>
                 <span>
@@ -703,7 +701,7 @@ export function LegacyBannerTogetherPage({ placeId }) {
         inviteState.status === "parsing" ||
         placeStatus === "loading") &&
       inviteState.status !== "invalid" ? (
-        <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 3 }}>
+        <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", mb: 3 }}>
           <CircularProgress size={22} />
           <Typography variant="body2" color="text.secondary">
             {t("Loading to-do banners...")}

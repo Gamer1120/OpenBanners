@@ -25,7 +25,7 @@ import {
 } from "@mui/material";
 import {
   AltRoute,
-  DeleteOutline,
+  DeleteOutlined,
   Download,
   ExpandMore,
   History,
@@ -1219,8 +1219,7 @@ export default function BannerRerouterPage() {
           <Stack
             direction={{ xs: "column", md: "row" }}
             spacing={2}
-            justifyContent="space-between"
-            alignItems={{ xs: "flex-start", md: "center" }}
+            sx={{ justifyContent: "space-between", alignItems: { xs: "flex-start", md: "center" } }}
           >
             <Box>
               <Typography variant="h4">{t("Banner Rerouter")}</Typography>
@@ -1245,7 +1244,7 @@ export default function BannerRerouterPage() {
                 <Button
                   variant="outlined"
                   color="inherit"
-                  startIcon={<DeleteOutline />}
+                  startIcon={<DeleteOutlined />}
                   onClick={handleResetWorkspace}
                   disabled={isWorkspaceBusy}
                 >
@@ -1279,7 +1278,7 @@ export default function BannerRerouterPage() {
               onClick={handleConfirmResetWorkspace}
               color="error"
               variant="contained"
-              startIcon={<DeleteOutline />}
+              startIcon={<DeleteOutlined />}
             >
               {t("Clear workspace")}
             </Button>
@@ -1302,8 +1301,8 @@ export default function BannerRerouterPage() {
               },
             }}
           >
-            <Stack spacing={1} aria-live="polite" alignItems="center">
-              <Typography fontWeight={700}>{t("Generating reroute locally...")}</Typography>
+            <Stack spacing={1} aria-live="polite" sx={{ alignItems: "center" }}>
+              <Typography sx={{ fontWeight: 700 }}>{t("Generating reroute locally...")}</Typography>
               {searchWorkerLabel ? (
                 <Typography variant="body2">{searchWorkerLabel}</Typography>
               ) : null}
@@ -1361,8 +1360,7 @@ export default function BannerRerouterPage() {
               <Stack
                 direction={{ xs: "column", sm: "row" }}
                 spacing={1}
-                justifyContent="space-between"
-                alignItems={{ xs: "flex-start", sm: "center" }}
+                sx={{ justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" } }}
               >
                 <Typography variant="body2" color="text.secondary">
                   {t("Elapsed {time}. You can keep this page open or cancel generation to change the draft.", {
@@ -1415,7 +1413,7 @@ export default function BannerRerouterPage() {
                       })}
                     </Typography>
                   </Box>
-                  <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
+                  <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
                     <Chip
                       label={tn(
                         "{count} imported mission",
@@ -1570,9 +1568,11 @@ export default function BannerRerouterPage() {
                           commitDistanceInputs(nextDistanceInputs);
                         }, DISTANCE_INPUT_DEBOUNCE_MS);
                       }}
-                      inputProps={{
-                        min: 0,
-                        step: 0.1,
+                      slotProps={{
+                        htmlInput: {
+                          min: 0,
+                          step: 0.1,
+                        },
                       }}
                       disabled={isGeneratingRoute}
                       helperText={t("Optional hard route-distance floor.")}
@@ -1594,9 +1594,11 @@ export default function BannerRerouterPage() {
                           commitDistanceInputs(nextDistanceInputs);
                         }, DISTANCE_INPUT_DEBOUNCE_MS);
                       }}
-                      inputProps={{
-                        min: 0,
-                        step: 0.1,
+                      slotProps={{
+                        htmlInput: {
+                          min: 0,
+                          step: 0.1,
+                        },
                       }}
                       disabled={isGeneratingRoute}
                       helperText={t("Optional hard route-distance ceiling.")}
@@ -1689,9 +1691,7 @@ export default function BannerRerouterPage() {
                   <Stack
                     direction={{ xs: "column", sm: "row" }}
                     spacing={1.5}
-                    justifyContent="space-between"
-                    alignItems={{ xs: "flex-start", sm: "center" }}
-                    sx={{ width: "100%", pr: 1 }}
+                    sx={{ justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }, width: "100%", pr: 1 }}
                   >
                     <Box>
                       <Typography variant="h6">{t("Route history")}</Typography>
@@ -1720,11 +1720,11 @@ export default function BannerRerouterPage() {
                         <Stack spacing={1.25}>
                           <Stack
                             direction={{ xs: "column", md: "row" }}
-                            justifyContent="space-between"
                             spacing={1}
+                            sx={{ justifyContent: "space-between" }}
                           >
                             <Box>
-                              <Typography fontWeight={600}>{entry.label}</Typography>
+                              <Typography sx={{ fontWeight: 600 }}>{entry.label}</Typography>
                               <Typography variant="body2" color="text.secondary">
                                 {formatTimestamp(entry.createdAt)}
                               </Typography>
@@ -1754,7 +1754,7 @@ export default function BannerRerouterPage() {
                                 size="small"
                                 variant="outlined"
                                 color="inherit"
-                                startIcon={<DeleteOutline />}
+                                startIcon={<DeleteOutlined />}
                                 onClick={() => handleDeleteHistoryEntry(entry.id)}
                                 disabled={isGeneratingRoute}
                               >
@@ -1762,7 +1762,7 @@ export default function BannerRerouterPage() {
                               </Button>
                             </Stack>
                           </Stack>
-                          <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
+                          <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
                             <Chip
                               label={tn(
                                 "{count} portal",
@@ -1813,9 +1813,7 @@ export default function BannerRerouterPage() {
                   <Stack
                     direction={{ xs: "column", sm: "row" }}
                     spacing={1.5}
-                    justifyContent="space-between"
-                    alignItems={{ xs: "flex-start", sm: "center" }}
-                    sx={{ width: "100%", pr: 1 }}
+                    sx={{ justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }, width: "100%", pr: 1 }}
                   >
                     <Box>
                       <Typography variant="h6">{t("Imported portal pool")}</Typography>
@@ -1861,12 +1859,11 @@ export default function BannerRerouterPage() {
                             <Stack spacing={1.25}>
                               <Stack
                                 direction={{ xs: "column", sm: "row" }}
-                                justifyContent="space-between"
                                 spacing={1}
-                                alignItems={{ xs: "flex-start", sm: "center" }}
+                                sx={{ justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" } }}
                               >
                                 <Box>
-                                  <Typography fontWeight={600}>{portal.title}</Typography>
+                                  <Typography sx={{ fontWeight: 600 }}>{portal.title}</Typography>
                                   <Typography
                                     variant="body2"
                                     color="text.secondary"
@@ -1880,7 +1877,7 @@ export default function BannerRerouterPage() {
                                       : ""}
                                   </Typography>
                                 </Box>
-                                <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
+                                <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
                                   <Chip
                                     size="small"
                                     color={isRequired ? "primary" : "default"}
@@ -2030,13 +2027,11 @@ export default function BannerRerouterPage() {
                   <Stack
                     direction={{ xs: "column", sm: "row" }}
                     spacing={1.5}
-                    justifyContent="space-between"
-                    alignItems={{ xs: "flex-start", sm: "center" }}
-                    sx={{ width: "100%", pr: 1 }}
+                    sx={{ justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }, width: "100%", pr: 1 }}
                   >
                     <Typography variant="h6">{t("Current reroute")}</Typography>
                     {currentRoute ? (
-                      <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
+                      <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
                         <Chip
                           label={tn("{count} portal", "{count} portals", currentRoute.summary.portalCount)}
                         />
@@ -2072,7 +2067,7 @@ export default function BannerRerouterPage() {
                               border: "1px solid rgba(255,255,255,0.08)",
                             }}
                           >
-                            <Typography fontWeight={600}>{mission.title}</Typography>
+                            <Typography sx={{ fontWeight: 600 }}>{mission.title}</Typography>
                             <Typography
                               variant="body2"
                               color="text.secondary"

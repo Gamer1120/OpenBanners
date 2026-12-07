@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Add, ArrowDownward, DeleteOutline, ArrowUpward, Close, DragIndicator, EventNote, Layers, MyLocation, OpenInNew, Search, Share, SwapVert } from "@mui/icons-material";
+import { Add, ArrowDownward, DeleteOutlined, ArrowUpward, Close, DragIndicator, EventNote, Layers, MyLocation, OpenInNew, Search, Share, SwapVert } from "@mui/icons-material";
 import { BANNERGRESS_AUTH_REQUEST_EVENT, useBannergressAuth } from "../bannergressSync";
 import { buildIngressMissionUrl, formatLength, getDistanceMeters } from "../bannerDisplay";
 import BannerImage from "./BannerImage";
@@ -911,7 +911,7 @@ function PlanEditor({ planId }) {
             </div>
           ) : (
             <button type="button" className="btn text sl mdp-delete-btn" onClick={() => setConfirmDelete(true)}>
-              <DeleteOutline fontSize="small" />
+              <DeleteOutlined fontSize="small" />
               {t("Delete plan")}
             </button>
           )}

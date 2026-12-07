@@ -139,7 +139,7 @@ function roomResponse({ participantId = LOCAL_PARTICIPANT_ID, peers = [] } = {})
 function renderPage({ roomId = null, hash = "" } = {}) {
   return render(
     <ThemeProvider theme={theme}>
-      <MemoryRouter
+      <MemoryRouter useTransitions={false}
         initialEntries={[
           `/together/${PLACE_ID}${
             roomId ? `/live/${roomId}` : ""
@@ -368,7 +368,7 @@ test("rejoins privately when a suspended session token expires", async () => {
     expect(mocks.joinRoom).toHaveBeenCalledTimes(2);
     expect(mocks.createSession).toHaveBeenCalledTimes(2);
   });
-  expect(screen.getByRole("checkbox", { name: "Share my lists" })).not.toBeChecked();
+  expect(screen.getByRole("switch", { name: "Share my lists" })).not.toBeChecked();
 });
 
 test("joins a room with sharing off until the participant explicitly enables it", async () => {
@@ -384,8 +384,8 @@ test("joins a room with sharing off until the participant explicitly enables it"
   expect(
     await screen.findByText("Joined. Your lists are still private.")
   ).toBeInTheDocument();
-  const shareSwitch = screen.getByRole("checkbox", { name: "Share my lists" });
-  const offlineShareSwitch = screen.getByRole("checkbox", {
+  const shareSwitch = screen.getByRole("switch", { name: "Share my lists" });
+  const offlineShareSwitch = screen.getByRole("switch", {
     name: "Continue sharing while offline",
   });
   expect(shareSwitch).not.toBeChecked();
@@ -667,7 +667,7 @@ test("shares the Bannergress agent name, not a token claim, with the room", asyn
   await joinAsGuest();
 
   expect(await screen.findByText(/You \(UserAgent\)/)).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("checkbox", { name: "Share my lists" }));
+  fireEvent.click(screen.getByRole("switch", { name: "Share my lists" }));
   await waitFor(() => expect(session.publishSnapshot).toHaveBeenCalledTimes(1));
   expect(mocks.encryptSnapshot).toHaveBeenCalledWith(
     expect.objectContaining({ agentName: "UserAgent" })
@@ -687,7 +687,7 @@ test("sends the snapshot again when the agent name arrives after sharing started
   userReply = () => lateUser;
   await joinAsGuest();
 
-  fireEvent.click(screen.getByRole("checkbox", { name: "Share my lists" }));
+  fireEvent.click(screen.getByRole("switch", { name: "Share my lists" }));
   await waitFor(() => expect(session.publishSnapshot).toHaveBeenCalledTimes(1));
   expect(mocks.encryptSnapshot.mock.calls[0][0].agentName ?? null).toBeNull();
   expect(
@@ -739,7 +739,7 @@ test("falls back to You / Participant labels for accounts without an agent name"
       expect.anything()
     )
   );
-  fireEvent.click(screen.getByRole("checkbox", { name: "Share my lists" }));
+  fireEvent.click(screen.getByRole("switch", { name: "Share my lists" }));
   await waitFor(() => expect(session.publishSnapshot).toHaveBeenCalledTimes(1));
   expect(mocks.encryptSnapshot.mock.calls[0][0].agentName ?? null).toBeNull();
   expect(screen.getByText(/^You - sharing$/)).toBeInTheDocument();

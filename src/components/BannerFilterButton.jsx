@@ -323,7 +323,7 @@ export default function BannerFilterButton({
                           ),
                         });
                       }}
-                      inputProps={{ min: 0, step: 0.1, inputMode: "decimal" }}
+                      slotProps={{ htmlInput: { min: 0, step: 0.1, inputMode: "decimal" } }}
                       sx={{ width: 120 }}
                     />
                     <TextField
@@ -340,7 +340,7 @@ export default function BannerFilterButton({
                           ),
                         });
                       }}
-                      inputProps={{ min: 0, step: 0.1, inputMode: "decimal" }}
+                      slotProps={{ htmlInput: { min: 0, step: 0.1, inputMode: "decimal" } }}
                       sx={{ width: 120 }}
                     />
                   </Stack>
@@ -412,7 +412,7 @@ export default function BannerFilterButton({
                           ),
                         });
                       }}
-                      inputProps={{ min: 0, inputMode: "numeric" }}
+                      slotProps={{ htmlInput: { min: 0, inputMode: "numeric" } }}
                       sx={{ width: 120 }}
                     />
                     <TextField
@@ -429,7 +429,7 @@ export default function BannerFilterButton({
                           ),
                         });
                       }}
-                      inputProps={{ min: 0, inputMode: "numeric" }}
+                      slotProps={{ htmlInput: { min: 0, inputMode: "numeric" } }}
                       sx={{ width: 120 }}
                     />
                   </Stack>

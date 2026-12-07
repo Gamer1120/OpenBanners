@@ -2301,7 +2301,7 @@ test("warns about passphrases and opens those missions", async () => {
   expect(screen.queryByRole("button", { name: /show mission/i })).toBeNull();
 
   await userEvent.setup().click(screen.getByRole("tab", { name: "Missions" }));
-  await userEvent.setup().click(screen.getByRole("button", { name: /Mission 2: Second/ }));
+  await userEvent.setup().click(screen.getByRole("button", { name: /Mission 2:\s*Second/ }));
 
   const waypoints = await screen.findByRole("list", { name: "Waypoints of mission 2" });
   expect(waypoints).toHaveTextContent("Enter passphrase");

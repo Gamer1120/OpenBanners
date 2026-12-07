@@ -208,7 +208,7 @@ function MembershipChips({ membership }) {
   }
 
   return (
-    <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
+    <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
       <Chip
         size="small"
         color="warning"
@@ -1529,7 +1529,7 @@ export default function BannerTogetherLivePage({ placeId, roomId = null }) {
         catalogStatus === "refreshing" ||
         roomStatus === "reconnecting") &&
       roomStatus !== "error" ? (
-        <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 2 }}>
+        <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", mb: 2 }}>
           <CircularProgress size={22} />
           <Typography variant="body2" color="text.secondary">
             {roomStatus === "reconnecting"
@@ -1592,10 +1592,9 @@ export default function BannerTogetherLivePage({ placeId, roomId = null }) {
           <Stack
             direction={{ xs: "column", sm: "row" }}
             spacing={2}
-            justifyContent="space-between"
-            alignItems={{ xs: "stretch", sm: "center" }}
+            sx={{ justifyContent: "space-between", alignItems: { xs: "stretch", sm: "center" } }}
           >
-            <Stack direction="row" spacing={1.25} alignItems="center">
+            <Stack direction="row" spacing={1.25} sx={{ alignItems: "center" }}>
               <GroupsRoundedIcon color="primary" />
               <Box>
                 <Typography variant="subtitle1" component="h2">
@@ -1643,8 +1642,7 @@ export default function BannerTogetherLivePage({ placeId, roomId = null }) {
           <Stack
             direction={{ xs: "column", sm: "row" }}
             spacing={2}
-            justifyContent="space-between"
-            alignItems={{ xs: "stretch", sm: "center" }}
+            sx={{ justifyContent: "space-between", alignItems: { xs: "stretch", sm: "center" } }}
           >
             <Box>
               <Typography variant="subtitle1" component="h2">
@@ -1691,16 +1689,15 @@ export default function BannerTogetherLivePage({ placeId, roomId = null }) {
           <Stack
             direction={{ xs: "column", md: "row" }}
             spacing={2}
-            justifyContent="space-between"
-            alignItems={{ xs: "stretch", md: "center" }}
+            sx={{ justifyContent: "space-between", alignItems: { xs: "stretch", md: "center" } }}
           >
-            <Stack direction="row" spacing={1.25} alignItems="center">
+            <Stack direction="row" spacing={1.25} sx={{ alignItems: "center" }}>
               <SecurityRoundedIcon color="primary" />
               <Box>
                 <Typography variant="subtitle1" component="h2">
                   {t("Live peer room")}
                 </Typography>
-                <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
+                <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
                   <Chip
                     size="small"
                     label={t("{count} connected", { count: connectedPeerCount + 1 })}
@@ -1714,7 +1711,7 @@ export default function BannerTogetherLivePage({ placeId, roomId = null }) {
                 </Stack>
               </Box>
             </Stack>
-            <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
+            <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
               <Button
                 variant="outlined"
                 startIcon={<ContentCopyRoundedIcon />}
@@ -1749,8 +1746,7 @@ export default function BannerTogetherLivePage({ placeId, roomId = null }) {
           <Stack
             direction={{ xs: "column", sm: "row" }}
             spacing={2}
-            justifyContent="space-between"
-            alignItems={{ xs: "stretch", sm: "center" }}
+            sx={{ justifyContent: "space-between", alignItems: { xs: "stretch", sm: "center" } }}
           >
             <Box>
               <Stack spacing={0}>
@@ -1766,7 +1762,7 @@ export default function BannerTogetherLivePage({ placeId, roomId = null }) {
                         membershipStatus !== "ready" ||
                         operation !== null
                       }
-                      inputProps={{ "aria-label": t("Share my lists") }}
+                      slotProps={{ input: { "aria-label": t("Share my lists") } }}
                     />
                   }
                   label={t("Share my lists")}
@@ -1784,8 +1780,10 @@ export default function BannerTogetherLivePage({ placeId, roomId = null }) {
                         membershipStatus !== "ready" ||
                         operation !== null
                       }
-                      inputProps={{
-                        "aria-label": t("Continue sharing while offline"),
+                      slotProps={{
+                        input: {
+                          "aria-label": t("Continue sharing while offline"),
+                        },
                       }}
                     />
                   }
@@ -1815,7 +1813,7 @@ export default function BannerTogetherLivePage({ placeId, roomId = null }) {
           <Typography variant="subtitle2" sx={{ mb: 1 }}>
             {t("Participants")}
           </Typography>
-          <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
+          <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
             <Chip
               label={`${
                 localAgentName ? t("You ({agent})", { agent: localAgentName }) : t("You")
@@ -2006,7 +2004,7 @@ export default function BannerTogetherLivePage({ placeId, roomId = null }) {
             <div className="bt-grid" role="list" aria-label={t("Matching banners")}>
               {visibleResults.map((result) => (
                 <div key={result.id} className="bt-result" role="listitem">
-                  <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap">
+                  <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: "wrap" }}>
                     {comparisonParticipants.map((participant) => {
                       const status = result.participantStatuses[participant.id];
 

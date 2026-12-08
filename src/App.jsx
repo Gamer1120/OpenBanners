@@ -38,7 +38,8 @@ function App() {
   return (
     <div className="App">
       <ErrorBoundary>
-      <Router>
+      {/* Keep Router 6 timing for route effects that consume one-shot URLs. */}
+      <Router useTransitions={false}>
         <ScrollManager />
         <Suspense fallback={null}>
         <Routes>

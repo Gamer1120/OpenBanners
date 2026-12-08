@@ -1,4 +1,5 @@
 // Run only from the default branch. PR code and dependencies are never loaded here.
+import { eligibleNpm, npmSnapshot } from './dependabot-npm.mjs';
 const BOT = 'dependabot[bot]';
 const BOT_ID = 49699333;
 const UPDATE = /^Bump (\S+) from (\d+\.\d+\.\d+) to (\d+\.\d+\.\d+)$/;
@@ -18,17 +19,26 @@ export const policies = {
 
 const isBot = user => user?.login === BOT && user.id === BOT_ID && user.type === 'Bot';
 
-export function eligible(policy, pr, sha, commits, files) {
+export function eligible(policy, pr, sha, commits, files, baseSha, snapshot) {
   if (!policy || pr.state !== 'open' || pr.draft || !isBot(pr.user) ||
       pr.base.ref !== 'main' || pr.base.repo?.id !== policy.id ||
       pr.head.repo?.id !== policy.id || pr.head.sha !== sha ||
       !pr.head.ref.startsWith(`dependabot/${policy.ecosystem}/`)) return false;
 
-  // Fail closed on grouped updates, rewritten commits, prereleases, 0.x, or unknown formats.
+  if (files.length === 0 || files.length !== pr.changed_files ||
+      !policy.paths.some(paths => files.every(file => paths.includes(file.filename) &&
+        file.status === 'modified' && !file.previous_filename))) return false;
+
+  // Require exactly one verified Dependabot commit; never admit GitHub update-branch merge commits.
   if (pr.commits !== 1 || commits.length !== 1) return false;
   const [commit] = commits;
   if (commit.sha !== sha || !isBot(commit.author) ||
       !commit.commit.verification.verified || commit.commit.verification.reason !== 'valid') return false;
+  if (policy.ecosystem === 'npm_and_yarn') {
+    if (!baseSha || commit.parents?.length !== 1 || commit.parents[0].sha !== baseSha || !snapshot ||
+        snapshot.fileCount !== pr.changed_files) return false;
+    return eligibleNpm(pr, commit.commit.message, snapshot.pair, ...snapshot.revisions);
+  }
   const [subject] = commit.commit.message.split('\n');
   const update = subject.match(UPDATE);
   if (!update || pr.title !== subject) return false;
@@ -46,10 +56,6 @@ export function eligible(policy, pr, sha, commits, files) {
       ![`  dependency-version: ${newVersion}`, `  dependency-version: "${newVersion}"`, `  dependency-version: '${newVersion}'`].includes(lines[1]) ||
       !/^  dependency-type: direct:(development|production)$/.test(lines[2]) ||
       lines[3] !== `  update-type: version-update:semver-${type}`) return false;
-
-  if (files.length === 0 || files.length !== pr.changed_files ||
-      !policy.paths.some(paths => files.every(file => paths.includes(file.filename) &&
-        file.status === 'modified' && !file.previous_filename))) return false;
 
   // app/build.gradle also houses versionCode and signing. Only the exact dependency bump is allowed.
   if (policy.ecosystem === 'gradle') {
@@ -92,7 +98,8 @@ async function main() {
   const pr = await api(`pulls/${number}`);
   // Require the actual PR merge commit to have passed on the current main base, not stale CI.
   const base = await api('git/ref/heads/main');
-  if (prs[0].base.sha !== base.object.sha || pr.mergeable !== true || pr.head.sha !== run.head_sha) {
+  if (prs[0].base.sha !== base.object.sha || pr.base.sha !== base.object.sha ||
+      pr.mergeable !== true || pr.head.sha !== run.head_sha) {
     console.log(`PR #${number}: stale CI, conflict, or mergeability not ready; not merging`);
     return;
   }
@@ -101,13 +108,19 @@ async function main() {
   const [commits, files] = await Promise.all([
     api(`pulls/${number}/commits?per_page=100`), api(`pulls/${number}/files?per_page=100`),
   ]);
-  if (!eligible(policy, pr, run.head_sha, commits, files)) {
+  const snapshot = policy.ecosystem === 'npm_and_yarn' && pr.commits === 1 && commits.length === 1 &&
+    isBot(pr.user) && isBot(commits[0].author) && commits[0].sha === run.head_sha &&
+    commits[0].commit.verification.verified && commits[0].commit.verification.reason === 'valid' &&
+    commits[0].parents?.length === 1 && commits[0].parents[0].sha === base.object.sha &&
+    await npmSnapshot(api, policy.paths, base.object.sha, run.head_sha);
+  if (!eligible(policy, pr, run.head_sha, commits, files, base.object.sha, snapshot)) {
     console.log(`PR #${number}: not eligible; leave for manual review`);
     return;
   }
 
   // Do not queue permission on future heads. GitHub rejects the merge if the SHA
   // changes or the protected branch's required, up-to-date CI is not satisfied.
+  if ((await api('git/ref/heads/main')).object.sha !== base.object.sha) return;
   const result = await api(`pulls/${number}/merge`, 'PUT', { sha: run.head_sha, merge_method: 'squash' });
   if (!result.merged) throw new Error(`PR #${number} did not merge`);
   console.log(`Merged PR #${number}: ${result.sha}`);

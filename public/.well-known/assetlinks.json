@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "org.openbanners.app",
+      "sha256_cert_fingerprints": [
+        "42:ED:88:B4:AB:D1:5F:01:D2:DC:8E:DB:50:59:1D:62:53:D4:F9:07:8F:96:1F:E4:91:F8:81:EB:96:66:CA:27"
+      ]
+    }
+  }
+]

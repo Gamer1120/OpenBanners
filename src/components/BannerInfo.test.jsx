@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { vi } from "vitest";
 import BannerInfo from "./BannerInfo";
+import { OVERLAY_LINKS } from "./OverlayDownloadDialog";
 import {
   APP_LAUNCH_TIMEOUT_MS,
   APP_LATE_LAUNCH_MS,
@@ -75,14 +76,42 @@ test("overlay links carry the banner, the start flag and the site", () => {
   expect(isAndroidUserAgent(DESKTOP_UA)).toBe(false);
 });
 
-test("start row: Navigate, BannerGuider, Start with Overlay, Share", () => {
+test("start row on desktop: Navigate to Start Point, Download OpenBanners Overlay, Share; no heading", () => {
+  stubUserAgent(DESKTOP_UA);
   renderRow();
   const list = screen.getByRole("list", { name: "Start this banner" });
   const labels = within(list)
     .getAllByRole("button")
     .map((button) => button.textContent);
 
-  expect(labels).toEqual(["Navigate", "BannerGuider", "Start with Overlay", "Share"]);
+  expect(labels).toEqual(["Navigate to Start Point", "Download OpenBanners Overlay", "Share"]);
+  expect(screen.queryByRole("heading", { name: "Start this banner" })).toBeNull();
+  expect(screen.queryByText("Start this banner")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Open BannerGuider" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Start with OpenBanners Overlay" })).toBeNull();
+});
+
+test("desktop: Download OpenBanners Overlay opens the download options with a QR code per link", async () => {
+  const user = userEvent.setup();
+  stubUserAgent(DESKTOP_UA);
+  renderRow();
+  await user.click(screen.getByRole("button", { name: "Download OpenBanners Overlay" }));
+
+  const dialog = screen.getByRole("dialog", { name: "Download OpenBanners Overlay" });
+  const links = [
+    ["Open in Google Play", "Google Play", OVERLAY_LINKS.play],
+    ["Open in F-Droid", "F-Droid", OVERLAY_LINKS.fdroid],
+    ["Download the latest release", "GitHub", OVERLAY_LINKS.githubRelease],
+  ];
+  for (const [linkName, qrName, href] of links) {
+    expect(within(dialog).getByRole("link", { name: linkName })).toHaveAttribute("href", href);
+    const qr = within(dialog).getByRole("img", { name: `QR code for ${qrName}` });
+    expect(qr).toHaveAttribute("data-qr-value", href);
+    // Drawn locally: an inline SVG with modules, no external image.
+    expect(qr.tagName.toLowerCase()).toBe("svg");
+    expect(qr.querySelector("path").getAttribute("d")).toMatch(/^M\d/);
+  }
+  expect(dialog.querySelector("img")).toBeNull();
 });
 
 const IPHONE_UA =
@@ -125,12 +154,12 @@ describe("Start walk mode instead of Start with Overlay on iPhone/iPad", () => {
         <BannerInfo banner={{}} loading variant="row" />
       </MemoryRouter>
     );
-    expect(rowLabels()).toEqual(["Navigate", "BannerGuider", "Start walk mode", "Share"]);
+    expect(rowLabels()).toEqual(["Navigate to Start Point", "BannerGuider", "Start walk mode", "Share"]);
     expect(screen.queryByRole("button", { name: "Start with OpenBanners Overlay" })).toBeNull();
     unmount();
 
     renderRow();
-    expect(rowLabels()).toEqual(["Navigate", "BannerGuider", "Start walk mode", "Share"]);
+    expect(rowLabels()).toEqual(["Navigate to Start Point", "BannerGuider", "Start walk mode", "Share"]);
     expect(screen.queryByRole("button", { name: "Start with OpenBanners Overlay" })).toBeNull();
   });
 
@@ -149,14 +178,14 @@ describe("Start walk mode instead of Start with Overlay on iPhone/iPad", () => {
     stubUserAgent(MAC_UA);
     stubTouchPoints(5);
     renderRow();
-    expect(rowLabels()).toEqual(["Navigate", "BannerGuider", "Start walk mode", "Share"]);
+    expect(rowLabels()).toEqual(["Navigate to Start Point", "BannerGuider", "Start walk mode", "Share"]);
   });
 
-  test("Android, desktop and a real Mac keep Start with Overlay and get no walk button", () => {
+  test("Android keeps Start with Overlay; desktop and a real Mac get the download button; no walk button", () => {
     for (const [userAgent, touch, expected] of [
-      [ANDROID_UA, 5, ["Navigate", "Start with Overlay", "Share"]],
-      [DESKTOP_UA, 0, ["Navigate", "BannerGuider", "Start with Overlay", "Share"]],
-      [MAC_UA, 0, ["Navigate", "BannerGuider", "Start with Overlay", "Share"]],
+      [ANDROID_UA, 5, ["Navigate to Start Point", "Start with Overlay", "Share"]],
+      [DESKTOP_UA, 0, ["Navigate to Start Point", "Download OpenBanners Overlay", "Share"]],
+      [MAC_UA, 0, ["Navigate to Start Point", "Download OpenBanners Overlay", "Share"]],
     ]) {
       vi.restoreAllMocks();
       stubUserAgent(userAgent);
@@ -175,7 +204,7 @@ describe("no BannerGuider on Android", () => {
       vi.restoreAllMocks();
       stubUserAgent(userAgent);
       const { unmount } = renderRow();
-      expect(rowLabels()).toEqual(["Navigate", "Start with Overlay", "Share"]);
+      expect(rowLabels()).toEqual(["Navigate to Start Point", "Start with Overlay", "Share"]);
       expect(screen.queryByRole("button", { name: "Open BannerGuider" })).toBeNull();
       unmount();
       const card = render(
@@ -192,10 +221,14 @@ describe("no BannerGuider on Android", () => {
     expect(isAndroidDevice({ userAgent: DESKTOP_UA, userAgentData: { platform: "Android" } })).toBe(true);
   });
 
-  test("shown with a desktop or iPhone user agent", () => {
+  test("shown on iPhone, not on desktop (no BannerGuider on desktop either)", () => {
+    stubUserAgent(IPHONE_UA);
+    const iphone = renderRow();
+    expect(screen.getByRole("button", { name: "Open BannerGuider" })).toBeInTheDocument();
+    iphone.unmount();
     stubUserAgent(DESKTOP_UA);
     renderRow();
-    expect(screen.getByRole("button", { name: "Open BannerGuider" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Open BannerGuider" })).toBeNull();
     expect(isAndroidDevice({ userAgent: IPHONE_UA })).toBe(false);
     expect(isAndroidDevice({ userAgent: DESKTOP_UA, userAgentData: { platform: "Windows" } })).toBe(false);
   });
@@ -238,16 +271,11 @@ function renderBannerPage(url) {
   );
 }
 
-test("Start with Overlay on desktop opens the install dialog", async () => {
-  const user = userEvent.setup();
+test("no Start with Overlay on desktop (the download button replaces it)", () => {
   stubUserAgent(DESKTOP_UA);
-
   renderRow();
-  await user.click(screen.getByRole("button", { name: "Start with OpenBanners Overlay" }));
-
-  const dialog = screen.getByRole("dialog", { name: "Install or update OpenBanners Overlay" });
-  expect(within(dialog).getByText(/is an Android app/)).toBeInTheDocument();
-  expect(within(dialog).getByRole("link", { name: "Open in F-Droid" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Start with OpenBanners Overlay" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Download OpenBanners Overlay" })).toBeInTheDocument();
 });
 
 test("?overlay=missing (intent fallback) opens the install dialog once and drops the parameter", async () => {

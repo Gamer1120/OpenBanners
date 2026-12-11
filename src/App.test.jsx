@@ -11,7 +11,7 @@ import userEvent from "@testing-library/user-event";
 import { useMediaQuery } from "@mui/material";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
-import { vi } from "vitest";
+import { onTestFinished, vi } from "vitest";
 import * as bannergressSync from "./bannergressSync";
 import BannersNearMe from "./components/BannersNearMe";
 import BannersStartPage from "./components/BannersStartPage";
@@ -4419,7 +4419,7 @@ test("banner page shows the compact layout without a design switcher", async () 
   expect(screen.getByRole("region", { name: "Banner details list" })).toHaveTextContent("Waypoints");
   // About comes before the start actions.
   const about = screen.getByText("A banner used for design switcher testing.");
-  const start = screen.getByRole("button", { name: "Open BannerGuider" });
+  const start = screen.getByRole("button", { name: "Navigate to Start Point" });
   expect(about.compareDocumentPosition(start) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
 
@@ -4427,6 +4427,13 @@ test.each(["a"])(
   "banner page (%s) opens BannerGuider without location and has no tutorial",
   async (design) => {
     const user = userEvent.setup();
+    // BannerGuider is only in the start row on iPhone/iPad (not Android or desktop).
+    const userAgent = vi
+      .spyOn(window.navigator, "userAgent", "get")
+      .mockReturnValue(
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1"
+      );
+    onTestFinished(() => userAgent.mockRestore());
     mockDesignBanner(`guider-${design}`);
 
     renderWithProviders(

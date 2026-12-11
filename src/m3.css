@@ -2458,6 +2458,25 @@ body {
   margin: 4px 0 12px;
 }
 
+/* Desktop (withQrCodes): text and button left, the link's QR code right. */
+.ob-dl-option.has-qr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 16px;
+  align-items: start;
+}
+
+.ob-dl-option.has-qr > :not(.ob-qr) {
+  grid-column: 1;
+}
+
+.ob-dl-option.has-qr > .ob-qr {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-self: center;
+  border-radius: 8px;
+}
+
 /* In-app browser version: "Install" heading above the download options. */
 .ob-dl-sub {
   margin: 20px 0 0;

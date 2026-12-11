@@ -11,6 +11,7 @@ import {
   buildOverlayPlanLink,
   buildOverlayStartIntentUrl,
   buildOverlayStartLink,
+  isAndroidDevice,
   isAndroidUserAgent,
   isOverlayMissingSearch,
   watchAppLaunch,
@@ -152,19 +153,51 @@ describe("Start walk mode instead of Start with Overlay on iPhone/iPad", () => {
   });
 
   test("Android, desktop and a real Mac keep Start with Overlay and get no walk button", () => {
-    for (const [userAgent, touch] of [
-      [ANDROID_UA, 5],
-      [DESKTOP_UA, 0],
-      [MAC_UA, 0],
+    for (const [userAgent, touch, expected] of [
+      [ANDROID_UA, 5, ["Navigate", "Start with Overlay", "Share"]],
+      [DESKTOP_UA, 0, ["Navigate", "BannerGuider", "Start with Overlay", "Share"]],
+      [MAC_UA, 0, ["Navigate", "BannerGuider", "Start with Overlay", "Share"]],
     ]) {
       vi.restoreAllMocks();
       stubUserAgent(userAgent);
       stubTouchPoints(touch);
       const { unmount } = renderRow();
-      expect(rowLabels()).toEqual(["Navigate", "BannerGuider", "Start with Overlay", "Share"]);
+      expect(rowLabels()).toEqual(expected);
       expect(screen.queryByRole("button", { name: "Start walk mode" })).toBeNull();
       unmount();
     }
+  });
+});
+
+describe("no BannerGuider on Android", () => {
+  test("hidden with an Android user agent (Chrome, WebView), in both layouts", () => {
+    for (const userAgent of [ANDROID_UA, TELEGRAM_ANDROID_UA]) {
+      vi.restoreAllMocks();
+      stubUserAgent(userAgent);
+      const { unmount } = renderRow();
+      expect(rowLabels()).toEqual(["Navigate", "Start with Overlay", "Share"]);
+      expect(screen.queryByRole("button", { name: "Open BannerGuider" })).toBeNull();
+      unmount();
+      const card = render(
+        <MemoryRouter>
+          <BannerInfo banner={banner} />
+        </MemoryRouter>
+      );
+      expect(screen.queryByText("Open BannerGuider")).toBeNull();
+      card.unmount();
+    }
+  });
+
+  test("hidden when client hints say Android", () => {
+    expect(isAndroidDevice({ userAgent: DESKTOP_UA, userAgentData: { platform: "Android" } })).toBe(true);
+  });
+
+  test("shown with a desktop or iPhone user agent", () => {
+    stubUserAgent(DESKTOP_UA);
+    renderRow();
+    expect(screen.getByRole("button", { name: "Open BannerGuider" })).toBeInTheDocument();
+    expect(isAndroidDevice({ userAgent: IPHONE_UA })).toBe(false);
+    expect(isAndroidDevice({ userAgent: DESKTOP_UA, userAgentData: { platform: "Windows" } })).toBe(false);
   });
 });
 

@@ -6,6 +6,7 @@ import { t } from "../i18n";
 import {
   buildOverlayStartIntentUrl,
   buildOverlayStartLink,
+  isAndroidDevice,
   isOverlayMissingSearch,
   withoutOverlayMissing,
 } from "../overlayLink";
@@ -198,6 +199,10 @@ const BannerInfo = ({ banner, loading = false, variant = "list", heading = t("St
     });
   };
 
+  // No BannerGuider on Android (2026-12-11, Michael): decided while rendering
+  // from the user agent, like the walk button, so it never shows and vanishes.
+  const showBannerGuider = !isAndroidDevice();
+
   const actions = [
     {
       key: "navigate",
@@ -209,7 +214,7 @@ const BannerInfo = ({ banner, loading = false, variant = "list", heading = t("St
       disabled: loading || !hasStartPoint,
       trailing: <OpenInNew fontSize="small" className="muted" />,
     },
-    {
+    showBannerGuider && {
       key: "guider",
       icon: Explore,
       label: "BannerGuider",
@@ -249,7 +254,7 @@ const BannerInfo = ({ banner, loading = false, variant = "list", heading = t("St
       onClick: handleShareBanner,
       disabled: loading,
     },
-  ];
+  ].filter(Boolean);
 
   return (
     <>

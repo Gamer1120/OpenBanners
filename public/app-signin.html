@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Back to the OpenBanners app</title>
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0b1014; color: #f4f7fb; font: 16px/1.5 system-ui, sans-serif; }
+      main { box-sizing: border-box; width: min(480px, calc(100vw - 32px)); padding: 24px; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; background: rgba(255, 255, 255, 0.04); }
+      h1 { margin: 0 0 12px; font-size: 1.2rem; }
+      p { margin: 0 0 16px; color: #c3ccd6; }
+      a { color: #7cc4ff; }
+      a.button { display: inline-block; padding: 10px 18px; border-radius: 999px; background: #7cc4ff; color: #0b1014; font-weight: 600; text-decoration: none; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <!-- Bannergress sign-in for the Android app (org.openbanners.app) returns here. Android normally opens
+           this URL in the app (App Link); when it doesn't, this page hands the result to the app. -->
+      <h1>Back to the OpenBanners app</h1>
+      <p id="android">Finishing your Bannergress sign-in in the app. If the app doesn't open by itself, tap the button.</p>
+      <p id="other" hidden>This page finishes signing in to the OpenBanners Android app. Open it on the phone where you started signing in, or go to <a href="/">openbanners.org</a>.</p>
+      <a id="open" class="button" href="/">Open the OpenBanners app</a>
+    </main>
+    <script src="/app-signin.js"></script>
+  </body>
+</html>

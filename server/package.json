@@ -1,5 +1,5 @@
 {
   "name": "openbanners-server",
   "private": true,
-  "dependencies": { "sharp": "0.35.5" }
+  "dependencies": { "sharp": "0.35.6" }
 }

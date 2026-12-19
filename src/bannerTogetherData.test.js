@@ -1,7 +1,9 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import {
+  BANNER_TOGETHER_CATALOG_CACHE_MAX_CHARS,
   BANNER_TOGETHER_CATALOG_CACHE_STORAGE_PREFIX,
   BANNER_TOGETHER_CATALOG_CACHE_TTL_MS,
+  BANNER_TOGETHER_MAX_BANNERS,
   BANNER_TOGETHER_MEMBERSHIP_CACHE_STORAGE_PREFIX,
   BANNER_TOGETHER_MEMBERSHIP_CACHE_TTL_MS,
   BANNER_TOGETHER_PAGE_CONCURRENCY,
@@ -234,7 +236,7 @@ test("rejects memberships that appear in conflicting lists", async () => {
   ).rejects.toThrow(/overlapping private list memberships/i);
 });
 
-test("accepts exactly 10,000 memberships after checking the next page", async () => {
+test("accepts exactly the maximum memberships after checking the next page", async () => {
   authenticate();
   global.fetch.mockImplementation((url) => {
     const parsedUrl = new URL(url);
@@ -245,7 +247,7 @@ test("accepts exactly 10,000 memberships after checking the next page", async ()
       return jsonResponse([]);
     }
 
-    if (offset === 10000) {
+    if (offset === BANNER_TOGETHER_MAX_BANNERS) {
       return jsonResponse([]);
     }
 
@@ -259,13 +261,41 @@ test("accepts exactly 10,000 memberships after checking the next page", async ()
 
   const snapshot = await fetchBannerTogetherMembership("enschede-place");
 
-  expect(snapshot.lists.todo).toHaveLength(10000);
-  expect(global.fetch).toHaveBeenCalledTimes(103);
+  expect(BANNER_TOGETHER_MAX_BANNERS).toBe(100000);
+  expect(snapshot.lists.todo).toHaveLength(BANNER_TOGETHER_MAX_BANNERS);
+  expect(global.fetch).toHaveBeenCalledTimes(
+    BANNER_TOGETHER_MAX_BANNERS / 100 + 3
+  );
   expect(
     global.fetch.mock.calls.some(
-      ([url]) => Number(new URL(url).searchParams.get("offset")) > 10000
+      ([url]) =>
+        Number(new URL(url).searchParams.get("offset")) >
+        BANNER_TOGETHER_MAX_BANNERS
     )
   ).toBe(false);
+});
+
+test("loads a United States sized catalog of more than 10,000 banners", async () => {
+  const total = 14181;
+  global.fetch.mockImplementation((url) => {
+    const offset = Number(new URL(url).searchParams.get("offset"));
+    const count = Math.max(0, Math.min(100, total - offset));
+    return jsonResponse(
+      Array.from({ length: count }, (_value, index) => ({
+        id: `us-${String(offset + index).padStart(5, "0")}`,
+        title: `Banner ${String(offset + index).padStart(5, "0")}`,
+      }))
+    );
+  });
+  const progress = [];
+
+  const catalog = await fetchBannerTogetherCatalog("united-states-3d4e", {
+    onPage: (banners) => progress.push(banners.length),
+  });
+
+  expect(catalog).toHaveLength(total);
+  expect(progress.at(-1)).toBe(total);
+  expect(progress.length).toBeGreaterThan(100);
 });
 
 test("loads large private lists with four requests at a time", async () => {
@@ -383,6 +413,71 @@ test("reuses a place-scoped catalog cache for four hours", () => {
       new RegExp(`^${BANNER_TOGETHER_CATALOG_CACHE_STORAGE_PREFIX}`)
     ),
   ]);
+});
+
+test("stores a big catalog compactly and skips caching beyond the budget", () => {
+  const now = new Date("2026-07-11T10:00:00.000Z").getTime();
+  const makeBanners = (count, titleLength) =>
+    Array.from({ length: count }, (_value, index) => ({
+      id: `banner-${String(index).padStart(5, "0")}`,
+      title: `${String(index).padStart(5, "0")} ${"x".repeat(titleLength)}`,
+      picture: `/bnrs/pictures/${String(index).padStart(32, "0")}`,
+      numberOfMissions: 6,
+      lengthMeters: 1234,
+      numberOfDisabledMissions: 0,
+      formattedAddress: "Santa Monica, CA, USA",
+    }));
+  const usSized = makeBanners(14181, 30);
+
+  const saved = saveBannerTogetherCatalogCache("united-states-3d4e", usSized, {
+    now,
+  });
+  const storedValue = window.localStorage.getItem(
+    `${BANNER_TOGETHER_CATALOG_CACHE_STORAGE_PREFIX}united-states-3d4e`
+  );
+
+  expect(saved.cached).toBeUndefined();
+  expect(storedValue.length).toBeLessThan(BANNER_TOGETHER_CATALOG_CACHE_MAX_CHARS);
+  expect(storedValue.length).toBeLessThan(JSON.stringify(usSized).length * 0.7);
+  expect(storedValue).not.toContain("/bnrs/pictures/");
+  expect(
+    loadBannerTogetherCatalogCache("united-states-3d4e", { now: now + 1000 })
+      .banners
+  ).toEqual(usSized);
+
+  const tooBig = makeBanners(20000, 120);
+  const skipped = saveBannerTogetherCatalogCache("united-states-3d4e", tooBig, {
+    now,
+  });
+
+  expect(skipped.cached).toBe(false);
+  expect(skipped.banners).toHaveLength(20000);
+  expect(
+    window.localStorage.getItem(
+      `${BANNER_TOGETHER_CATALOG_CACHE_STORAGE_PREFIX}united-states-3d4e`
+    )
+  ).toBeNull();
+});
+
+test("removes retired v1 catalog caches when writing", () => {
+  const now = new Date("2026-07-11T10:00:00.000Z").getTime();
+  window.localStorage.setItem(
+    "openbanners-banner-together-catalog-v1:enschede-place",
+    JSON.stringify({
+      version: 1,
+      placeId: "enschede-place",
+      capturedAt: new Date(now).toISOString(),
+      banners: [{ id: "old" }],
+    })
+  );
+
+  saveBannerTogetherCatalogCache("other-place", [{ id: "new" }], { now });
+
+  expect(
+    window.localStorage.getItem(
+      "openbanners-banner-together-catalog-v1:enschede-place"
+    )
+  ).toBeNull();
 });
 
 test("expires catalog caches and ignores retired membership caches", async () => {

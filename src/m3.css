@@ -1087,6 +1087,10 @@ body {
   position: relative;
 }
 
+.cloud.measuring > li[hidden] {
+  display: list-item !important;
+}
+
 .cloud.folded {
   max-height: calc(var(--cloud-rows, 5) * 32px + (var(--cloud-rows, 5) - 1) * 8px);
   overflow: hidden;

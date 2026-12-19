@@ -1,5 +1,5 @@
 import React from "react";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
 import {
@@ -284,4 +284,80 @@ test("banner searches match the last word as a prefix", async () => {
   expect(toPrefixQuery("Zürich")).toBe("Zürich");
   expect(toPrefixQuery("Amsterdam*")).toBe("Amsterdam*");
   expect(toPrefixQuery("")).toBe("");
+});
+
+function manyPlaces(query, count) {
+  return Array.from({ length: count }, (_, index) => ({
+    id: `place-${query}-${index}`,
+    shortName: `${query} town ${index}`,
+    formattedAddress: `${query} town ${index}, NL`,
+    type: "locality",
+    numberOfBanners: 100 - index,
+  }));
+}
+
+test("places show three rows until Show all, and a new query folds them again", async () => {
+  // jsdom has no layout: four chips per 40 px row.
+  const descriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetTop");
+  Object.defineProperty(HTMLElement.prototype, "offsetTop", {
+    configurable: true,
+    get() {
+      const list = this.parentElement;
+      return this.tagName === "LI" && list?.id === "search-places-list"
+        ? Math.floor(Array.prototype.indexOf.call(list.children, this) / 4) * 40
+        : 0;
+    },
+  });
+  global.fetch.mockImplementation((input) => {
+    const url = String(input);
+    const query = queryOf(url);
+    if (url.includes("/places?")) {
+      return json(manyPlaces(query, query === "few" ? 5 : 20));
+    }
+    return json(url.includes("/bnrs?") && new URL(url).searchParams.get("offset") === "0" ? bannersFor(query) : []);
+  });
+
+  try {
+    const user = userEvent.setup();
+    renderSearch("/search/ens");
+    const places = () => within(screen.getByRole("region", { name: "Places" })).queryAllByRole("link");
+
+    const showAll = await screen.findByRole("button", { name: "Show all 20 places" });
+    expect(showAll).toHaveAttribute("aria-expanded", "false");
+    expect(showAll).toHaveAttribute("aria-controls", "search-places-list");
+    expect(places()).toHaveLength(12);
+    expect(places()[0]).toHaveAccessibleName(/ens town 0/);
+
+    await user.click(showAll);
+    expect(places()).toHaveLength(20);
+    const showFewer = screen.getByRole("button", { name: "Show fewer" });
+    expect(showFewer).toHaveAttribute("aria-expanded", "true");
+
+    await user.click(showFewer);
+    expect(places()).toHaveLength(12);
+    await user.click(screen.getByRole("button", { name: "Show all 20 places" }));
+    expect(places()).toHaveLength(20);
+
+    // A new query starts folded.
+    const input = screen.getByRole("searchbox");
+    await user.clear(input);
+    await user.type(input, "ensc");
+    expect(await screen.findByText("ensc banner 0")).toBeInTheDocument();
+    await waitFor(() => expect(places()[0]).toHaveAccessibleName(/ensc town 0/));
+    expect(places()).toHaveLength(12);
+    expect(screen.getByRole("button", { name: "Show all 20 places" })).toHaveAttribute("aria-expanded", "false");
+
+    // Everything fits in three rows: no button.
+    await user.clear(input);
+    await user.type(input, "few");
+    await waitFor(() => expect(places()[0]).toHaveAccessibleName(/few town 0/));
+    expect(places()).toHaveLength(5);
+    expect(screen.queryByRole("button", { name: /show all|show fewer/i })).not.toBeInTheDocument();
+  } finally {
+    if (descriptor) {
+      Object.defineProperty(HTMLElement.prototype, "offsetTop", descriptor);
+    } else {
+      delete HTMLElement.prototype.offsetTop;
+    }
+  }
 });

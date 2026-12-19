@@ -215,7 +215,20 @@ export default function SearchResults({ query: queryProp }) {
                 className="btn text sl"
                 aria-expanded={placesExpanded}
                 aria-controls="search-places-list"
-                onClick={() => setPlacesExpanded(!placesExpanded)}
+                onClick={(event) => {
+                  const button = event.currentTarget;
+                  setPlacesExpanded(!placesExpanded);
+                  if (placesExpanded) {
+                    // "Show fewer" sits below up to 100 places: keep it in view
+                    // instead of leaving you down among the banners.
+                    window.requestAnimationFrame(() => {
+                      const box = button.getBoundingClientRect();
+                      if (box.top < 0 || box.bottom > window.innerHeight) {
+                        button.scrollIntoView?.({ block: "center" });
+                      }
+                    });
+                  }
+                }}
               >
                 {placesExpanded
                   ? t("Show fewer")

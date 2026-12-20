@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Key } from "@mui/icons-material";
 import { useBannergressAuth } from "../bannergressSync";
 import { getMyPassphraseNotices } from "../passphraseApi";
-import { getLanguage, t, tn } from "../i18n";
+import { getFormatLanguage, t, tn } from "../i18n";
 
 // Tells a logged-in, verified author that passphrase answers were suggested
 // for their banners, so they can publish or object before they show.
@@ -53,7 +53,7 @@ export default function AuthorPassphraseNotice() {
                 {" "}
                 ·{" "}
                 {tn("{count} answer, from {date}", "{count} answers, from {date}", item.count, {
-                  date: new Date(item.visibleAt).toLocaleDateString(getLanguage(), { day: "numeric", month: "long" }),
+                  date: new Date(item.visibleAt).toLocaleDateString(getFormatLanguage(), { day: "numeric", month: "long" }),
                 })}
               </span>
             </li>

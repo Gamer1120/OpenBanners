@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { getLanguage, t } from "./i18n";
+import { getFormatLanguage, t } from "./i18n";
 
 export const BANNERGRESS_SYNC_STORAGE_KEY = "openbanners-bannergress-sync";
 export const BANNERGRESS_SYNC_CHANGE_EVENT =
@@ -1617,7 +1617,7 @@ export function formatBannergressSyncTime(syncedAt) {
     return null;
   }
 
-  return new Intl.DateTimeFormat(getLanguage(), {
+  return new Intl.DateTimeFormat(getFormatLanguage(), {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(date);

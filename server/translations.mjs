@@ -20,6 +20,8 @@ import { fileURLToPath } from "node:url";
 export const MAX_SUGGESTIONS_PER_DAY = 200;
 export const MAX_TRANSLATION_LENGTH = 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
+// Languages without Intl data use the plural rules of this one (same as src/i18n/index.js).
+const FORMAT_FALLBACK = { twd: "nl" };
 const LANGUAGE_PATTERN = /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/;
 
 export class TranslationError extends Error {
@@ -100,7 +102,7 @@ export function loadI18nSource(dir = findI18nDir()) {
 
 export function pluralFormsOf(language) {
   try {
-    return new Intl.PluralRules(language).resolvedOptions().pluralCategories;
+    return new Intl.PluralRules(FORMAT_FALLBACK[language] || language).resolvedOptions().pluralCategories;
   } catch {
     return ["one", "other"];
   }

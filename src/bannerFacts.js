@@ -3,7 +3,7 @@
 // mission types, start-to-finish distance and a time that admits missing data.
 // Pure helpers over the Bannergress banner DTO; see bannerFacts.test.js.
 
-import { getLanguage, t, tk, tn } from "./i18n";
+import { getFormatLanguage, t, tk, tn } from "./i18n";
 
 export const OBJECTIVE_LABELS = {
   hack: tk("Hack"),
@@ -203,7 +203,7 @@ export function getPassphraseMissions(missions) {
 // The separators before each of `count` list items in the user's language
 // ("", ", ", " and " in English), so JSX lists can join links the same way.
 export function listJoins(count) {
-  const language = getLanguage();
+  const language = getFormatLanguage();
   // en-GB: no comma before "and", as the English texts always had.
   const parts = new Intl.ListFormat(language === "en" ? "en-GB" : language, { type: "conjunction" }).formatToParts(
     Array.from({ length: count }, (_, index) => String(index))

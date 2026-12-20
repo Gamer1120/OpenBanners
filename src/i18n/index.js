@@ -40,8 +40,16 @@ export const LANGUAGES = [
   { code: "zh-Hant", name: "繁體中文" },
   { code: "ko", name: "한국어" },
   { code: "id", name: "Bahasa Indonesia" },
+  // Twents (Twente Low Saxon), Michael 2026-12-20. No browser asks for it, so it's
+  // only chosen in the picker; Intl has no data for it (see FORMAT_FALLBACK).
+  { code: "twd", name: "Tweants" },
 ];
 const CODES = new Set(LANGUAGES.map((language) => language.code));
+
+// Languages without their own Intl (CLDR) data: dates, numbers, lists and plural
+// rules use this language instead (Twents is written in the Netherlands, like Dutch).
+export const FORMAT_FALLBACK = { twd: "nl" };
+export const formatLocaleOf = (code) => FORMAT_FALLBACK[code] || code;
 
 const loaders = import.meta.glob("./locales/*.json");
 
@@ -166,6 +174,11 @@ export function getLanguage() {
   return language;
 }
 
+// The locale for Intl formatting (dates, numbers, plurals) of the UI language.
+export function getFormatLanguage() {
+  return formatLocaleOf(language);
+}
+
 export function setLanguageChoice(next) {
   choice = next === "auto" || CODES.has(next) ? next : "auto";
   try {
@@ -195,7 +208,7 @@ export function tn(one, other, count, vars) {
   const all = { count, ...vars };
   const found = catalog[other];
   if (found && typeof found === "object") {
-    const form = found[new Intl.PluralRules(language).select(count)] || found.other;
+    const form = found[new Intl.PluralRules(formatLocaleOf(language)).select(count)] || found.other;
     if (form) {
       return fill(form, all);
     }

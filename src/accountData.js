@@ -1,4 +1,4 @@
-import { getLanguage } from "./i18n";
+import { getFormatLanguage } from "./i18n";
 import { call } from "./passphraseApi";
 
 // Account data kept by the passphrase service:
@@ -40,7 +40,7 @@ export function formatLocalTime(iso, now = new Date()) {
     return "";
   }
   const sameDay = date.toDateString() === now.toDateString();
-  return new Intl.DateTimeFormat(getLanguage(), sameDay ? { timeStyle: "short" } : { dateStyle: "medium", timeStyle: "short" }).format(date);
+  return new Intl.DateTimeFormat(getFormatLanguage(), sameDay ? { timeStyle: "short" } : { dateStyle: "medium", timeStyle: "short" }).format(date);
 }
 
 export function formatLocalDate(iso) {
@@ -48,7 +48,7 @@ export function formatLocalDate(iso) {
   if (!iso || Number.isNaN(date.getTime())) {
     return "";
   }
-  return new Intl.DateTimeFormat(getLanguage(), { dateStyle: "medium", timeStyle: "short" }).format(date);
+  return new Intl.DateTimeFormat(getFormatLanguage(), { dateStyle: "medium", timeStyle: "short" }).format(date);
 }
 
 // /overlay/connect?action=backup|restore&challenge=<43>&state=<16-64>

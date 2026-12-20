@@ -10,7 +10,7 @@ import {
   withdrawPassphrases,
 } from "../../passphraseApi";
 import ObModal from "../ObModal";
-import { getLanguage, t, tn } from "../../i18n";
+import { getFormatLanguage, t, tn } from "../../i18n";
 
 // Flow: answers live at their own waypoint (see, confirm, add one, save as you
 // go). The Missions tab card only says how many are known and asks the one
@@ -18,7 +18,7 @@ import { getLanguage, t, tn } from "../../i18n";
 // Typing the mission number at a waypoint asks the same question.
 
 const longDate = (iso) =>
-  new Date(iso).toLocaleDateString(getLanguage(), { day: "numeric", month: "long", year: "numeric" });
+  new Date(iso).toLocaleDateString(getFormatLanguage(), { day: "numeric", month: "long", year: "numeric" });
 
 const requestLogin = () => window.dispatchEvent(new Event(BANNERGRESS_AUTH_REQUEST_EVENT));
 

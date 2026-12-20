@@ -34,7 +34,7 @@ import {
   getSharedTodoBanners,
   parseBannerTogetherInviteHash,
 } from "../bannerTogether";
-import { getLanguage, t, tn } from "../i18n";
+import { getFormatLanguage, t, tn } from "../i18n";
 
 const TODO_PAGE_SIZE = 100;
 const MAX_TODO_PAGES = 50;
@@ -56,7 +56,7 @@ function sortBannersByTitle(banners) {
 }
 
 function formatSnapshotTime(createdAt) {
-  return new Intl.DateTimeFormat(getLanguage(), {
+  return new Intl.DateTimeFormat(getFormatLanguage(), {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(createdAt));

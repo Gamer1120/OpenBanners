@@ -59,7 +59,7 @@ import {
   updateBannerRerouterState,
   useBannerRerouterState,
 } from "../bannerRerouterStore";
-import { getLanguage, t, tk, tn } from "../i18n";
+import { getFormatLanguage, t, tk, tn } from "../i18n";
 
 const DEFAULT_MAP_CENTER = WORLD_PLACEHOLDER.center;
 const PORTAL_LIST_LIMIT = 120;
@@ -152,7 +152,7 @@ function formatTimestamp(timestamp) {
     return t("Unknown time");
   }
 
-  return new Intl.DateTimeFormat(getLanguage(), {
+  return new Intl.DateTimeFormat(getFormatLanguage(), {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(timestamp);
@@ -322,7 +322,7 @@ function buildCandidateProgressLabel(progress) {
     return null;
   }
 
-  const language = getLanguage();
+  const language = getFormatLanguage();
   const considered = progress.consideredCandidateCount.toLocaleString(language);
   const uniqueCandidateText = Number.isFinite(progress.uniqueCandidateCount)
     ? tn(
@@ -375,7 +375,7 @@ function buildSearchWorkerLabel(progress) {
     "Using {count} parallel search worker.",
     "Using {count} parallel search workers.",
     progress.shardCount,
-    { count: progress.shardCount.toLocaleString(getLanguage()) }
+    { count: progress.shardCount.toLocaleString(getFormatLanguage()) }
   );
 }
 
@@ -1323,7 +1323,7 @@ export default function BannerRerouterPage() {
                     generationProgress.rejectedCandidateCount,
                     {
                       count: generationProgress.rejectedCandidateCount.toLocaleString(
-                        getLanguage()
+                        getFormatLanguage()
                       ),
                     }
                   )}

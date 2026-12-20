@@ -18,7 +18,13 @@ const clip = (value) => {
   return text.length > CLIP ? `${text.slice(0, CLIP - 1)}…` : text;
 };
 
+// Languages Intl.DisplayNames doesn't know.
+const EXTRA_NAMES = { twd: "Twents" };
+
 export function languageName(code) {
+  if (EXTRA_NAMES[code]) {
+    return `${EXTRA_NAMES[code]} (${code})`;
+  }
   try {
     const name = new Intl.DisplayNames(["en"], { type: "language" }).of(code);
     return name && name !== code ? `${name} (${code})` : code;

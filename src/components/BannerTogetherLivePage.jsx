@@ -67,7 +67,7 @@ import {
   joinBannerTogetherLiveRoom,
 } from "../bannerTogetherLiveApi";
 import { createBannerTogetherPeerMeshSession } from "../bannerTogetherPeerMesh";
-import { getLanguage, t, tk, tn } from "../i18n";
+import { getFormatLanguage, t, tk, tn } from "../i18n";
 
 const RESULT_PAGE_SIZE = 24;
 const ROOM_SORT_OPTIONS = ["A-Z", "Distance", "Nr. of Missions", "Efficiency"];
@@ -129,7 +129,7 @@ function getPlaceLabel(place, fallbackPlaceId) {
 }
 
 function formatDateTime(value) {
-  return new Intl.DateTimeFormat(getLanguage(), {
+  return new Intl.DateTimeFormat(getFormatLanguage(), {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(value));

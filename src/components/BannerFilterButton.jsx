@@ -23,11 +23,12 @@ import {
 } from "../bannerFilters";
 import { t, tk } from "../i18n";
 
-const baseFilterOptions = [
-  {
-    key: "showOfflineBanners",
-    label: tk("Show offline banners"),
-  },
+const offlineFilterOption = {
+  key: "showOfflineBanners",
+  label: tk("Show offline banners"),
+};
+
+const listStateFilterOptions = [
   {
     key: "showHiddenBanners",
     label: tk("Show hidden banners"),
@@ -79,20 +80,22 @@ export default function BannerFilterButton({
   showMinimumMissionsFilter = false,
   showKilometerFilter = false,
   showTodoListFilter = false,
+  showListStateFilters = true,
   doneBannersFilterMode = "hide",
 }) {
   const [anchorEl, setAnchorEl] = useState(null);
   const visibleFilterOptions = useMemo(
-    () =>
-      showTodoListFilter
+    () => [
+      offlineFilterOption,
+      ...(showListStateFilters
         ? [
-            baseFilterOptions[0],
-            baseFilterOptions[1],
-            todoListFilterOption,
-            baseFilterOptions[2],
+            listStateFilterOptions[0],
+            ...(showTodoListFilter ? [todoListFilterOption] : []),
+            listStateFilterOptions[1],
           ]
-        : baseFilterOptions,
-    [showTodoListFilter]
+        : []),
+    ],
+    [showListStateFilters, showTodoListFilter]
   );
   const mutuallyExclusiveFilterKeys = useMemo(
     () =>
@@ -320,7 +323,7 @@ export default function BannerFilterButton({
                           ),
                         });
                       }}
-                      inputProps={{ min: 0, step: 0.1, inputMode: "decimal" }}
+                      slotProps={{ htmlInput: { min: 0, step: 0.1, inputMode: "decimal" } }}
                       sx={{ width: 120 }}
                     />
                     <TextField
@@ -337,7 +340,7 @@ export default function BannerFilterButton({
                           ),
                         });
                       }}
-                      inputProps={{ min: 0, step: 0.1, inputMode: "decimal" }}
+                      slotProps={{ htmlInput: { min: 0, step: 0.1, inputMode: "decimal" } }}
                       sx={{ width: 120 }}
                     />
                   </Stack>
@@ -409,7 +412,7 @@ export default function BannerFilterButton({
                           ),
                         });
                       }}
-                      inputProps={{ min: 0, inputMode: "numeric" }}
+                      slotProps={{ htmlInput: { min: 0, inputMode: "numeric" } }}
                       sx={{ width: 120 }}
                     />
                     <TextField
@@ -426,7 +429,7 @@ export default function BannerFilterButton({
                           ),
                         });
                       }}
-                      inputProps={{ min: 0, inputMode: "numeric" }}
+                      slotProps={{ htmlInput: { min: 0, inputMode: "numeric" } }}
                       sx={{ width: 120 }}
                     />
                   </Stack>

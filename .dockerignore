@@ -7,6 +7,10 @@
 !docker/nginx.conf
 !docker/entrypoint.sh
 !server
+server/node_modules
+!server/package.json
+!server/package-lock.json
+!server/plan-preview-image.mts
 !server/banner-meta.mts
 !server/banner-meta-tests.mts
 !server/banner-together-signal.mjs

@@ -1,3 +1,4 @@
+import { formatLocaleOf } from "./i18n";
 import { call } from "./passphraseApi";
 
 // Client for the translation part of server/passphrases.mjs (server/translations.mjs).
@@ -14,7 +15,7 @@ export const placeholdersOf = (text) => [...String(text ?? "").matchAll(/\{(\w+)
 export function pluralFormsWithExamples(language) {
   let rules;
   try {
-    rules = new Intl.PluralRules(language);
+    rules = new Intl.PluralRules(formatLocaleOf(language));
   } catch {
     return [{ form: "one", example: 1 }, { form: "other", example: 2 }];
   }

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import ObModal from "./ObModal";
+import QrCode from "./QrCode";
 import { buildOpenInBrowserIntent } from "../inAppBrowser";
 import { watchAppLaunch } from "../overlayLink";
 import { t } from "../i18n";
@@ -18,12 +19,18 @@ function ExternalButton({ href, variant, children }) {
   );
 }
 
+// withQrCodes (desktop): a QR code next to each link, to open it on a phone.
+function OptionQr({ show, href, name }) {
+  return show ? <QrCode value={href} label={t("QR code for {name}", { name })} size={112} /> : null;
+}
+
 // The three ways to get the app (separate repo Gamer1120/OpenBanners-overlay).
 // Google Play first: the app is public there (production) since 2026-11-10.
-export function OverlayDownloadOptions() {
+export function OverlayDownloadOptions({ withQrCodes = false }) {
+  const qr = withQrCodes ? " has-qr" : "";
   return (
     <>
-      <section className="ob-dl-option primary" aria-labelledby="overlay-dl-play">
+      <section className={`ob-dl-option primary${qr}`} aria-labelledby="overlay-dl-play">
         <div className="ob-dl-option-head">
           <h3 id="overlay-dl-play">Google Play</h3>
           <span className="ob-dl-badge">{t("Recommended")}</span>
@@ -32,35 +39,40 @@ export function OverlayDownloadOptions() {
         <ExternalButton href={OVERLAY_LINKS.play} variant="filled">
           {t("Open in Google Play")}
         </ExternalButton>
+        <OptionQr show={withQrCodes} href={OVERLAY_LINKS.play} name="Google Play" />
       </section>
 
-      <section className="ob-dl-option" aria-labelledby="overlay-dl-fdroid">
+      <section className={`ob-dl-option${qr}`} aria-labelledby="overlay-dl-fdroid">
         <h3 id="overlay-dl-fdroid">F-Droid</h3>
         <p className="small muted">{t("Updates can reach F-Droid a few days later.")}</p>
         <ExternalButton href={OVERLAY_LINKS.fdroid} variant="outlined">
           {t("Open in F-Droid")}
         </ExternalButton>
+        <OptionQr show={withQrCodes} href={OVERLAY_LINKS.fdroid} name="F-Droid" />
       </section>
 
-      <section className="ob-dl-option" aria-labelledby="overlay-dl-github">
+      <section className={`ob-dl-option${qr}`} aria-labelledby="overlay-dl-github">
         <h3 id="overlay-dl-github">{t("APK from GitHub")}</h3>
         <p className="small muted">{t("The newest version as an APK file, to install yourself.")}</p>
         <ExternalButton href={OVERLAY_LINKS.githubRelease} variant="outlined">
           {t("Download the latest release")}
         </ExternalButton>
+        <OptionQr show={withQrCodes} href={OVERLAY_LINKS.githubRelease} name="GitHub" />
       </section>
     </>
   );
 }
 
-// More menu → "Download OpenBanners Overlay".
-export default function OverlayDownloadDialog({ onClose }) {
+// More menu → "Download OpenBanners Overlay"; on desktop also the banner
+// page's start row, with withQrCodes (scan a link with the phone).
+export default function OverlayDownloadDialog({ onClose, withQrCodes = false }) {
   return (
     <ObModal title={t("Download OpenBanners Overlay")} onClose={onClose} labelId="overlay-download-title">
       <p className="small muted">
         {t("A route map that floats over Ingress while you do a banner. Banners from openbanners.org open straight in it. Android only.")}
       </p>
-      <OverlayDownloadOptions />
+      {withQrCodes ? <p className="small">{t("Scan a QR code with your Android phone to open that link there.")}</p> : null}
+      <OverlayDownloadOptions withQrCodes={withQrCodes} />
     </ObModal>
   );
 }

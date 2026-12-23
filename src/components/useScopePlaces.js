@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { loadCachedNearbyLocation, saveCachedNearbyLocation } from "./BannersNearMe";
+import { loadCachedNearbyLocation, saveCachedNearbyLocation } from "../nearbyLocation";
 import {
   getPlaceHierarchy,
   readCachedCity,

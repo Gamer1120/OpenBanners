@@ -4,7 +4,8 @@ import { LocationCity, Place } from "@mui/icons-material";
 import BrowseBannerList from "./BrowseBannerList";
 import { getFlagForPlace } from "./CountryFlags";
 import { rankPlacesForQuery } from "../cityPlace";
-import { t } from "../i18n";
+import { t, tn } from "../i18n";
+import useRowFold from "./useRowFold";
 import {
   getBrowseStateScope,
   readBrowseFilters,
@@ -52,6 +53,8 @@ function SearchBanners({ query, onStatusChange }) {
   );
 }
 
+const PLACE_ROWS = 3;
+
 // Places and banners for a query. The query changes while you type: the old
 // results stay until the new ones are in, and late answers are dropped.
 export default function SearchResults({ query: queryProp }) {
@@ -67,6 +70,14 @@ export default function SearchResults({ query: queryProp }) {
   const [placesError, setPlacesError] = useState("");
   const [reloadToken, setReloadToken] = useState(0);
   const [bannersStatus, setBannersStatus] = useState({ ready: false, error: false, count: 0 });
+  // At most three rows of places until "Show all N places"; a new query folds
+  // them again (Michael 2026-12-19: "ens" had ~100 places above the banners).
+  const [placesExpanded, setPlacesExpanded] = useState(false);
+  const placesListRef = useRef(null);
+  const placesLimit = useRowFold(placesListRef, results, PLACE_ROWS, !placesExpanded);
+  useEffect(() => {
+    setPlacesExpanded(false);
+  }, [results]);
   const handleBannersStatus = useCallback((status) => {
     setBannersStatus((current) =>
       current.ready === status.ready &&
@@ -162,12 +173,18 @@ export default function SearchResults({ query: queryProp }) {
         ) : placesLoading && results.length === 0 ? (
           <p className="small muted">{t("Loading places...")}</p>
         ) : results.length > 0 ? (
-          <ul className="cloud" aria-busy={placesLoading || undefined}>
-            {results.map((result) => {
+          <>
+          <ul
+            ref={placesListRef}
+            id="search-places-list"
+            className="cloud"
+            aria-busy={placesLoading || undefined}
+          >
+            {results.map((result, index) => {
               const flag = result.type === "country" ? getFlagForPlace(result.formattedAddress) : "";
 
               return (
-                <li key={result.id}>
+                <li key={result.id} hidden={placesLimit !== null && index >= placesLimit}>
                   <Link
                     className="chip sl"
                     to={`/browse/${result.id}`}
@@ -191,6 +208,35 @@ export default function SearchResults({ query: queryProp }) {
               );
             })}
           </ul>
+          {placesExpanded || placesLimit !== null ? (
+            <div className="cloud-more">
+              <button
+                type="button"
+                className="btn text sl"
+                aria-expanded={placesExpanded}
+                aria-controls="search-places-list"
+                onClick={(event) => {
+                  const button = event.currentTarget;
+                  setPlacesExpanded(!placesExpanded);
+                  if (placesExpanded) {
+                    // "Show fewer" sits below up to 100 places: keep it in view
+                    // instead of leaving you down among the banners.
+                    window.requestAnimationFrame(() => {
+                      const box = button.getBoundingClientRect();
+                      if (box.top < 0 || box.bottom > window.innerHeight) {
+                        button.scrollIntoView?.({ block: "center" });
+                      }
+                    });
+                  }
+                }}
+              >
+                {placesExpanded
+                  ? t("Show fewer")
+                  : tn("Show all {count} place", "Show all {count} places", results.length)}
+              </button>
+            </div>
+          ) : null}
+          </>
         ) : (
           <p className="small muted">{t("No matching places found.")}</p>
         )}

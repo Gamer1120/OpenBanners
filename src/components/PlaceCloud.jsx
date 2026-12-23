@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { LocationCity, Place } from "@mui/icons-material";
 import { getFlagForPlace } from "./CountryFlags";
 import { getBrowseStateScope, resetBrowseState } from "../browseState";
-import { getLanguage, t, tn } from "../i18n";
+import { getFormatLanguage, t, tn } from "../i18n";
 
 const COUNTRY_PLACES_CACHE_KEY = "openbanners-country-places-v1";
 const COUNTRY_PLACES_CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -231,7 +231,7 @@ export default function PlaceCloud({
                 )}
                 {name}
                 <span className="count">
-                  {Number(place.numberOfBanners || 0).toLocaleString(getLanguage())}
+                  {Number(place.numberOfBanners || 0).toLocaleString(getFormatLanguage())}
                 </span>
               </Link>
             </li>

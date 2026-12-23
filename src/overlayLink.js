@@ -41,6 +41,15 @@ export function isAndroidUserAgent(userAgent) {
   return typeof userAgent === "string" && /\bAndroid\b/i.test(userAgent);
 }
 
+// Android phone/tablet, also inside the native app's WebView/TWA (its user
+// agent says Android too). Client hints first where the browser has them.
+export function isAndroidDevice(nav = typeof navigator === "undefined" ? null : navigator) {
+  if (!nav) {
+    return false;
+  }
+  return nav.userAgentData?.platform === "Android" || isAndroidUserAgent(nav.userAgent);
+}
+
 function overlayLinkPath(bannerId, origin) {
   const query = new URLSearchParams({ start: "1" });
 

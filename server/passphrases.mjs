@@ -20,6 +20,7 @@ import { createServer } from "node:http";
 import { dirname, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
+import { isBannergressBannerId } from "./banner-id.mjs";
 import { createDataExport, DataExportError } from "./data-export.mjs";
 import { createOverlayBackups, OverlayBackupError } from "./overlay-backup.mjs";
 import { createSyncedSettings, SyncedSettingsError } from "./synced-settings.mjs";
@@ -267,6 +268,10 @@ export function createPassphraseService({
   }
 
   async function loadBanner(bannerId, token) {
+    // Never ask Bannergress for something that isn't a banner id (see banner-id.mjs).
+    if (!isBannergressBannerId(bannerId)) {
+      throw new ApiError(404, "unknown_banner", "Bannergress doesn't know this banner.");
+    }
     const cacheKey = `${token ? "auth" : "anon"}:${bannerId}`;
     const cached = bannerCache.get(cacheKey);
     if (cached && cached.expires > now() && !token) {

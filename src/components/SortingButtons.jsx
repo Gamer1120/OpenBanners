@@ -37,15 +37,17 @@ export default function SortingButtons({
   bannerFilters,
   onBannerFiltersChange,
   leadingControls = null,
+  sortOptions,
+  showListStateFilters = true,
 }) {
   const [menuAnchor, setMenuAnchor] = useState(null);
   const options = ["Created", "A-Z", "Distance", "Nr. of Missions"];
 
-  if (searchQuery) {
+  if (!sortOptions && searchQuery) {
     options.unshift("Relevance");
   }
 
-  if (searchQuery || (placeId && !EFFICIENCY_EXCLUDED_PLACES.has(placeId))) {
+  if (!sortOptions && (searchQuery || (placeId && !EFFICIENCY_EXCLUDED_PLACES.has(placeId)))) {
     options.push("Efficiency");
   }
 
@@ -66,7 +68,7 @@ export default function SortingButtons({
         {currentLabel}
       </Button>
       <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={() => setMenuAnchor(null)}>
-        {options.map((option) => {
+        {(sortOptions ?? options).map((option) => {
           const active = option === sortOption;
 
           return (
@@ -97,6 +99,7 @@ export default function SortingButtons({
         onChange={onBannerFiltersChange}
         showMinimumMissionsFilter
         showKilometerFilter
+        showListStateFilters={showListStateFilters}
       />
     </Box>
   );

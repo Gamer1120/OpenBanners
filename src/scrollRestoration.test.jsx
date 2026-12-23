@@ -50,7 +50,7 @@ function BackButton() {
 function renderApp(route) {
   return render(
     <ThemeProvider theme={theme}>
-      <MemoryRouter initialEntries={[route]}>
+      <MemoryRouter useTransitions={false} initialEntries={[route]}>
         <ScrollManager />
         <BackButton />
         <Routes>
@@ -280,7 +280,7 @@ test("Back to search results keeps the chosen sort, filters and loaded pages", a
   fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
   // The old results stay (busy) until the new ones are in.
   await waitFor(() => expect(document.querySelector("[aria-busy=true]")).toBeNull());
-  expect(screen.getByText("Banner 330")).toBeInTheDocument();
+  expect(await screen.findByText("Banner 330")).toBeInTheDocument();
 
   scrollWindowTo(3000);
   openBanner("Banner 330");

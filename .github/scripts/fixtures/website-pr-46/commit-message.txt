@@ -1,0 +1,19 @@
+Bump sharp in /server in the weekly-dependencies group
+
+Bumps the weekly-dependencies group in /server with 1 update: [sharp](https://github.com/lovell/sharp).
+
+
+Updates `sharp` from 0.35.5 to 0.35.6
+- [Release notes](https://github.com/lovell/sharp/releases)
+- [Commits](https://github.com/lovell/sharp/compare/v0.35.5...v0.35.6)
+
+---
+updated-dependencies:
+- dependency-name: sharp
+  dependency-version: 0.35.6
+  dependency-type: direct:production
+  update-type: version-update:semver-patch
+  dependency-group: weekly-dependencies
+...
+
+Signed-off-by: dependabot[bot] <support@github.com>

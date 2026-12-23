@@ -1,15 +1,16 @@
 import React, { useEffect, useState } from "react";
 import { Alert, Snackbar } from "@mui/material";
-import { Directions, DirectionsWalk, Explore, Layers, OpenInNew, Share } from "@mui/icons-material";
+import { Directions, DirectionsWalk, Download, Explore, Layers, OpenInNew, Share } from "@mui/icons-material";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { t } from "../i18n";
 import {
   buildOverlayStartIntentUrl,
   buildOverlayStartLink,
+  isAndroidDevice,
   isOverlayMissingSearch,
   withoutOverlayMissing,
 } from "../overlayLink";
-import { OverlayMissingDialog } from "./OverlayDownloadDialog";
+import OverlayDownloadDialog, { OverlayMissingDialog } from "./OverlayDownloadDialog";
 import useOverlayLaunch from "./useOverlayLaunch";
 import { isWalkModeDevice, walkModePath } from "../walkDevice";
 
@@ -50,13 +51,15 @@ function ActionItem({ icon: Icon, title, subtitle, onClick, disabled, trailing =
 
 // "Start this banner": navigation, BannerGuider, OpenBanners Overlay and share.
 // variant "list" = card with one row per action; "row" = one row of compact
-// buttons (heading optional, e.g. inside a sticky action bar).
-const BannerInfo = ({ banner, loading = false, variant = "list", heading = t("Start this banner"), className = "" }) => {
+// buttons. No visible heading by default (2026-12-11, Michael); the list keeps
+// "Start this banner" as its accessible name.
+const BannerInfo = ({ banner, loading = false, variant = "list", heading = null, className = "" }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { bannerId: routeBannerId } = useParams();
   const bannerId = banner?.id ?? routeBannerId;
   const [shareFeedback, setShareFeedback] = useState(null);
+  const [overlayDownloadOpen, setOverlayDownloadOpen] = useState(false);
   // null or the OverlayMissingDialog reason: "missing" (came back from the
   // intent fallback), "notAndroid", "noResponse" (the link didn't leave the
   // page) or "inApp" (in-app browser: explain first, then try).
@@ -198,18 +201,29 @@ const BannerInfo = ({ banner, loading = false, variant = "list", heading = t("St
     });
   };
 
+  // Decided while rendering from the user agent, like the walk button, so no
+  // button shows and then vanishes (2026-12-11, Michael):
+  // - Android: no BannerGuider;
+  // - iPhone/iPad: BannerGuider + walk mode (isWalkModeDevice);
+  // - desktop: no BannerGuider and no Start with Overlay, but a button that
+  //   opens the Overlay download options with QR codes to scan with a phone.
+  const android = isAndroidDevice();
+  const walkModeDevice = isWalkModeDevice();
+  const desktop = !android && !walkModeDevice;
+  const showBannerGuider = !android && !desktop;
+
   const actions = [
     {
       key: "navigate",
       icon: Directions,
-      label: t("Navigate"),
+      label: t("Navigate to Start Point"),
       title: t("Navigate to Start Point"),
       subtitle: t("Google Maps directions to the first waypoint"),
       onClick: handleNavigateToStartPoint,
       disabled: loading || !hasStartPoint,
       trailing: <OpenInNew fontSize="small" className="muted" />,
     },
-    {
+    showBannerGuider && {
       key: "guider",
       icon: Explore,
       label: "BannerGuider",
@@ -221,7 +235,17 @@ const BannerInfo = ({ banner, loading = false, variant = "list", heading = t("St
     },
     // iPhone/iPad: walk mode in the Overlay's place (the Overlay is Android
     // only). Same slot and style; decided while rendering, so no swap.
-    isWalkModeDevice()
+    desktop
+      ? {
+          key: "overlayDownload",
+          icon: Download,
+          label: t("Download OpenBanners Overlay"),
+          title: t("Download OpenBanners Overlay"),
+          subtitle: t("Android app; scan a QR code to open the download on your phone"),
+          onClick: () => setOverlayDownloadOpen(true),
+          disabled: false,
+        }
+      : walkModeDevice
       ? {
           key: "walk",
           icon: DirectionsWalk,
@@ -249,7 +273,7 @@ const BannerInfo = ({ banner, loading = false, variant = "list", heading = t("St
       onClick: handleShareBanner,
       disabled: loading,
     },
-  ];
+  ].filter(Boolean);
 
   return (
     <>
@@ -275,6 +299,9 @@ const BannerInfo = ({ banner, loading = false, variant = "list", heading = t("St
           ) : null}
         </div>
       )}
+      {overlayDownloadOpen ? (
+        <OverlayDownloadDialog withQrCodes onClose={() => setOverlayDownloadOpen(false)} />
+      ) : null}
       {overlayMissing ? (
         <OverlayMissingDialog
           reason={overlayMissing}

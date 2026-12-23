@@ -4,7 +4,7 @@ import {
   Bookmark,
   BookmarkBorder,
   CheckCircle,
-  CheckCircleOutline,
+  CheckCircleOutlined,
   Visibility,
   VisibilityOff,
 } from "@mui/icons-material";
@@ -35,7 +35,7 @@ const FOLD_SWIPE_PX = 48;
 // Bannergress call and icons as the Browse list rows and the banner page).
 const LIST_ACTIONS = [
   { listType: "todo", label: tk("To do"), icon: BookmarkBorder, activeIcon: Bookmark },
-  { listType: "done", label: tk("Done"), icon: CheckCircleOutline, activeIcon: CheckCircle },
+  { listType: "done", label: tk("Done"), icon: CheckCircleOutlined, activeIcon: CheckCircle },
   { listType: "blacklist", label: tk("Hide"), icon: Visibility, activeIcon: VisibilityOff },
 ];
 

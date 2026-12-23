@@ -184,9 +184,7 @@ export default function BannerTogetherGroupComparisonBuilder({
       <Stack
         direction={{ xs: "column", sm: "row" }}
         spacing={1.5}
-        alignItems={{ xs: "stretch", sm: "center" }}
-        justifyContent="space-between"
-        sx={{ mb: 2 }}
+        sx={{ alignItems: { xs: "stretch", sm: "center" }, justifyContent: "space-between", mb: 2 }}
       >
         <FormControl
           fullWidth
@@ -268,10 +266,8 @@ export default function BannerTogetherGroupComparisonBuilder({
           >
             <Stack
               direction="row"
-              alignItems="center"
-              justifyContent="space-between"
               spacing={1}
-              sx={{ mb: 1.5 }}
+              sx={{ alignItems: "center", justifyContent: "space-between", mb: 1.5 }}
             >
               <Typography variant="subtitle2">
                 {t("Alternative {number}", { number: clauseIndex + 1 })}

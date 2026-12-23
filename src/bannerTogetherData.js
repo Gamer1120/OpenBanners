@@ -8,7 +8,8 @@ import { t } from "./i18n";
 
 export const BANNER_TOGETHER_PAGE_SIZE = 100;
 export const BANNER_TOGETHER_PAGE_CONCURRENCY = 4;
-export const BANNER_TOGETHER_MAX_BANNERS = 10000;
+// Big countries (United States ~14,000) load in about 150 pages; the cap only guards against runaway paging.
+export const BANNER_TOGETHER_MAX_BANNERS = 100000;
 export const BANNER_TOGETHER_MAX_PAGES =
   BANNER_TOGETHER_MAX_BANNERS / BANNER_TOGETHER_PAGE_SIZE + 1;
 export const BANNER_TOGETHER_MEMBERSHIP_CACHE_TTL_MS = 4 * 60 * 60 * 1000;
@@ -16,13 +17,33 @@ export const BANNER_TOGETHER_MEMBERSHIP_CACHE_STORAGE_PREFIX =
   "openbanners-banner-together-membership-v2:";
 export const BANNER_TOGETHER_CATALOG_CACHE_TTL_MS = 4 * 60 * 60 * 1000;
 export const BANNER_TOGETHER_CATALOG_CACHE_STORAGE_PREFIX =
-  "openbanners-banner-together-catalog-v1:";
+  "openbanners-banner-together-catalog-v2:";
+// localStorage holds about 5 million characters per origin. A catalog cache
+// larger than this is skipped (the place is fetched again next time) so it
+// never pushes out the site's other saved data.
+export const BANNER_TOGETHER_CATALOG_CACHE_MAX_CHARS = 2500000;
 
 const PRIVATE_LIST_TYPES = ["todo", "done", "blacklist"];
 const MEMBERSHIP_CACHE_VERSION = 2;
-const CATALOG_CACHE_VERSION = 1;
+const CATALOG_CACHE_VERSION = 2;
 const RETIRED_MEMBERSHIP_CACHE_STORAGE_PREFIX =
   "openbanners-banner-together-membership-v1:";
+const RETIRED_CATALOG_CACHE_STORAGE_PREFIX =
+  "openbanners-banner-together-catalog-v1:";
+// Catalog cache rows: [id, title, picture, numberOfMissions, lengthMeters,
+// numberOfDisabledMissions, formattedAddress], null when absent. Bannergress
+// pictures are "/bnrs/pictures/<hash>": only the hash is kept, any other
+// picture value is stored whole behind "!". Half the size of plain objects.
+const CATALOG_ROW_KEYS = [
+  "id",
+  "title",
+  "picture",
+  "numberOfMissions",
+  "lengthMeters",
+  "numberOfDisabledMissions",
+  "formattedAddress",
+];
+const CATALOG_PICTURE_PREFIX = "/bnrs/pictures/";
 const MEMBERSHIP_LIST_KEYS = ["todo", "done", "blacklist"];
 const MAX_BANNER_ID_LENGTH = 256;
 const MAX_PLACE_ID_LENGTH = 256;
@@ -479,7 +500,10 @@ function getCatalogCacheEvictionCandidates(
   const candidates = [];
 
   storageKeys.forEach((storageKey) => {
-    if (storageKey.startsWith(RETIRED_MEMBERSHIP_CACHE_STORAGE_PREFIX)) {
+    if (
+      storageKey.startsWith(RETIRED_MEMBERSHIP_CACHE_STORAGE_PREFIX) ||
+      storageKey.startsWith(RETIRED_CATALOG_CACHE_STORAGE_PREFIX)
+    ) {
       removeStoredValue(storage, storageKey);
       return;
     }
@@ -580,6 +604,53 @@ function storeWithCatalogEviction(
   return false;
 }
 
+function compactCatalogRow(banner) {
+  return CATALOG_ROW_KEYS.map((key) => {
+    const value = banner[key];
+
+    if (value === undefined || value === null) {
+      return null;
+    }
+
+    if (key === "picture") {
+      return value.startsWith(CATALOG_PICTURE_PREFIX)
+        ? value.slice(CATALOG_PICTURE_PREFIX.length)
+        : `!${value}`;
+    }
+
+    return value;
+  });
+}
+
+function expandCatalogRow(row) {
+  if (!Array.isArray(row) || row.length !== CATALOG_ROW_KEYS.length) {
+    throw new Error("The cached Banner Together catalog is invalid.");
+  }
+
+  const banner = {};
+  CATALOG_ROW_KEYS.forEach((key, index) => {
+    const value = row[index];
+
+    if (value === null) {
+      return;
+    }
+
+    if (key === "picture") {
+      if (typeof value !== "string") {
+        throw new Error("The cached Banner Together catalog is invalid.");
+      }
+
+      banner.picture = value.startsWith("!")
+        ? value.slice(1)
+        : `${CATALOG_PICTURE_PREFIX}${value}`;
+      return;
+    }
+
+    banner[key] = value;
+  });
+  return banner;
+}
+
 export function loadBannerTogetherCatalogCache(
   placeId,
   { now = Date.now() } = {}
@@ -617,8 +688,18 @@ export function loadBannerTogetherCatalogCache(
       throw new Error("The cached Banner Together catalog is invalid.");
     }
 
+    if (
+      !Array.isArray(parsedValue.banners) ||
+      parsedValue.banners.length > BANNER_TOGETHER_MAX_BANNERS
+    ) {
+      throw new Error("The cached Banner Together catalog is invalid.");
+    }
+
     return normalizeCatalogSnapshot(
-      { capturedAt: parsedValue.capturedAt, banners: parsedValue.banners },
+      {
+        capturedAt: parsedValue.capturedAt,
+        banners: parsedValue.banners.map(expandCatalogRow),
+      },
       { now }
     );
   } catch {
@@ -651,8 +732,16 @@ export function saveBannerTogetherCatalogCache(
   const serializedValue = JSON.stringify({
     version: CATALOG_CACHE_VERSION,
     placeId: context.normalizedPlaceId,
-    ...normalizedSnapshot,
+    capturedAt: normalizedSnapshot.capturedAt,
+    banners: normalizedSnapshot.banners.map(compactCatalogRow),
   });
+
+  if (serializedValue.length > BANNER_TOGETHER_CATALOG_CACHE_MAX_CHARS) {
+    // Too big to keep in this browser: not an error, the place simply loads
+    // from Bannergress again next time.
+    removeStoredValue(window.localStorage, context.storageKey);
+    return { ...normalizedSnapshot, cached: false };
+  }
 
   try {
     if (

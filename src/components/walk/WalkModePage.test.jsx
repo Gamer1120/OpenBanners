@@ -92,7 +92,7 @@ function LocationProbe() {
 
 async function renderWalk(url = "/banner/demo-1/walk") {
   render(
-    <MemoryRouter initialEntries={[url]}>
+    <MemoryRouter useTransitions={false} initialEntries={[url]}>
       <LocationProbe />
       <Routes>
         <Route path="/banner/:bannerId/walk" element={<WalkModePage />} />

@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { getLanguage, t } from "./i18n";
+import { getFormatLanguage, t } from "./i18n";
 
 export const BANNERGRESS_SYNC_STORAGE_KEY = "openbanners-bannergress-sync";
 export const BANNERGRESS_SYNC_CHANGE_EVENT =
@@ -493,11 +493,12 @@ export function refreshBannergressAgentName({ force = false } = {}) {
 // when missing or old; updates when it arrives, when another tab fetches it
 // and when the account changes. Null when disabled (signed out) or when the
 // account has no agent name.
-export function useBannergressDisplayName(enabled = true) {
+// verifiedOnly excludes token usernames that may not be Ingress agent names.
+export function useBannergressDisplayName(enabled = true, { verifiedOnly = false } = {}) {
   const auth = useBannergressAuth();
-  const [displayName, setDisplayName] = useState(() =>
-    getBannergressDisplayName()
-  );
+  const readName = (authData) =>
+    verifiedOnly ? readCachedAgentRecord(authData)?.name ?? null : getBannergressDisplayName(authData);
+  const [displayName, setDisplayName] = useState(() => readName(auth));
 
   useEffect(() => {
     if (!enabled) {
@@ -507,7 +508,7 @@ export function useBannergressDisplayName(enabled = true) {
     let cancelled = false;
     const reload = () => {
       if (!cancelled) {
-        setDisplayName(getBannergressDisplayName());
+        setDisplayName(readName(loadBannergressAuthData()));
       }
     };
     const handleStorage = (event) => {
@@ -530,7 +531,7 @@ export function useBannergressDisplayName(enabled = true) {
       window.removeEventListener(BANNERGRESS_AGENT_CHANGE_EVENT, reload);
       window.removeEventListener("storage", handleStorage);
     };
-  }, [enabled, auth.idToken, auth.accessToken]);
+  }, [enabled, auth.idToken, auth.accessToken, verifiedOnly]);
 
   return enabled ? displayName : null;
 }
@@ -1616,7 +1617,7 @@ export function formatBannergressSyncTime(syncedAt) {
     return null;
   }
 
-  return new Intl.DateTimeFormat(getLanguage(), {
+  return new Intl.DateTimeFormat(getFormatLanguage(), {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(date);

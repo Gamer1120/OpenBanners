@@ -7,7 +7,7 @@ import BrowseBannerList from "./BrowseBannerList";
 import PlaceCloud, { getChipName, usePlaces } from "./PlaceCloud";
 import { getFlagForPlace } from "./CountryFlags";
 import { DEFAULT_BANNER_FILTERS } from "../bannerFilters";
-import { getLanguage, t, tn } from "../i18n";
+import { getFormatLanguage, t, tn } from "../i18n";
 
 function useCurrentPlace(placeId) {
   const [currentPlace, setCurrentPlace] = useState(null);
@@ -88,7 +88,7 @@ export default function BrowsingPage({
     : placeId
       ? currentPlace && Number.isFinite(currentPlace.numberOfBanners)
         ? `${tn("{count} banner", "{count} banners", currentPlace.numberOfBanners, {
-            count: currentPlace.numberOfBanners.toLocaleString(getLanguage()),
+            count: currentPlace.numberOfBanners.toLocaleString(getFormatLanguage()),
           })}${
             currentPlace.formattedAddress && currentPlace.formattedAddress !== placeName
               ? ` · ${currentPlace.formattedAddress}`
@@ -100,7 +100,7 @@ export default function BrowsingPage({
         : tn("{banners} banners in {count} country", "{banners} banners in {count} countries", placesState.places.length, {
             banners: placesState.places
               .reduce((total, place) => total + (Number(place.numberOfBanners) || 0), 0)
-              .toLocaleString(getLanguage()),
+              .toLocaleString(getFormatLanguage()),
           });
   const cloudHeading = !placeId
     ? t("Countries")

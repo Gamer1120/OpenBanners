@@ -43,14 +43,14 @@ function readClauses() {
 }
 
 function getSelect(container, label) {
-  return within(container).getByRole("button", {
+  return within(container).getByRole("combobox", {
     name: new RegExp(`^${label}(?:\\s|$)`),
   });
 }
 
 async function choosePreset(user, label) {
   await user.click(
-    screen.getByRole("button", { name: /^Comparison(?:\s|$)/ })
+    screen.getByRole("combobox", { name: /^Comparison(?:\s|$)/ })
   );
   await user.click(screen.getByRole("option", { name: label }));
 }

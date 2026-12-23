@@ -4,7 +4,7 @@ import {
   Bookmark,
   BookmarkBorder,
   CheckCircle,
-  CheckCircleOutline,
+  CheckCircleOutlined,
   CloudOff,
   DirectionsWalk,
   FormatListNumbered,
@@ -31,7 +31,7 @@ import BannerImage, { getBoxAspect } from "./BannerImage";
 
 const LIST_META = {
   todo: { label: tk("To do"), icon: BookmarkBorder },
-  done: { label: tk("Done"), icon: CheckCircleOutline },
+  done: { label: tk("Done"), icon: CheckCircleOutlined },
   blacklist: { label: tk("Hidden"), icon: VisibilityOff },
 };
 const MIN_TILE_ASPECT = 0.8;
@@ -40,7 +40,7 @@ const ROW_THUMB_ASPECT = 112 / 72;
 
 const ROW_ACTIONS = [
   { listType: "todo", label: tk("To do"), icon: BookmarkBorder, activeIcon: Bookmark },
-  { listType: "done", label: tk("Done"), icon: CheckCircleOutline, activeIcon: CheckCircle },
+  { listType: "done", label: tk("Done"), icon: CheckCircleOutlined, activeIcon: CheckCircle },
   { listType: "blacklist", label: tk("Hide"), icon: Visibility, activeIcon: VisibilityOff },
 ];
 

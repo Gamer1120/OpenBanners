@@ -1,0 +1,16 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "org.openbanners.app",
+      "sha256_cert_fingerprints": [
+        "35:ED:71:71:43:9E:A0:0B:47:E5:56:00:5D:C6:DA:FC:EF:71:FD:F5:38:43:BC:F1:EA:5A:33:19:CF:2F:7D:58",
+        "E5:A3:DA:E5:7F:8D:71:D8:C3:00:BA:78:34:FD:10:C2:88:F3:B9:62:E0:79:99:0B:40:4A:79:8A:DD:F2:F9:EF",
+        "42:ED:88:B4:AB:D1:5F:01:D2:DC:8E:DB:50:59:1D:62:53:D4:F9:07:8F:96:1F:E4:91:F8:81:EB:96:66:CA:27"
+      ]
+    }
+  }
+]

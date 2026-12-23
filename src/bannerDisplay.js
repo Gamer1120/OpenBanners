@@ -1,4 +1,4 @@
-import { getLanguage, t } from "./i18n";
+import { getFormatLanguage, t } from "./i18n";
 
 export const BANNERGRESS_ORIGIN = "https://api.bannergress.com";
 
@@ -16,7 +16,7 @@ export function formatLength(lengthMeters) {
   }
 
   // No digit grouping: "1234 km" as before, with the user's decimal separator.
-  const number = (value) => value.toLocaleString(getLanguage(), { useGrouping: false, maximumFractionDigits: 1 });
+  const number = (value) => value.toLocaleString(getFormatLanguage(), { useGrouping: false, maximumFractionDigits: 1 });
 
   if (meters < 1000) {
     return t("{distance} m", { distance: number(Math.round(meters)) });

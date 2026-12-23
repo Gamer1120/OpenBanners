@@ -56,7 +56,7 @@ import {
   MISSION_TYPE_LABELS,
   plannedOfflineTone,
 } from "../../bannerFacts";
-import { getLanguage, t, tk, tn } from "../../i18n";
+import { getFormatLanguage, t, tk, tn } from "../../i18n";
 import { getMissionEntries, getSlotCount } from "../../bannerMissions";
 import MissionMosaic, { hasMissionPictures } from "./MissionMosaic";
 import { getPanTiming, HERO_ROWS } from "./artViewer";
@@ -846,21 +846,21 @@ export function useBannerDetails({ tabs = true } = {}) {
     actionCounts: getActionCounts(missions),
     uniqueLabel: missions.length ? `${uniques.count}${uniques.hidden ? "+" : ""}` : null,
     lastCheckedLabel: lastChecked
-      ? new Date(`${lastChecked}T12:00:00`).toLocaleDateString(getLanguage(), {
+      ? new Date(`${lastChecked}T12:00:00`).toLocaleDateString(getFormatLanguage(), {
           day: "numeric",
           month: "long",
           year: "numeric",
         })
       : null,
     startToFinishLabel: startToFinish !== null ? formatLength(startToFinish) : null,
-    eventLabel: formatEvent(items.eventStartDate, items.eventEndDate, getLanguage()),
+    eventLabel: formatEvent(items.eventStartDate, items.eventEndDate, getFormatLanguage()),
     passphraseMissions,
     passphrases,
     submittedCount: Number(items.numberOfSubmittedMissions) || 0,
     distanceLabel: formatLength(items.lengthMeters),
     durationLabel: totalDuration === null ? (missions.length ? t("Missing data") : null) : formatDuration(totalDuration),
     perKmLabel: perKm !== null
-      ? perKm.toLocaleString(getLanguage(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+      ? perKm.toLocaleString(getFormatLanguage(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })
       : null,
   };
 }
@@ -1045,7 +1045,7 @@ export function StatusAlerts({ d }) {
           <div className="grow">
             <b>
               {t("Goes offline on {date}", {
-                date: new Date(d.items.plannedOfflineDate).toLocaleDateString(getLanguage(), {
+                date: new Date(d.items.plannedOfflineDate).toLocaleDateString(getFormatLanguage(), {
                   day: "numeric",
                   month: "long",
                   year: "numeric",
@@ -1195,7 +1195,7 @@ export function MissionsHeader({ d }) {
       </h2>
       <p className="small muted">
         {tn("{count} waypoint", "{count} waypoints", d.waypointCount)}
-        {d.orderLabel ? ` · ${d.orderLabel.toLocaleLowerCase(getLanguage())}` : ""}
+        {d.orderLabel ? ` · ${d.orderLabel.toLocaleLowerCase(getFormatLanguage())}` : ""}
         {d.disabledCount > 0 ? ` · ${tn("{count} offline", "{count} offline", d.disabledCount)}` : ""}
         {d.passphraseMissions?.length
           ? ` · ${tn("{count} with a passphrase", "{count} with a passphrase", d.passphraseMissions.length)}`

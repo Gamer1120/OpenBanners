@@ -34,7 +34,7 @@ import {
   getMissionCountBounds,
   isPastKilometerFilter,
 } from "../bannerFilters";
-import { getLanguage, t, tn } from "../i18n";
+import { getFormatLanguage, t, tn } from "../i18n";
 import {
   getBrowseStateScope,
   readBrowseState,
@@ -634,8 +634,8 @@ export default function BrowseBannerList({
       ? (() => {
           const total = Math.max(efficiencyTotal, efficiencyFetchedCount);
           const vars = {
-            fetched: efficiencyFetchedCount.toLocaleString(getLanguage()),
-            count: total.toLocaleString(getLanguage()),
+            fetched: efficiencyFetchedCount.toLocaleString(getFormatLanguage()),
+            count: total.toLocaleString(getFormatLanguage()),
           };
 
           return efficiencyTotalIsExact
@@ -672,7 +672,7 @@ export default function BrowseBannerList({
           "Cached results from {count} minute ago",
           "Cached results from {count} minutes ago",
           efficiencyCacheAgeMinutes,
-          { count: efficiencyCacheAgeMinutes.toLocaleString(getLanguage()) }
+          { count: efficiencyCacheAgeMinutes.toLocaleString(getFormatLanguage()) }
         );
 
   const listReady = stateScope === browseStateScope && hasLoaded && !loading;

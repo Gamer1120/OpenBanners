@@ -23,6 +23,9 @@ import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import SecurityRoundedIcon from "@mui/icons-material/SecurityRounded";
 import BannerTogetherHeader from "./BannerTogetherHeader";
 import { BannerTile } from "./BannerWall";
+import SortingButtons from "./SortingButtons";
+import { DEFAULT_BANNER_FILTERS, countActiveBannerFilters } from "../bannerFilters";
+import { sortAndFilterRoomResults } from "../bannerTogetherResults";
 import BannerTogetherGroupComparisonBuilder from "./BannerTogetherGroupComparisonBuilder";
 import {
   BANNERGRESS_AUTH_REQUEST_EVENT,
@@ -64,9 +67,11 @@ import {
   joinBannerTogetherLiveRoom,
 } from "../bannerTogetherLiveApi";
 import { createBannerTogetherPeerMeshSession } from "../bannerTogetherPeerMesh";
-import { getLanguage, t, tk, tn } from "../i18n";
+import { getFormatLanguage, t, tk, tn } from "../i18n";
 
 const RESULT_PAGE_SIZE = 24;
+const ROOM_SORT_OPTIONS = ["A-Z", "Distance", "Nr. of Missions", "Efficiency"];
+const DEFAULT_ROOM_SORT = { option: "A-Z", order: "ASC" };
 const MAX_ROOM_PARTICIPANTS = 8;
 const ROOM_MAX_AGE_MS = 4 * 60 * 60 * 1000;
 const CACHE_WRITE_WARNING = tk(
@@ -124,7 +129,7 @@ function getPlaceLabel(place, fallbackPlaceId) {
 }
 
 function formatDateTime(value) {
-  return new Intl.DateTimeFormat(getLanguage(), {
+  return new Intl.DateTimeFormat(getFormatLanguage(), {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(value));
@@ -203,7 +208,7 @@ function MembershipChips({ membership }) {
   }
 
   return (
-    <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
+    <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
       <Chip
         size="small"
         color="warning"
@@ -268,6 +273,8 @@ export default function BannerTogetherLivePage({ placeId, roomId = null }) {
   const [cacheWarning, setCacheWarning] = useState("");
   const [clauses, setClauses] = useState([]);
   const [visibleResultCount, setVisibleResultCount] = useState(RESULT_PAGE_SIZE);
+  const [resultFilters, setResultFilters] = useState(DEFAULT_BANNER_FILTERS);
+  const [resultSort, setResultSort] = useState(DEFAULT_ROOM_SORT);
   const [cacheAgeNow, setCacheAgeNow] = useState(() => Date.now());
   const sessionRef = useRef(null);
   const skipReconnectRef = useRef(null);
@@ -1013,11 +1020,29 @@ export default function BannerTogetherLivePage({ placeId, roomId = null }) {
       };
     }
   }, [access, catalog, catalogStatus, clauses, comparisonParticipants]);
-  const visibleResults = comparison.results.slice(0, visibleResultCount);
+  const filteredResults = useMemo(
+    () => sortAndFilterRoomResults(comparison.results, resultFilters, resultSort),
+    [comparison.results, resultFilters, resultSort]
+  );
+  const visibleResults = filteredResults.slice(0, visibleResultCount);
+
+  const handleResultSort = (option) => {
+    setResultSort((current) => ({
+      option,
+      order: current.option === option
+        ? current.order === "ASC" ? "DESC" : "ASC"
+        : option === "A-Z" ? "ASC" : "DESC",
+    }));
+  };
+
+  useEffect(() => {
+    setResultFilters(DEFAULT_BANNER_FILTERS);
+    setResultSort(DEFAULT_ROOM_SORT);
+  }, [placeId, roomId]);
 
   useEffect(() => {
     setVisibleResultCount(RESULT_PAGE_SIZE);
-  }, [clauses, participantSignature, roomId]);
+  }, [clauses, participantSignature, roomId, resultFilters, resultSort]);
 
   const persistAccess = (
     response,
@@ -1504,7 +1529,7 @@ export default function BannerTogetherLivePage({ placeId, roomId = null }) {
         catalogStatus === "refreshing" ||
         roomStatus === "reconnecting") &&
       roomStatus !== "error" ? (
-        <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 2 }}>
+        <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", mb: 2 }}>
           <CircularProgress size={22} />
           <Typography variant="body2" color="text.secondary">
             {roomStatus === "reconnecting"
@@ -1567,10 +1592,9 @@ export default function BannerTogetherLivePage({ placeId, roomId = null }) {
           <Stack
             direction={{ xs: "column", sm: "row" }}
             spacing={2}
-            justifyContent="space-between"
-            alignItems={{ xs: "stretch", sm: "center" }}
+            sx={{ justifyContent: "space-between", alignItems: { xs: "stretch", sm: "center" } }}
           >
-            <Stack direction="row" spacing={1.25} alignItems="center">
+            <Stack direction="row" spacing={1.25} sx={{ alignItems: "center" }}>
               <GroupsRoundedIcon color="primary" />
               <Box>
                 <Typography variant="subtitle1" component="h2">
@@ -1618,8 +1642,7 @@ export default function BannerTogetherLivePage({ placeId, roomId = null }) {
           <Stack
             direction={{ xs: "column", sm: "row" }}
             spacing={2}
-            justifyContent="space-between"
-            alignItems={{ xs: "stretch", sm: "center" }}
+            sx={{ justifyContent: "space-between", alignItems: { xs: "stretch", sm: "center" } }}
           >
             <Box>
               <Typography variant="subtitle1" component="h2">
@@ -1666,16 +1689,15 @@ export default function BannerTogetherLivePage({ placeId, roomId = null }) {
           <Stack
             direction={{ xs: "column", md: "row" }}
             spacing={2}
-            justifyContent="space-between"
-            alignItems={{ xs: "stretch", md: "center" }}
+            sx={{ justifyContent: "space-between", alignItems: { xs: "stretch", md: "center" } }}
           >
-            <Stack direction="row" spacing={1.25} alignItems="center">
+            <Stack direction="row" spacing={1.25} sx={{ alignItems: "center" }}>
               <SecurityRoundedIcon color="primary" />
               <Box>
                 <Typography variant="subtitle1" component="h2">
                   {t("Live peer room")}
                 </Typography>
-                <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
+                <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
                   <Chip
                     size="small"
                     label={t("{count} connected", { count: connectedPeerCount + 1 })}
@@ -1689,7 +1711,7 @@ export default function BannerTogetherLivePage({ placeId, roomId = null }) {
                 </Stack>
               </Box>
             </Stack>
-            <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
+            <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
               <Button
                 variant="outlined"
                 startIcon={<ContentCopyRoundedIcon />}
@@ -1724,8 +1746,7 @@ export default function BannerTogetherLivePage({ placeId, roomId = null }) {
           <Stack
             direction={{ xs: "column", sm: "row" }}
             spacing={2}
-            justifyContent="space-between"
-            alignItems={{ xs: "stretch", sm: "center" }}
+            sx={{ justifyContent: "space-between", alignItems: { xs: "stretch", sm: "center" } }}
           >
             <Box>
               <Stack spacing={0}>
@@ -1741,7 +1762,7 @@ export default function BannerTogetherLivePage({ placeId, roomId = null }) {
                         membershipStatus !== "ready" ||
                         operation !== null
                       }
-                      inputProps={{ "aria-label": t("Share my lists") }}
+                      slotProps={{ input: { "aria-label": t("Share my lists") } }}
                     />
                   }
                   label={t("Share my lists")}
@@ -1759,8 +1780,10 @@ export default function BannerTogetherLivePage({ placeId, roomId = null }) {
                         membershipStatus !== "ready" ||
                         operation !== null
                       }
-                      inputProps={{
-                        "aria-label": t("Continue sharing while offline"),
+                      slotProps={{
+                        input: {
+                          "aria-label": t("Continue sharing while offline"),
+                        },
                       }}
                     />
                   }
@@ -1790,7 +1813,7 @@ export default function BannerTogetherLivePage({ placeId, roomId = null }) {
           <Typography variant="subtitle2" sx={{ mb: 1 }}>
             {t("Participants")}
           </Typography>
-          <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
+          <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
             <Chip
               label={`${
                 localAgentName ? t("You ({agent})", { agent: localAgentName }) : t("You")
@@ -1923,6 +1946,20 @@ export default function BannerTogetherLivePage({ placeId, roomId = null }) {
             {t("Matching banners")}
           </Typography>
 
+          {comparison.results.length > 0 ? (
+            <Box sx={{ mb: 2 }}>
+              <SortingButtons
+                handleSort={handleResultSort}
+                sortOption={resultSort.option}
+                sortOrder={resultSort.order}
+                sortOptions={ROOM_SORT_OPTIONS}
+                bannerFilters={resultFilters}
+                onBannerFiltersChange={setResultFilters}
+                showListStateFilters={false}
+              />
+            </Box>
+          ) : null}
+
           {comparison.missingMatchingCatalogCount > 0 ? (
             <Alert severity="warning" sx={{ mb: 2, maxWidth: 960 }}>
               {tn(
@@ -1947,11 +1984,27 @@ export default function BannerTogetherLivePage({ placeId, roomId = null }) {
                 ? t("No matching catalog cards are available.")
                 : t("No banners match this comparison.")}
             </Alert>
+          ) : filteredResults.length === 0 ? (
+            <Alert
+              severity="info"
+              sx={{ maxWidth: 960 }}
+              action={countActiveBannerFilters(resultFilters) > 0 ? (
+                <Button color="inherit" onClick={() => setResultFilters(DEFAULT_BANNER_FILTERS)}>
+                  {t("Reset")}
+                </Button>
+              ) : (
+                <Button color="inherit" onClick={() => setResultFilters({ ...DEFAULT_BANNER_FILTERS, showOfflineBanners: true })}>
+                  {t("Show offline banners")}
+                </Button>
+              )}
+            >
+              {t("No banners matched this selection.")}
+            </Alert>
           ) : (
             <div className="bt-grid" role="list" aria-label={t("Matching banners")}>
               {visibleResults.map((result) => (
                 <div key={result.id} className="bt-result" role="listitem">
-                  <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap">
+                  <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: "wrap" }}>
                     {comparisonParticipants.map((participant) => {
                       const status = result.participantStatuses[participant.id];
 
@@ -1976,14 +2029,14 @@ export default function BannerTogetherLivePage({ placeId, roomId = null }) {
             </div>
           )}
 
-          {visibleResultCount < comparison.results.length ? (
+          {visibleResultCount < filteredResults.length ? (
             <Button
               variant="outlined"
               onClick={() =>
                 setVisibleResultCount((currentValue) =>
                   Math.min(
                     currentValue + RESULT_PAGE_SIZE,
-                    comparison.results.length
+                    filteredResults.length
                   )
                 )
               }

@@ -11,9 +11,11 @@ import userEvent from "@testing-library/user-event";
 import { useMediaQuery } from "@mui/material";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
-import { vi } from "vitest";
+import { onTestFinished, vi } from "vitest";
 import * as bannergressSync from "./bannergressSync";
 import BannersNearMe from "./components/BannersNearMe";
+import BannersStartPage from "./components/BannersStartPage";
+import { saveCachedNearbyLocation } from "./nearbyLocation";
 import { BannerRows } from "./components/BannerWall";
 import BannerFilterButton from "./components/BannerFilterButton";
 import BrowsingPage from "./components/BrowsingPage";
@@ -436,6 +438,7 @@ beforeEach(() => {
   };
   window.open = vi.fn();
   window.localStorage.clear();
+  window.sessionStorage.clear();
   Object.defineProperty(navigator, "share", {
     configurable: true,
     value: vi.fn().mockResolvedValue(undefined),
@@ -469,6 +472,110 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.clearAllMocks();
+});
+
+describe.each([
+  { page: "/near", Component: BannersNearMe, cta: /grant location access/i },
+  { page: "/", Component: BannersStartPage, cta: /use my location/i },
+])("nearby location on $page", ({ page, Component, cta }) => {
+  const location = { latitude: 52.22, longitude: 6.89 };
+  const cacheKey = "openbanners-nearby-location";
+  const useKey = "openbanners-nearby-location-used";
+
+  function renderPage() {
+    global.fetch.mockImplementation((url) =>
+      jsonResponse(url.includes("orderBy=proximityStartPoint")
+        ? [{ id: "location-regression", title: "Nearby regression banner", numberOfMissions: 6 }]
+        : [])
+    );
+    return renderWithProviders(<React.StrictMode><Component /></React.StrictMode>, { route: page });
+  }
+
+  test.each(["prompt", "missing", "throws", "rejects"])("automatically locates after previous successful use (%s)", async (permission) => {
+    // Lists uses the same successful-fix writer. A later tab has no coordinates.
+    saveCachedNearbyLocation(location);
+    window.sessionStorage.removeItem(cacheKey);
+    expect(window.localStorage.getItem(useKey)).toBe("1");
+    expect(window.localStorage.getItem(cacheKey)).toBeNull();
+    if (permission === "missing") {
+      Object.defineProperty(navigator, "permissions", { configurable: true, value: undefined });
+    } else if (permission === "throws") {
+      navigator.permissions.query.mockImplementation(() => { throw new Error("Unavailable"); });
+    } else if (permission === "rejects") {
+      navigator.permissions.query.mockRejectedValue(new Error("Unavailable"));
+    }
+
+    renderPage();
+
+    expect(await screen.findByText("Nearby regression banner")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: cta })).not.toBeInTheDocument();
+    expect(navigator.geolocation.getCurrentPosition).toHaveBeenCalledTimes(1);
+  });
+
+  test("recognizes the existing session cache as prior use", async () => {
+    window.sessionStorage.setItem(cacheKey, JSON.stringify({ ...location, savedAt: Date.now() }));
+    const request = navigator.geolocation.getCurrentPosition.mockImplementation(() => {});
+
+    renderPage();
+
+    expect(await screen.findByText("Nearby regression banner")).toBeInTheDocument();
+    expect(window.localStorage.getItem(useKey)).toBe("1");
+    expect(request).toHaveBeenCalledTimes(page === "/near" ? 1 : 0);
+  });
+
+  test("requires a click with no prior use or fresh cache", async () => {
+    window.sessionStorage.setItem(cacheKey, JSON.stringify({ ...location, savedAt: Date.now() - 11 * 60 * 1000 }));
+
+    renderPage();
+
+    const button = await screen.findByRole("button", { name: cta });
+    expect(navigator.geolocation.getCurrentPosition).not.toHaveBeenCalled();
+    expect(window.localStorage.getItem(useKey)).toBeNull();
+    await userEvent.click(button);
+    expect(await screen.findByText("Nearby regression banner")).toBeInTheDocument();
+    expect(window.localStorage.getItem(useKey)).toBe("1");
+  });
+
+  test("does not locate or use cached coordinates when permission is denied", async () => {
+    saveCachedNearbyLocation(location);
+    navigator.permissions.query.mockResolvedValue({ state: "denied" });
+
+    renderPage();
+
+    await act(async () => {});
+    expect(navigator.geolocation.getCurrentPosition).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: cta })).not.toBeInTheDocument();
+    expect(global.fetch).not.toHaveBeenCalledWith(expect.stringContaining("proximityLatitude="), expect.anything());
+  });
+
+  test("forgets prior use when an inconclusive permission check is followed by a denial", async () => {
+    saveCachedNearbyLocation(location);
+    window.sessionStorage.removeItem(cacheKey);
+    const request = navigator.geolocation.getCurrentPosition.mockImplementationOnce((_, failure) => failure({ code: 1 }));
+
+    const { unmount } = renderPage();
+    await waitFor(() => expect(window.localStorage.getItem(useKey)).toBeNull());
+    expect(request).toHaveBeenCalledTimes(1);
+    unmount();
+
+    renderPage();
+    expect(await screen.findByRole("button", { name: cta })).toBeInTheDocument();
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  test("offers a manual retry without looping after a transient automatic failure", async () => {
+    saveCachedNearbyLocation(location);
+    window.sessionStorage.removeItem(cacheKey);
+    const request = navigator.geolocation.getCurrentPosition.mockImplementationOnce((_, failure) => failure({ code: 3 }));
+
+    renderPage();
+
+    const retry = await screen.findByRole("button", { name: page === "/near" ? /^retry$/i : cta });
+    expect(request).toHaveBeenCalledTimes(1);
+    await userEvent.click(retry);
+    expect(await screen.findByText("Nearby regression banner")).toBeInTheDocument();
+    expect(request).toHaveBeenCalledTimes(2);
+  });
 });
 
 test("renders nearby banners after granting location access", async () => {
@@ -1721,7 +1828,7 @@ test("top menu shows the signed-in button when bannergress auth is stored locall
   );
 
   expect(
-    await screen.findByRole("button", { name: /signed in with bannergress/i }, { timeout: 3000 })
+    await screen.findByText("Signed in", { exact: true }, { timeout: 3000 })
   ).toBeInTheDocument();
   await waitFor(() => expect(syncSpy).toHaveBeenCalledTimes(1));
 });
@@ -1761,7 +1868,7 @@ test("top menu does not duplicate Banner Together list loading", async () => {
   );
 
   expect(
-    await screen.findByRole("button", { name: /signed in with bannergress/i }, { timeout: 3000 })
+    await screen.findByText("Signed in", { exact: true }, { timeout: 3000 })
   ).toBeInTheDocument();
   await new Promise((resolve) => setTimeout(resolve, 0));
   expect(syncSpy).not.toHaveBeenCalled();
@@ -2194,7 +2301,7 @@ test("warns about passphrases and opens those missions", async () => {
   expect(screen.queryByRole("button", { name: /show mission/i })).toBeNull();
 
   await userEvent.setup().click(screen.getByRole("tab", { name: "Missions" }));
-  await userEvent.setup().click(screen.getByRole("button", { name: /Mission 2: Second/ }));
+  await userEvent.setup().click(screen.getByRole("button", { name: /Mission 2:\s*Second/ }));
 
   const waypoints = await screen.findByRole("list", { name: "Waypoints of mission 2" });
   expect(waypoints).toHaveTextContent("Enter passphrase");
@@ -4312,7 +4419,7 @@ test("banner page shows the compact layout without a design switcher", async () 
   expect(screen.getByRole("region", { name: "Banner details list" })).toHaveTextContent("Waypoints");
   // About comes before the start actions.
   const about = screen.getByText("A banner used for design switcher testing.");
-  const start = screen.getByRole("button", { name: "Open BannerGuider" });
+  const start = screen.getByRole("button", { name: "Navigate to Start Point" });
   expect(about.compareDocumentPosition(start) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
 
@@ -4320,6 +4427,13 @@ test.each(["a"])(
   "banner page (%s) opens BannerGuider without location and has no tutorial",
   async (design) => {
     const user = userEvent.setup();
+    // BannerGuider is only in the start row on iPhone/iPad (not Android or desktop).
+    const userAgent = vi
+      .spyOn(window.navigator, "userAgent", "get")
+      .mockReturnValue(
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1"
+      );
+    onTestFinished(() => userAgent.mockRestore());
     mockDesignBanner(`guider-${design}`);
 
     renderWithProviders(

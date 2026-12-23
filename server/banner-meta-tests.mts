@@ -179,12 +179,27 @@ test("scanner paths never reach Bannergress (its fail2ban blocked us for /bnrs/.
 });
 
 test("isBannergressBannerId accepts real ids in any script and rejects scanner paths", () => {
-  for (const id of ["nice-banner-1234", "鸡架-e631", "frog-wall-borås-400-år-2802", "2%-x-0000".replace("%", ""), "たんたんタヌキの-ea19", "13magnus-reawakens-ljubljana-c724"]) {
+  for (const id of ["nice-banner-1234", "鸡架-e631", "frog-wall-borås-400-år-2802", "2%-x-0000".replace("%", ""), "たんたんタヌキの-ea19", "13magnus-reawakens-ljubljana-c724", "-abcd", "ⓐⓑ-1234"]) {
     assert.ok(isBannergressBannerId(id), id);
   }
-  for (const id of [".env", ".env.production", "api/.env", ".git/config", "phpinfo.php", "2027-..", "wp-login.php", "Dockerfile", "info", "banner-ABCD", "a--b-1234", "-x-1234", "x-1234 ", "", "x".repeat(200) + "-1234", null, 42]) {
+  for (const id of [".env", ".env.production", "api/.env", ".git/config", "phpinfo.php", "2027-..", "wp-login.php", "Dockerfile", "info", "banner-ABCD", "a--b-1234", "-x-1234", "x-1234 ", "--abcd", "-abc", "-abcde", "abcd", "x²-1234", "", "x".repeat(200) + "-1234", null, 42]) {
     assert.equal(isBannergressBannerId(id as string), false, String(id));
   }
+});
+
+test("a banner whose title is only emoji (empty slug prefix, id \"-abcd\") still gets its preview", async (t) => {
+  const requested: string[] = [];
+  const baseUrl = await startServer(t, async (input) => {
+    requested.push(String(input));
+    return jsonResponse({ id: "-abcd", title: "🎉", picture: "/bnrs/pictures/party" });
+  });
+
+  const response = await fetch(`${baseUrl}/banner/-abcd`);
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.doesNotMatch(html, /noindex/);
+  assert.match(html, /<meta property="og:url" content="https:\/\/openbanners.org\/banner\/-abcd" \/>/);
+  assert.deepEqual(requested, ["https://api.bannergress.com/bnrs/-abcd"]);
 });
 
 test("every page gets its own title and the site's 1200x630 card, never the old logo", async (t) => {

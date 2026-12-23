@@ -41,6 +41,8 @@ async function seed(db, svc, clock) {
     VALUES ('banner-1', 'm2', 1, 0, 'number', '2', '2', 'crowd', 'live', 'bob', ?, ?)`).run(t, t);
   const bobAnswer = db.prepare("SELECT id FROM answers WHERE submitted_by = 'bob'").get().id;
   db.prepare("INSERT INTO votes (answer_id, user_id, vote, at) VALUES (?, 'alice', 'confirm', ?)").run(bobAnswer, t);
+  db.prepare("INSERT INTO answer_confirmations (banner_id, user_id, answer_set, is_author, confirmed_at) VALUES ('banner-1', 'alice', 'old-set', 0, ?)").run(t);
+  db.prepare("INSERT INTO answer_confirmations (banner_id, user_id, answer_set, is_author, confirmed_at) VALUES ('banner-1', 'bob', 'old-set', 0, ?)").run(t);
   db.prepare(`INSERT INTO translation_suggestions (language, key, form, text, status, submitted_by, submitter_agent, submitted_at)
     VALUES ('nl', 'Settings', '', 'Instellingen', 'pending', 'alice', 'AliceAgent', ?)`).run(t);
   db.prepare("INSERT INTO banner_authors (banner_id, agent) VALUES ('banner-1', 'aliceagent')").run();
@@ -58,7 +60,7 @@ test("the export has every kind of data, only the account's own, with a README",
   assert.equal(data.format, "openbanners-data-export");
   assert.equal(data.account.agent, "AliceAgent");
   assert.equal(data.account.bannergressAccountId, "alice");
-  for (const section of ["account", "syncedSettings", "overlayBackup", "passphraseSettings", "notes", "plans", "passphraseAnswers", "passphraseVotes", "translationSuggestions", "author", "dataExports"]) {
+  for (const section of ["account", "syncedSettings", "overlayBackup", "passphraseSettings", "notes", "plans", "passphraseAnswers", "passphraseVotes", "passphraseConfirmations", "translationSuggestions", "author", "dataExports"]) {
     assert.ok(data.readme[section], `README explains ${section}`);
     assert.ok(data[section] !== undefined, `section ${section}`);
   }
@@ -72,6 +74,10 @@ test("the export has every kind of data, only the account's own, with a README",
   assert.deepEqual(data.passphraseAnswers.map((a) => [a.answer, a.bannerTitle, a.missionNumber, a.waypoint]), [["Bell", "Church walk", 1, 3]]);
   assert.equal(data.passphraseVotes.length, 1);
   assert.equal(data.passphraseVotes[0].vote, "confirm");
+  // Own confirmations only, without any account id; bob's answer is live, so 'old-set' is stale.
+  assert.deepEqual(data.passphraseConfirmations, [
+    { bannerId: "banner-1", bannerTitle: "Church walk", asAuthor: false, current: false, confirmedAt: new Date(clock.now).toISOString() },
+  ]);
   assert.deepEqual(data.translationSuggestions.map((s) => [s.language, s.english, s.text]), [["nl", "Settings", "Instellingen"]]);
   assert.deepEqual(data.author.bannersAsAuthor.map((b) => b.bannerId), ["banner-1"]);
   assert.equal(data.author.neverAllowPassphrases.via, "settings");
@@ -132,6 +138,7 @@ test("every table that holds per-account data is covered", () => {
     plans: "plans",
     answers: "passphraseAnswers",
     votes: "passphraseVotes",
+    answer_confirmations: "passphraseConfirmations",
     translation_suggestions: "translationSuggestions",
     banner_authors: "author.bannersAsAuthor",
     blocks: "author.neverAllowPassphrases",

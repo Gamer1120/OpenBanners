@@ -12,7 +12,7 @@ COPY docker/entrypoint.sh /usr/local/bin/openbanners-entrypoint
 COPY dist /usr/share/nginx/html
 COPY server/package.json server/package-lock.json /usr/share/nginx/server/
 RUN npm ci --prefix /usr/share/nginx/server --omit=dev --no-audit --no-fund
-COPY server/banner-meta.mts server/page-meta.mjs server/plan-preview-image.mts /usr/share/nginx/server/
+COPY server/banner-id.mjs server/banner-meta.mts server/page-meta.mjs server/plan-preview-image.mts /usr/share/nginx/server/
 COPY server/banner-meta-tests.mts /usr/share/nginx/server/banner-meta-tests.mts
 COPY server/banner-together-signal.mjs /usr/share/nginx/server/banner-together-signal.mjs
 COPY server/banner-together-signal-tests.mjs /usr/share/nginx/server/banner-together-signal-tests.mjs

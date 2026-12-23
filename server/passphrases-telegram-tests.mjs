@@ -33,7 +33,7 @@ function setup() {
     fetchImpl: telegram,
   });
   const submit = (missionId, stepIndex, text) =>
-    service.handle("POST", "/banners/b1/answers", { authorization: `Bearer ${token("alice")}` }, { answers: [{ missionId, stepIndex, kind: "text", text }] });
+    service.handle("POST", "/banners/b1-aaaa/answers", { authorization: `Bearer ${token("alice")}` }, { answers: [{ missionId, stepIndex, kind: "text", text }] });
   const sent = () => calls.filter((call) => call.method === "sendMessage");
   const press = (data, message_id) =>
     bot.handleUpdate({ callback_query: { id: "q", from: { id: 42 }, data, message: { message_id, chat: { id: 42 } } } });
@@ -78,7 +78,7 @@ test("Approve all keeps Publish all now; Publish all makes them live", async () 
   assert.match(edit.text, /🚀 1\.1 .*live/);
   // All decided: only the author-message button stays.
   assert.deepEqual(buttons(edit.reply_markup), [`pp:m:${review}`]);
-  assert.equal(service.moderation.openForBanner("b1").length, 0);
+  assert.equal(service.moderation.openForBanner("b1-aaaa").length, 0);
 });
 
 test("Per answer decides one at a time", async () => {
@@ -91,14 +91,14 @@ test("Per answer decides one at a time", async () => {
   await press(`pp:r:${review}:items`, 101);
   const perAnswer = calls.filter((c) => c.method === "editMessageText").at(-1).body.reply_markup;
   const reject = buttons(perAnswer).find((b) => b.endsWith(":r") && b.startsWith("pp:i:"));
-  const [rows] = [service.moderation.openForBanner("b1")];
+  const [rows] = [service.moderation.openForBanner("b1-aaaa")];
   const spam = rows.find((row) => row.answer === "Spam");
   await press(`pp:i:${review}:${spam.id}:r`, 101);
   assert.ok(reject);
   const edit = calls.filter((c) => c.method === "editMessageText").at(-1).body;
   assert.match(edit.text, /🗑 1\.2 {2}<s>Spam<\/s> · rejected/);
   assert.match(edit.text, /⏳ 1\.1/);
-  assert.equal(service.moderation.openForBanner("b1").length, 1);
+  assert.equal(service.moderation.openForBanner("b1-aaaa").length, 1);
 });
 
 test("new answers for a banner replace its old message", async () => {
@@ -120,7 +120,7 @@ test("old messages and other people can't moderate", async () => {
   advance(20 * MIN);
   await bot.notifyPending();
   await bot.handleUpdate({ callback_query: { id: "q", from: { id: 7 }, data: "pp:r:1:p", message: { message_id: 101, chat: { id: 7 } } } });
-  assert.equal(service.moderation.openForBanner("b1").length, 1);
+  assert.equal(service.moderation.openForBanner("b1-aaaa").length, 1);
   await bot.handleUpdate({ callback_query: { id: "q", from: { id: 42 }, data: "pp:approve:1", message: { message_id: 5, chat: { id: 42 } } } });
   assert.match(calls.at(-1).body.text, /outdated/);
   assert.equal(sent().length, 1);
@@ -131,18 +131,18 @@ test("/pending posts a fresh message per banner, and /block clears it", async ()
   await submit("m1", 0, "Blue");
   await bot.handleUpdate({ message: { chat: { id: 42, type: "private" }, from: { id: 42 }, text: "/pending" } });
   assert.match(sent().at(-1).body.text, /Blue/);
-  await bot.handleUpdate({ message: { chat: { id: 42, type: "private" }, from: { id: 42 }, text: "/block banner b1" } });
+  await bot.handleUpdate({ message: { chat: { id: 42, type: "private" }, from: { id: 42 }, text: "/block banner b1-aaaa" } });
   assert.match(calls.at(-1).body.text, /deleted 1 answers/);
-  assert.equal(service.moderation.openForBanner("b1").length, 0);
+  assert.equal(service.moderation.openForBanner("b1-aaaa").length, 0);
 });
 
 test("anyone else gets the how-to-object text, and the moderator gets their message", async () => {
   const { bot, calls } = setup();
-  await bot.handleUpdate({ message: { chat: { id: 5, type: "private" }, from: { id: 5, first_name: "Ann", username: "ann" }, text: "I'm Maker, please remove b1" } });
+  await bot.handleUpdate({ message: { chat: { id: 5, type: "private" }, from: { id: 5, first_name: "Ann", username: "ann" }, text: "I'm Maker, please remove b1-aaaa" } });
   assert.equal(calls[0].body.chat_id, "5");
   assert.match(calls[0].body.text, /log in on https:\/\/openbanners.org/);
   assert.equal(calls[1].body.chat_id, "42");
-  assert.match(calls[1].body.text, /please remove b1/);
+  assert.match(calls[1].body.text, /please remove b1-aaaa/);
 });
 
 test("a correction shows the answer it replaces, and the old one can be removed", async () => {
@@ -160,13 +160,13 @@ test("a correction shows the answer it replaces, and the old one can be removed"
   assert.match(message.text, /⏳ 1\.1 {2}<code>Red<\/code>\n {6}instead of <code>Blue<\/code>/);
   const review = buttons(message.reply_markup)[0].split(":")[2];
   await press(`pp:r:${review}:items`, 102);
-  const red = service.moderation.openForBanner("b1").find((row) => row.answer === "Red");
+  const red = service.moderation.openForBanner("b1-aaaa").find((row) => row.answer === "Red");
   assert.ok(buttons(calls.filter((c) => c.method === "editMessageText").at(-1).body.reply_markup).includes(`pp:i:${review}:${red.id}:o`));
   await press(`pp:i:${review}:${red.id}:o`, 102);
   await press(`pp:i:${review}:${red.id}:p`, 102);
   const edit = calls.filter((c) => c.method === "editMessageText").at(-1).body;
   assert.match(edit.text, /🚀 1\.1 {2}<code>Red<\/code> · live\n {6}instead of <code>Blue<\/code> \(removed\)/);
-  const banner = await service.handle("GET", "/banners/b1", {}, null);
+  const banner = await service.handle("GET", "/banners/b1-aaaa", {}, null);
   assert.deepEqual(banner.answers.map((a) => a.answer), ["Red"]);
 });
 
@@ -177,7 +177,7 @@ test("/pending shows only answers still to decide on", async () => {
   await submit("m1", 0, "Blue");
   await submit("m1", 1, "Red");
   await submit("m2", 0, "Green");
-  const byAnswer = (answer) => service.moderation.openForBanner("b1").find((row) => row.answer === answer);
+  const byAnswer = (answer) => service.moderation.openForBanner("b1-aaaa").find((row) => row.answer === answer);
   service.moderation.decide(byAnswer("Blue").id, "approve");
   service.moderation.decide(byAnswer("Red").id, "publish");
   await command(bot, "/pending");
@@ -230,7 +230,7 @@ test("/approved lists banners with their date; a banner button posts its answers
   const detailReview = buttons(detail.reply_markup)[0].split(":")[2];
   await press(`pp:r:${detailReview}:p`, Number(calls.filter((c) => c.method === "sendMessage").length + 100));
   assert.deepEqual(service.moderation.approvedBanners(), []);
-  assert.deepEqual(service.moderation.openForBanner("b1", "review").map((row) => row.answer), ["Late"]);
+  assert.deepEqual(service.moderation.openForBanner("b1-aaaa", "review").map((row) => row.answer), ["Late"]);
   await press(open, 103);
   assert.match(calls.at(-1).body.text, /Nothing approved is waiting/);
 });
@@ -240,7 +240,7 @@ test("/live lists recently published answers per banner", async () => {
   await submit("m1", 0, "Blue");
   await submit("m2", 0, "Green");
   await submit("m1", 1, "Waiting");
-  const byAnswer = (answer) => service.moderation.openForBanner("b1").find((row) => row.answer === answer);
+  const byAnswer = (answer) => service.moderation.openForBanner("b1-aaaa").find((row) => row.answer === answer);
   service.moderation.decide(byAnswer("Green").id, "publish");
   service.moderation.decide(byAnswer("Blue").id, "publish");
   service.moderation.decide(byAnswer("Waiting").id, "approve");
@@ -274,9 +274,9 @@ test("✉️ Message to author sends the ready-made text as one plain message, w
   advance(20 * MIN);
   await bot.notifyPending();
   const review = buttons(sent()[0].body.reply_markup)[0].split(":")[2];
-  const wrong = service.moderation.openForBanner("b1").find((row) => row.answer === "Wrong");
+  const wrong = service.moderation.openForBanner("b1-aaaa").find((row) => row.answer === "Wrong");
   await press(`pp:i:${review}:${wrong.id}:r`, 101);
-  const blue = service.moderation.openForBanner("b1").find((row) => row.answer === "Blue");
+  const blue = service.moderation.openForBanner("b1-aaaa").find((row) => row.answer === "Blue");
   await press(`pp:i:${review}:${blue.id}:p`, 101);
   const before = sent().length;
 
@@ -296,7 +296,7 @@ test("✉️ Message to author sends the ready-made text as one plain message, w
     text,
     [
       "Hi! Do you play Ingress? I'm asking because I think you made this banner:",
-      "https://test.example/banner/b1",
+      "https://test.example/banner/b1-aaaa",
       "",
       "I run OpenBanners, a site where people can view banners from Bannergress, and I'd like to add the answers to its passphrase missions so more people can complete it.",
       "",
@@ -311,7 +311,7 @@ test("✉️ Message to author sends the ready-made text as one plain message, w
   assert.ok(calls.some((c) => c.method === "answerCallbackQuery" && /Long-press the message and choose Copy/.test(c.body.text)));
 
   // Still works once every answer is decided and the message is closed.
-  const green = service.moderation.openForBanner("b1").find((row) => row.answer.startsWith("<Green"));
+  const green = service.moderation.openForBanner("b1-aaaa").find((row) => row.answer.startsWith("<Green"));
   await press(`pp:i:${review}:${green.id}:p`, 101);
   assert.equal(service.moderation.reviews.get(Number(review)).closed, 1);
   await press(`pp:m:${review}`, 101);

@@ -1085,7 +1085,7 @@ export function PassphraseAlert({ d }) {
     : pass?.status === "ready"
       ? passphraseAnswerSummary(passphraseSlots(d))
       : "";
-  // The bronze/silver/gold medal of the known answers, once some are known.
+  // The medal (or no-medal badge) of the known answers, once some are known.
   const showMedal = !pass?.blocked && pass?.status === "ready" && passphraseSlots(d).some((slot) => slot.live);
 
   return (

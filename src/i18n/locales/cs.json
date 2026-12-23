@@ -172,6 +172,19 @@
   "Compare shared list states": "Porovnat stavy sdílených seznamů",
   "Comparison": "Porovnání",
   "Comparison alternative {number}": "Alternativa porovnání {number}",
+  "Confirmed by the author": "Potvrzeno autorem",
+  "Confirmed by the author and {count} agents": {
+    "one": "Potvrdil autor a {count} agent",
+    "few": "Potvrdil autor a {count} agenti",
+    "many": "Potvrdil autor a {count} agenta",
+    "other": "Potvrdil autor a {count} agentů"
+  },
+  "Confirmed by {count} agents": {
+    "one": "Potvrdil {count} agent",
+    "few": "Potvrdili {count} agenti",
+    "many": "Potvrdilo {count} agenta",
+    "other": "Potvrdilo {count} agentů"
+  },
   "Connect OpenBanners Overlay": "Propojit OpenBanners Overlay",
   "Considered {considered} of {count} candidate routes so far.": {
     "one": "Zatím prověřeno {considered} z {count} kandidátní trasy.",
@@ -573,6 +586,7 @@
   "No results found for \"{query}\".": "Pro „{query}“ nebyly nalezeny žádné výsledky.",
   "No start-point coordinates are available for navigation.": "Pro navigaci nejsou k dispozici souřadnice startu.",
   "No, enter them one by one": "Ne, zadám je jednotlivě",
+  "No, something was wrong": "Ne, něco bylo špatně",
   "No-loop mode is enabled, so the generator is building an open route instead of forcing a return to the start.": "Režim bez okruhu je zapnutý, takže generátor staví otevřenou trasu a nevynucuje návrat na start.",
   "Not in the plan": "Není v plánu",
   "Not listed": "Není v seznamu",
@@ -643,6 +657,7 @@
   "Optional hard route-distance floor.": "Volitelné pevné minimum délky trasy.",
   "Optional. If set, this portal must be the final portal in the reroute.": "Volitelné. Pokud je nastaven, musí být tento portál posledním portálem nové trasy.",
   "Order": "Pořadí",
+  "Other agents now see that these answers were confirmed.": "Ostatní agenti teď vidí, že tyto odpovědi byly potvrzeny.",
   "Other services your browser contacts": "Další služby, se kterými se tvůj prohlížeč spojuje",
   "Overlay app for Android": "Aplikace Overlay pro Android",
   "Overlay backup: when you tap “Back up to OpenBanners” in the OpenBanners Overlay app, its settings (overlay, card, route map and compass options) are saved under your Bannergress account and replace the previous backup. For that the app gets a one-time code from this website, never your Bannergress sign-in, and its access ends after 15 minutes. Your location and progress aren't part of it.": "Záloha Overlay: když v aplikaci OpenBanners Overlay klepneš na „Back up to OpenBanners“, uloží se její nastavení (overlay, karta, mapa trasy a kompas) k tvému účtu Bannergress a nahradí předchozí zálohu. Aplikace k tomu dostane od tohoto webu jednorázový kód, nikdy tvoje přihlášení k Bannergress, a její přístup po 15 minutách skončí. Tvoje poloha ani postup v ní nejsou.",
@@ -771,6 +786,12 @@
   "Shortest first": "Nejkratší první",
   "Show": "Zobrazit",
   "Show all in view": "Zobrazit vše v zobrazení",
+  "Show all {count} answers": {
+    "one": "Zobrazit {count} odpověď",
+    "few": "Zobrazit všechny {count} odpovědi",
+    "many": "Zobrazit všech {count} odpovědi",
+    "other": "Zobrazit všech {count} odpovědí"
+  },
   "Show all {count} countries": {
     "one": "Zobrazit {count} zemi",
     "few": "Zobrazit všechny {count} země",
@@ -883,6 +904,7 @@
   "That’s the mission number. Are the other passphrases also just their mission number?": "To je číslo mise. Jsou i ostatní hesla prostě čísla jejich misí?",
   "The Bannergress to-do list exceeded the safe page limit.": "Seznam k udělání z Bannergressu překročil bezpečný limit stránek.",
   "The answer": "Odpověď",
+  "The answers changed in the meantime. Have a look at them again.": "Odpovědi se mezitím změnily. Podívej se na ně znovu.",
   "The app didn’t open. Open this page in your browser and try again there, or install or update the app below.": "Aplikace se neotevřela. Otevřete tuto stránku ve svém prohlížeči a zkuste to tam, nebo aplikaci níže nainstalujte či aktualizujte.",
   "The app only gets access to its own settings backup, for 15 minutes. Your Bannergress sign-in stays in this browser.": "Aplikace získá přístup jen ke své vlastní záloze nastavení, a to na 15 minut. Tvoje přihlášení k Bannergress zůstává v tomto prohlížeči.",
   "The author asked not to publish passphrases for their banners.": "Autor požádal, aby se hesla k jeho bannerům nezveřejňovala.",
@@ -1020,6 +1042,7 @@
   "Waypoint": "Waypoint",
   "Waypoints": "Waypointy",
   "Waypoints of mission {number}": "Waypointy mise {number}",
+  "Were these passphrases correct?": "Byla tato hesla správná?",
   "What OpenBanners stores and logs, and how to delete it.": "Co OpenBanners ukládá a zaznamenává a jak to smazat.",
   "What happens when you sign in": "Co se děje při přihlášení",
   "What is stored when you use these features": "Co se ukládá, když používáš tyto funkce",
@@ -1033,6 +1056,7 @@
     "other": "Celá trasa · {count} misí · {distance}"
   },
   "Yes, fill in the other {count}": "Ano, doplnit zbývající ({count})",
+  "Yes, they were correct": "Ano, byla správná",
   "Yes, use the mission numbers": "Ano, použít čísla misí",
   "You": "Ty",
   "You ({agent})": "Ty ({agent})",
@@ -1146,6 +1170,12 @@
     "few": "{count} odpovědi jsou vyplněné jako číslo mise. Než se zobrazí, zkontroluje je moderátor.",
     "many": "{count} odpovědi je vyplněno jako číslo mise. Než se zobrazí, zkontroluje je moderátor.",
     "other": "{count} odpovědí je vyplněno jako číslo mise. Než se zobrazí, zkontroluje je moderátor."
+  },
+  "{count} answers aren’t known yet.": {
+    "one": "{count} odpověď zatím není známá.",
+    "few": "{count} odpovědi zatím nejsou známé.",
+    "many": "{count} odpovědi zatím není známo.",
+    "other": "{count} odpovědí zatím není známo."
   },
   "{count} answers, from {date}": {
     "one": "{count} odpověď, od {date}",

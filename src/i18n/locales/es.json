@@ -164,6 +164,15 @@
   "Compare shared list states": "Comparar estados de listas compartidas",
   "Comparison": "Comparación",
   "Comparison alternative {number}": "Alternativa de comparación {number}",
+  "Confirmed by the author": "Confirmado por el autor",
+  "Confirmed by the author and {count} agents": {
+    "one": "Confirmado por el autor y {count} agente",
+    "other": "Confirmado por el autor y {count} agentes"
+  },
+  "Confirmed by {count} agents": {
+    "one": "Confirmado por {count} agente",
+    "other": "Confirmado por {count} agentes"
+  },
   "Connect OpenBanners Overlay": "Conectar OpenBanners Overlay",
   "Considered {considered} of {count} candidate routes so far.": {
     "one": "Evaluadas {considered} de {count} ruta candidata hasta ahora.",
@@ -545,6 +554,7 @@
   "No results found for \"{query}\".": "No hay resultados para «{query}».",
   "No start-point coordinates are available for navigation.": "No hay coordenadas del punto de inicio para la navegación.",
   "No, enter them one by one": "No, las introduzco una a una",
+  "No, something was wrong": "No, algo estaba mal",
   "No-loop mode is enabled, so the generator is building an open route instead of forcing a return to the start.": "El modo sin circuito está activado, así que el generador crea una ruta abierta en lugar de forzar la vuelta al inicio.",
   "Not in the plan": "No está en el plan",
   "Not listed": "Sin listar",
@@ -613,6 +623,7 @@
   "Optional hard route-distance floor.": "Límite mínimo estricto opcional de distancia de ruta.",
   "Optional. If set, this portal must be the final portal in the reroute.": "Opcional. Si lo eliges, este portal será el último de la reruta.",
   "Order": "Orden",
+  "Other agents now see that these answers were confirmed.": "Otros agentes ya ven que estas respuestas se confirmaron.",
   "Other services your browser contacts": "Otros servicios que contacta tu navegador",
   "Overlay app for Android": "App Overlay para Android",
   "Overlay backup: when you tap “Back up to OpenBanners” in the OpenBanners Overlay app, its settings (overlay, card, route map and compass options) are saved under your Bannergress account and replace the previous backup. For that the app gets a one-time code from this website, never your Bannergress sign-in, and its access ends after 15 minutes. Your location and progress aren't part of it.": "Copia de seguridad de Overlay: cuando tocas “Back up to OpenBanners” en la app OpenBanners Overlay, sus ajustes (overlay, tarjeta, mapa de ruta y brújula) se guardan en tu cuenta de Bannergress y sustituyen la copia anterior. Para ello la app recibe un código de un solo uso de este sitio web, nunca tu sesión de Bannergress, y su acceso termina a los 15 minutos. Tu ubicación y tu progreso no forman parte de ella.",
@@ -733,6 +744,10 @@
   "Shortest first": "Más cortos primero",
   "Show": "Mostrar",
   "Show all in view": "Ver todos a la vista",
+  "Show all {count} answers": {
+    "one": "Mostrar {count} respuesta",
+    "other": "Mostrar las {count} respuestas"
+  },
   "Show all {count} countries": {
     "one": "Mostrar {count} país",
     "other": "Mostrar los {count} países"
@@ -837,6 +852,7 @@
   "That’s the mission number. Are the other passphrases also just their mission number?": "Es el número de misión. ¿Las demás contraseñas también son su número de misión?",
   "The Bannergress to-do list exceeded the safe page limit.": "La lista de pendientes de Bannergress superó el límite seguro de páginas.",
   "The answer": "La respuesta",
+  "The answers changed in the meantime. Have a look at them again.": "Las respuestas han cambiado mientras tanto. Échales otro vistazo.",
   "The app didn’t open. Open this page in your browser and try again there, or install or update the app below.": "La app no se abrió. Abre esta página en tu navegador y vuelve a intentarlo allí, o instala o actualiza la app abajo.",
   "The app only gets access to its own settings backup, for 15 minutes. Your Bannergress sign-in stays in this browser.": "La app solo obtiene acceso a su propia copia de ajustes, durante 15 minutos. Tu sesión de Bannergress se queda en este navegador.",
   "The author asked not to publish passphrases for their banners.": "El autor pidió no publicar las contraseñas de sus banners.",
@@ -968,6 +984,7 @@
   "Waypoint": "Waypoint",
   "Waypoints": "Waypoints",
   "Waypoints of mission {number}": "Waypoints de la misión {number}",
+  "Were these passphrases correct?": "¿Eran correctas estas contraseñas?",
   "What OpenBanners stores and logs, and how to delete it.": "Qué guarda y registra OpenBanners, y cómo borrarlo.",
   "What happens when you sign in": "Qué pasa al iniciar sesión",
   "What is stored when you use these features": "Qué se guarda cuando usas estas funciones",
@@ -979,6 +996,7 @@
     "other": "Ruta completa · {count} misiones · {distance}"
   },
   "Yes, fill in the other {count}": "Sí, rellenar las otras {count}",
+  "Yes, they were correct": "Sí, eran correctas",
   "Yes, use the mission numbers": "Sí, usar los números de misión",
   "You": "Tú",
   "You ({agent})": "Tú ({agent})",
@@ -1080,6 +1098,10 @@
   "{count} answers are filled in as the mission number. A moderator checks them before they show.": {
     "one": "{count} respuesta se ha rellenado con el número de misión. Un moderador la revisa antes de mostrarla.",
     "other": "{count} respuestas se han rellenado con el número de misión. Un moderador las revisa antes de mostrarlas."
+  },
+  "{count} answers aren’t known yet.": {
+    "one": "{count} respuesta aún no se conoce.",
+    "other": "{count} respuestas aún no se conocen."
   },
   "{count} answers, from {date}": {
     "one": "{count} respuesta, del {date}",

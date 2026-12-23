@@ -160,6 +160,13 @@
   "Compare shared list states": "共有リストの状態を比較",
   "Comparison": "比較",
   "Comparison alternative {number}": "比較候補 {number}",
+  "Confirmed by the author": "作者が確認済み",
+  "Confirmed by the author and {count} agents": {
+    "other": "作者と {count} 人のエージェントが確認済み"
+  },
+  "Confirmed by {count} agents": {
+    "other": "{count} 人のエージェントが確認済み"
+  },
   "Connect OpenBanners Overlay": "OpenBanners Overlay を接続",
   "Considered {considered} of {count} candidate routes so far.": {
     "other": "これまでに候補ルート {count} 件中 {considered} 件を検討しました。"
@@ -531,6 +538,7 @@
   "No results found for \"{query}\".": "「{query}」の検索結果はありません。",
   "No start-point coordinates are available for navigation.": "ナビに使えるスタート地点の座標がありません。",
   "No, enter them one by one": "いいえ、1つずつ入力します",
+  "No, something was wrong": "いいえ、違うものがありました",
   "No-loop mode is enabled, so the generator is building an open route instead of forcing a return to the start.": "ループなしモードが有効なため、スタートに戻らない開いたルートを生成しています。",
   "Not in the plan": "プランにない",
   "Not listed": "未登録",
@@ -598,6 +606,7 @@
   "Optional hard route-distance floor.": "任意のルート距離の厳密な下限。",
   "Optional. If set, this portal must be the final portal in the reroute.": "任意。設定すると、このポータルがリルートの最後のポータルになります。",
   "Order": "順番",
+  "Other agents now see that these answers were confirmed.": "これらの答えが確認されたことが他のエージェントに表示されます。",
   "Other services your browser contacts": "ブラウザが接続するほかのサービス",
   "Overlay app for Android": "Android 用 Overlay アプリ",
   "Overlay backup: when you tap “Back up to OpenBanners” in the OpenBanners Overlay app, its settings (overlay, card, route map and compass options) are saved under your Bannergress account and replace the previous backup. For that the app gets a one-time code from this website, never your Bannergress sign-in, and its access ends after 15 minutes. Your location and progress aren't part of it.": "Overlay のバックアップ：OpenBanners Overlay アプリで「Back up to OpenBanners」をタップすると、アプリの設定（オーバーレイ、カード、ルートマップ、コンパス）が Bannergress アカウントに保存され、前のバックアップと置き換わります。そのためにアプリはこのサイトから使い捨てのコードを受け取ります。Bannergress のサインイン情報が渡ることはなく、アプリのアクセスは 15 分で終わります。位置情報や進み具合は含まれません。",
@@ -714,6 +723,9 @@
   "Shortest first": "短い順",
   "Show": "表示",
   "Show all in view": "表示中のすべてを表示",
+  "Show all {count} answers": {
+    "other": "{count} 件の答えをすべて表示"
+  },
   "Show all {count} countries": {
     "other": "全 {count} か国を表示"
   },
@@ -814,6 +826,7 @@
   "That’s the mission number. Are the other passphrases also just their mission number?": "これはミッション番号です。ほかのパスフレーズもミッション番号ですか?",
   "The Bannergress to-do list exceeded the safe page limit.": "Bannergress のやることリストがページ数の安全上限を超えました。",
   "The answer": "答え",
+  "The answers changed in the meantime. Have a look at them again.": "その間に答えが変わりました。もう一度確認してください。",
   "The app didn’t open. Open this page in your browser and try again there, or install or update the app below.": "アプリが開きませんでした。このページをブラウザーで開いてもう一度試すか、下からアプリをインストールまたは更新してください。",
   "The app only gets access to its own settings backup, for 15 minutes. Your Bannergress sign-in stays in this browser.": "アプリがアクセスできるのは自分の設定のバックアップだけで、期限は 15 分です。Bannergress のサインイン情報はこのブラウザから出ません。",
   "The author asked not to publish passphrases for their banners.": "作者は自分のバナーのパスフレーズを公開しないよう求めています。",
@@ -942,6 +955,7 @@
   "Waypoint": "ウェイポイント",
   "Waypoints": "ウェイポイント",
   "Waypoints of mission {number}": "ミッション {number} のウェイポイント",
+  "Were these passphrases correct?": "これらのパスフレーズは正しかったですか?",
   "What OpenBanners stores and logs, and how to delete it.": "OpenBanners が保存・記録するものと、その削除方法。",
   "What happens when you sign in": "サインイン時に行われること",
   "What is stored when you use these features": "これらの機能を使うと保存されるもの",
@@ -952,6 +966,7 @@
     "other": "ルート全体 · {count} ミッション · {distance}"
   },
   "Yes, fill in the other {count}": "はい、残りの {count} 件を入力",
+  "Yes, they were correct": "はい、正しかったです",
   "Yes, use the mission numbers": "はい、ミッション番号を使う",
   "You": "あなた",
   "You ({agent})": "あなた ({agent})",
@@ -1047,6 +1062,9 @@
   },
   "{count} answers are filled in as the mission number. A moderator checks them before they show.": {
     "other": "{count} 件の答えをミッション番号で入力しました。表示される前にモデレーターが確認します。"
+  },
+  "{count} answers aren’t known yet.": {
+    "other": "{count} 件の答えはまだわかっていません。"
   },
   "{count} answers, from {date}": {
     "other": "{count} 件の答え ({date} から)"

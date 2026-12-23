@@ -35,7 +35,7 @@ import {
 } from "../../bannerDisplay";
 import BannerImage from "../BannerImage";
 import SimpleMarkdown from "./SimpleMarkdown";
-import { passphraseAnswerSummary, passphraseSlots, WaypointAnswer } from "./Passphrases";
+import { passphraseAnswerSummary, passphraseSlots, passphraseTrustLine, WaypointAnswer } from "./Passphrases";
 import MissionOverlayButton from "./MissionOverlayButton";
 import { useBannerPassphrases } from "../../passphraseApi";
 import {
@@ -1085,6 +1085,11 @@ export function PassphraseAlert({ d }) {
     : pass?.status === "ready"
       ? passphraseAnswerSummary(passphraseSlots(d))
       : "";
+  // Who confirmed the known answers, once some are known.
+  const trust =
+    !pass?.blocked && pass?.status === "ready" && passphraseSlots(d).some((slot) => slot.live)
+      ? passphraseTrustLine(pass.confirmations)
+      : "";
 
   return (
     <div className="ob-alert warn" role="note">
@@ -1092,6 +1097,7 @@ export function PassphraseAlert({ d }) {
       <div className="grow">
         <b>{title}</b>
         {detail ? <span className="small">{detail}</span> : null}
+        {trust ? <span className="small pp-trust">{trust}</span> : null}
       </div>
     </div>
   );

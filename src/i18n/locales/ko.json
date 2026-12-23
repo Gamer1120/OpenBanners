@@ -160,6 +160,13 @@
   "Compare shared list states": "공유된 목록 상태 비교",
   "Comparison": "비교",
   "Comparison alternative {number}": "비교 대안 {number}",
+  "Confirmed by the author": "작성자가 확인함",
+  "Confirmed by the author and {count} agents": {
+    "other": "작성자와 요원 {count}명이 확인함"
+  },
+  "Confirmed by {count} agents": {
+    "other": "요원 {count}명이 확인함"
+  },
   "Connect OpenBanners Overlay": "OpenBanners Overlay 연결",
   "Considered {considered} of {count} candidate routes so far.": {
     "other": "지금까지 후보 경로 {count}개 중 {considered}개를 검토했습니다."
@@ -531,6 +538,7 @@
   "No results found for \"{query}\".": "“{query}”에 대한 결과가 없습니다.",
   "No start-point coordinates are available for navigation.": "길 안내에 사용할 시작점 좌표가 없습니다.",
   "No, enter them one by one": "아니요, 하나씩 입력할게요",
+  "No, something was wrong": "아니요, 틀린 것이 있었어요",
   "No-loop mode is enabled, so the generator is building an open route instead of forcing a return to the start.": "루프 없음 모드가 켜져 있어 시작점으로 돌아오지 않는 열린 경로를 생성합니다.",
   "Not in the plan": "계획에 없음",
   "Not listed": "목록에 없음",
@@ -598,6 +606,7 @@
   "Optional hard route-distance floor.": "선택 사항: 엄격한 경로 거리 하한입니다.",
   "Optional. If set, this portal must be the final portal in the reroute.": "선택 사항입니다. 설정하면 이 포탈이 리라우트의 마지막 포탈이 됩니다.",
   "Order": "순서",
+  "Other agents now see that these answers were confirmed.": "이제 다른 요원들이 이 답이 확인되었다는 것을 볼 수 있어요.",
   "Other services your browser contacts": "브라우저가 연결하는 다른 서비스",
   "Overlay app for Android": "Android용 Overlay 앱",
   "Overlay backup: when you tap “Back up to OpenBanners” in the OpenBanners Overlay app, its settings (overlay, card, route map and compass options) are saved under your Bannergress account and replace the previous backup. For that the app gets a one-time code from this website, never your Bannergress sign-in, and its access ends after 15 minutes. Your location and progress aren't part of it.": "Overlay 백업: OpenBanners Overlay 앱에서 “Back up to OpenBanners”를 누르면 앱의 설정(오버레이, 카드, 경로 지도, 나침반)이 Bannergress 계정에 저장되고 이전 백업을 대체합니다. 이를 위해 앱은 이 웹사이트에서 일회용 코드를 받으며, Bannergress 로그인 정보는 절대 받지 않고, 앱의 접근은 15분 후에 끝납니다. 위치와 진행 상황은 포함되지 않습니다.",
@@ -714,6 +723,9 @@
   "Shortest first": "짧은 순",
   "Show": "표시",
   "Show all in view": "보이는 배너 모두 보기",
+  "Show all {count} answers": {
+    "other": "답 {count}개 모두 보기"
+  },
   "Show all {count} countries": {
     "other": "국가 {count}개 모두 보기"
   },
@@ -814,6 +826,7 @@
   "That’s the mission number. Are the other passphrases also just their mission number?": "미션 번호와 같네요. 다른 패스프레이즈도 미션 번호와 같나요?",
   "The Bannergress to-do list exceeded the safe page limit.": "Bannergress 할 일 목록이 안전 페이지 한도를 초과했습니다.",
   "The answer": "답",
+  "The answers changed in the meantime. Have a look at them again.": "그사이에 답이 바뀌었어요. 다시 한번 확인해 주세요.",
   "The app didn’t open. Open this page in your browser and try again there, or install or update the app below.": "앱이 열리지 않았습니다. 이 페이지를 브라우저에서 열어 다시 시도하거나 아래에서 앱을 설치 또는 업데이트하세요.",
   "The app only gets access to its own settings backup, for 15 minutes. Your Bannergress sign-in stays in this browser.": "앱은 자신의 설정 백업에만 15분 동안 접근할 수 있습니다. Bannergress 로그인 정보는 이 브라우저에만 남습니다.",
   "The author asked not to publish passphrases for their banners.": "작성자가 자신의 배너에 대한 패스프레이즈를 공개하지 말라고 요청했습니다.",
@@ -942,6 +955,7 @@
   "Waypoint": "웨이포인트",
   "Waypoints": "웨이포인트",
   "Waypoints of mission {number}": "미션 {number}의 웨이포인트",
+  "Were these passphrases correct?": "이 패스프레이즈가 맞았나요?",
   "What OpenBanners stores and logs, and how to delete it.": "OpenBanners가 저장하고 기록하는 것과 삭제하는 방법.",
   "What happens when you sign in": "로그인하면 일어나는 일",
   "What is stored when you use these features": "이 기능을 사용할 때 저장되는 것",
@@ -952,6 +966,7 @@
     "other": "전체 경로 · 미션 {count}개 · {distance}"
   },
   "Yes, fill in the other {count}": "예, 나머지 {count}개 채우기",
+  "Yes, they were correct": "네, 맞았어요",
   "Yes, use the mission numbers": "예, 미션 번호 사용",
   "You": "나",
   "You ({agent})": "나({agent})",
@@ -1047,6 +1062,9 @@
   },
   "{count} answers are filled in as the mission number. A moderator checks them before they show.": {
     "other": "답 {count}개가 미션 번호로 채워졌습니다. 표시되기 전에 운영자가 확인합니다."
+  },
+  "{count} answers aren’t known yet.": {
+    "other": "아직 {count}개의 답을 모릅니다."
   },
   "{count} answers, from {date}": {
     "other": "답 {count}개, {date}부터"

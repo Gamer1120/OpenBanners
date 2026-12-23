@@ -134,8 +134,9 @@ describe("passphrase notice on the overview", () => {
   };
 
   it("adds the counts under the title once the answers are loaded", () => {
+    // Known answers nobody confirmed yet: the no-medal badge follows the counts.
     expect(notice({ data: { answers: [live] } })).toHaveTextContent(
-      /^Every mission asks for a passphrase1 of 2 answers known · it’s the mission number$/
+      /^Every mission asks for a passphrase1 of 2 answers known · it’s the mission number⚪No medal yet: nobody has confirmed these answersWhat do the medals mean\?/
     );
   });
 
@@ -478,8 +479,8 @@ describe("the bronze/silver/gold medal", () => {
   const set = "A".repeat(22);
 
   it("names the level in English", () => {
-    expect(passphraseMedalText(null)).toBe("");
-    expect(passphraseMedalText({ level: "none", agents: 0, others: 0, author: false })).toBe("");
+    expect(passphraseMedalText(null)).toBe("No medal yet: nobody has confirmed these answers");
+    expect(passphraseMedalText({ level: "none", agents: 0, others: 0, author: false })).toBe("No medal yet: nobody has confirmed these answers");
     expect(passphraseMedalText({ level: "bronze", agents: 1, others: 1, author: false })).toBe("Bronze: confirmed by 1 agent");
     expect(passphraseMedalText({ level: "bronze", agents: 3, others: 2, author: false })).toBe("Bronze: confirmed by 2 agents");
     expect(passphraseMedalText({ level: "silver", agents: 3, others: 3, author: false })).toBe("Silver: confirmed by 3 agents");
@@ -502,6 +503,7 @@ describe("the bronze/silver/gold medal", () => {
     expect(passphraseMedalText({ level: "silver", others: 3 })).toBe("Zilver: bevestigd door 3 agents");
     expect(passphraseMedalText({ level: "gold", others: 0, author: true })).toBe("Goud: bevestigd door de maker");
     expect(passphraseMedalText({ level: "gold", others: 2, author: true })).toBe("Goud: bevestigd door de maker en 2 agents");
+    expect(passphraseMedalText({ level: "none", others: 0 })).toBe("Nog geen medaille: niemand heeft deze antwoorden bevestigd");
     __setCatalogForTests("twd", twdCatalog);
     expect(passphraseMedalText({ level: "silver", others: 3 })).toBe("Zilver: bevestigd duur 3 agents");
   });
@@ -516,6 +518,7 @@ describe("the bronze/silver/gold medal", () => {
     expect(medal.querySelector(".pp-medal-icon").getAttribute("aria-hidden")).toBe("true");
     const info = notice.container.querySelector("details.pp-medal-info");
     expect(info.querySelector("summary")).toHaveTextContent("What do the medals mean?");
+    expect(info.querySelector("li")).toHaveTextContent("No medal: nobody has confirmed the answers yet.");
     expect(info).toHaveTextContent("Bronze: at least 1 agent who didn’t add the answers confirmed them after doing the banner.");
     expect(info).toHaveTextContent("Silver: at least 3 such agents confirmed them.");
     expect(info).toHaveTextContent("Gold: the banner’s author confirmed them, with an agent name verified on Bannergress.");
@@ -523,11 +526,22 @@ describe("the bronze/silver/gold medal", () => {
     const card = render(<PassphrasePanel d={banner} />);
     expect(card.container.querySelector(".pp-medal")).toHaveTextContent("Gold: confirmed by the author and 3 agents");
     card.unmount();
-    // No level, or nothing known: no medal.
+    // Known answers nobody (counted) confirmed yet: the neutral no-medal badge.
     const none = d({ data: { answers: [live] }, confirmations: { answerSet: set, agents: 1, others: 0, author: false, level: "none", mine: false } });
-    expect(render(<PassphraseAlert d={none} />).container.querySelector(".pp-medal")).toBeNull();
+    const noneNotice = render(<PassphraseAlert d={none} />);
+    const noMedal = noneNotice.container.querySelector(".pp-medal");
+    expect(noMedal).toHaveTextContent("⚪No medal yet: nobody has confirmed these answers");
+    expect(noMedal.dataset.level).toBe("none");
+    expect(noMedal.querySelector(".pp-medal-icon").getAttribute("aria-hidden")).toBe("true");
+    expect(noneNotice.container.querySelector("details.pp-medal-info")).not.toBeNull();
+    noneNotice.unmount();
+    const noneCard = render(<PassphrasePanel d={none} />);
+    expect(noneCard.container.querySelector(".pp-medal")).toHaveTextContent("No medal yet: nobody has confirmed these answers");
+    noneCard.unmount();
+    // No answers known: nothing at all.
     const empty = d({ data: { answers: [] }, confirmations: { answerSet: null, agents: 0, others: 0, author: false, level: "none", mine: false } });
     expect(render(<PassphraseAlert d={empty} />).container.querySelector(".pp-medal")).toBeNull();
+    expect(render(<PassphrasePanel d={empty} />).container.querySelector(".pp-medal")).toBeNull();
   });
 
   it("shows in Dutch on the notice", () => {
@@ -536,6 +550,14 @@ describe("the bronze/silver/gold medal", () => {
     const { container } = render(<PassphraseAlert d={banner} />);
     expect(container.querySelector(".pp-medal")).toHaveTextContent("Brons: bevestigd door 2 agents");
     expect(container.querySelector("details.pp-medal-info summary")).toHaveTextContent("Wat betekenen de medailles?");
+    expect(container.querySelector("details.pp-medal-info li")).toHaveTextContent("Geen medaille: nog niemand heeft de antwoorden bevestigd.");
+  });
+
+  it("shows the no-medal badge in Dutch when answers are known", () => {
+    __setCatalogForTests("nl", nlCatalog);
+    const banner = d({ data: { answers: [live] }, confirmations: { answerSet: set, agents: 0, others: 0, author: false, level: "none", mine: false } });
+    const { container } = render(<PassphraseAlert d={banner} />);
+    expect(container.querySelector(".pp-medal")).toHaveTextContent("⚪Nog geen medaille: niemand heeft deze antwoorden bevestigd");
   });
 });
 

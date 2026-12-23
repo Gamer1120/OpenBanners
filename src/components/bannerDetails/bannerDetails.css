@@ -509,11 +509,6 @@
   color: var(--on-primary-container);
 }
 
-.wp-ans-votes {
-  display: inline-flex;
-  margin-left: auto;
-}
-
 .icon-btn.sm {
   width: 36px;
   height: 36px;
@@ -858,11 +853,73 @@
   margin-top: 4px;
 }
 
-/* "Confirmed by 3 agents" under the passphrase counts (notice, card, after-Done prompt). */
-.pp-trust {
-  display: block;
-  margin: 2px 0 0;
-  font-weight: 500;
+/* Bronze/silver/gold medal of the known answers (notice, card, after-Done
+   prompt): emoji + text in a pill whose border has the metal's colour; the
+   text names the level, so the colour is never the only signal. */
+.pp-medal-wrap {
+  margin: 6px 0 0;
+}
+
+.pp-medal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 2px 10px 2px 6px;
+  border: 2px solid var(--pp-medal, currentColor);
+  border-radius: 999px;
+  font: 500 13px/20px var(--font);
+}
+
+.pp-medal-icon {
+  font-size: 16px;
+  line-height: 20px;
+}
+
+.pp-medal.bronze {
+  --pp-medal: #b06a2c;
+}
+
+.pp-medal.silver {
+  --pp-medal: #8f99a3;
+}
+
+.pp-medal.gold {
+  --pp-medal: #d4a017;
+}
+
+.pp-medal-info {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.pp-medal-info summary {
+  cursor: pointer;
+  text-decoration: underline;
+  width: fit-content;
+}
+
+.pp-medal-info ul {
+  margin: 4px 0;
+  padding-left: 4px;
+  list-style: none;
+}
+
+.pp-medal-info li + li {
+  margin-top: 2px;
+}
+
+.pp-medal-info p {
+  margin: 4px 0 0;
+}
+
+.pp-author-verify {
+  margin: 8px 0;
+}
+
+.pp-author-verify p {
+  margin: 4px 0;
 }
 
 /* The known answers in the after-Done prompt, folded until asked. */

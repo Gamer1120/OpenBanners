@@ -131,6 +131,11 @@
   "Banners near you": "Bannières près de toi",
   "Banners, cities or regions": "Bannières, villes ou régions",
   "Best match": "Pertinence",
+  "Bronze: at least 1 agent who didn’t add the answers confirmed them after doing the banner.": "Bronze : au moins 1 agent qui n’a pas ajouté les réponses les a confirmées après avoir fait la bannière.",
+  "Bronze: confirmed by {count} agents": {
+    "one": "Bronze : confirmé par {count} agent",
+    "other": "Bronze : confirmé par {count} agents"
+  },
   "Browse Banners": "Parcourir les bannières",
   "Browse banners in this place": "Parcourir les bannières de ce lieu",
   "Browse place": "Parcourir le lieu",
@@ -148,6 +153,7 @@
   "Cancel": "Annuler",
   "Cancel generation": "Annuler la génération",
   "Capture or upgrade": "Capturer ou améliorer",
+  "Check the answers at the waypoints below. When they are all correct, verify them: the banner gets the gold medal.": "Vérifie les réponses aux waypoints ci-dessous. Si elles sont toutes correctes, confirme-les : la bannière reçoit la médaille d’or.",
   "Checking...": "Vérification...",
   "Choose at least one Banner Together comparison alternative.": "Choisis au moins une alternative de comparaison Banner Together.",
   "Choose at least one comparison alternative.": "Choisis au moins une alternative de comparaison.",
@@ -167,15 +173,6 @@
   "Compare shared list states": "Comparer les listes partagées",
   "Comparison": "Comparaison",
   "Comparison alternative {number}": "Alternative de comparaison {number}",
-  "Confirmed by the author": "Confirmé par l’auteur",
-  "Confirmed by the author and {count} agents": {
-    "one": "Confirmé par l’auteur et {count} agent",
-    "other": "Confirmé par l’auteur et {count} agents"
-  },
-  "Confirmed by {count} agents": {
-    "one": "Confirmé par {count} agent",
-    "other": "Confirmé par {count} agents"
-  },
   "Connect OpenBanners Overlay": "Connecter OpenBanners Overlay",
   "Considered {considered} of {count} candidate routes so far.": {
     "one": "{considered} parcours candidat examiné sur {count} jusqu’ici.",
@@ -352,6 +349,12 @@
   "Go to my area": "Aller à mon secteur",
   "Go to my location": "Aller à ma position",
   "Goes offline on {date}": "Hors ligne à partir du {date}",
+  "Gold: confirmed by the author": "Or : confirmé par l’auteur",
+  "Gold: confirmed by the author and {count} agents": {
+    "one": "Or : confirmé par l’auteur et {count} agent",
+    "other": "Or : confirmé par l’auteur et {count} agents"
+  },
+  "Gold: the banner’s author confirmed them, with an agent name verified on Bannergress.": "Or : l’auteur de la bannière les a confirmées, avec un nom d’agent vérifié sur Bannergress.",
   "Good for cycling": "Idéal à vélo",
   "Google Maps directions to the first waypoint": "Itinéraire Google Maps vers le premier point de passage",
   "Google doesn’t allow signing in inside an app’s built-in browser, and Bannergress signs you in with Google.": "Google n’autorise pas la connexion dans le navigateur intégré d’une application, et Bannergress te connecte via Google.",
@@ -396,8 +399,6 @@
     "one": "Elle demandait {total} passphrases, et {count} réponse n’est pas encore connue.",
     "other": "Elle demandait {total} passphrases, et {count} réponses ne sont pas encore connues."
   },
-  "It's right": "C’est juste",
-  "It's wrong": "C’est faux",
   "Join live room": "Rejoindre le salon en direct",
   "Join on Telegram": "Rejoindre sur Telegram",
   "Join room": "Rejoindre le salon",
@@ -597,6 +598,7 @@
   "One JSON file with everything OpenBanners stores for your account. Once an hour.": "Un fichier JSON avec tout ce qu'OpenBanners enregistre pour ton compte. Une fois par heure.",
   "One big button opens each mission in Ingress and copies its passphrase": "Un grand bouton ouvre chaque mission dans Ingress et copie sa passphrase",
   "Online": "En ligne",
+  "Only confirmations of the answers as they are now count. When an answer changes, the medal starts over.": "Seules les confirmations des réponses telles qu’elles sont maintenant comptent. Quand une réponse change, la médaille repart de zéro.",
   "Only to do banners": "Seulement les bannières à faire",
   "Only you can see these.": "Toi seul peux les voir.",
   "Open": "Ouvrir",
@@ -818,6 +820,11 @@
   "Signed in with Bannergress": "Connecté avec Bannergress",
   "Signed in with Bannergress as {agent}": "Connecté avec Bannergress en tant que {agent}",
   "Signing in": "Connexion",
+  "Silver: at least 3 such agents confirmed them.": "Argent : au moins 3 agents de ce type les ont confirmées.",
+  "Silver: confirmed by {count} agents": {
+    "one": "Argent : confirmé par {count} agent",
+    "other": "Argent : confirmé par {count} agents"
+  },
   "Skip to content": "Aller au contenu",
   "Snapshot invite copied.": "Invitation instantané copiée.",
   "Snapshot invites support at most {count} to-do banners. Choose a more specific place.": "Les invitations instantané acceptent au maximum {count} bannières à faire. Choisis un lieu plus précis.",
@@ -936,8 +943,6 @@
   "This Android app is no longer updated. Open openbanners.org in Chrome and choose “Install app” from its menu.": "Cette app Android n’est plus mise à jour. Ouvre openbanners.org dans Chrome et choisis « Installer l’application » dans son menu.",
   "This Banner Together invite is not valid.": "Cette invitation Banner Together n’est pas valide.",
   "This Bannergress place could not be loaded.": "Ce lieu Bannergress n’a pas pu être chargé.",
-  "This answer is right: {answer}": "Cette réponse est juste : {answer}",
-  "This answer is wrong: {answer}": "Cette réponse est fausse : {answer}",
   "This banner does not contain enough unique portals to build a reroute with 6 missions.": "Cette bannière ne contient pas assez de portails uniques pour construire un reroutage de 6 missions.",
   "This banner does not have a valid start point.": "Cette bannière n’a pas de point de départ valide.",
   "This banner doesn’t exist (any more) on Bannergress.": "Cette bannière n’existe pas (ou plus) sur Bannergress.",
@@ -1000,6 +1005,7 @@
     "one": "Utilisation de {count} processus de recherche parallèle.",
     "other": "Utilisation de {count} processus de recherche parallèles."
   },
+  "Verify these answers as the author": "Confirmer ces réponses en tant qu’auteur",
   "Verify your agent name on Bannergress to use this.": "Vérifie ton nom d’agent sur Bannergress pour utiliser ceci.",
   "View on Bannergress": "Voir sur Bannergress",
   "View on Intel": "Voir sur Intel",
@@ -1019,6 +1025,7 @@
   "Were these passphrases correct?": "Ces passphrases étaient-elles correctes ?",
   "What OpenBanners stores and logs, and how to delete it.": "Ce qu'OpenBanners enregistre et journalise, et comment le supprimer.",
   "What could be better": "Ce qui pourrait être mieux",
+  "What do the medals mean?": "Que signifient les médailles ?",
   "What happens when you sign in": "Ce qui se passe quand tu te connectes",
   "What is stored when you use these features": "Ce qui est enregistré quand tu utilises ces fonctions",
   "What the server logs": "Ce que le serveur journalise",
@@ -1051,6 +1058,7 @@
     "one": "Tu as arrêté le partage. {count} pair déconnecté recevra le retrait s’il se reconnecte.",
     "other": "Tu as arrêté le partage. {count} pairs déconnectés recevront le retrait s’ils se reconnectent."
   },
+  "You verified these answers as the author.": "Tu as confirmé ces réponses en tant qu’auteur.",
   "Your Bannergress account ID, together with what you save: notes, Mission Day plans, passphrase answers and votes, translation suggestions, your settings and your Overlay backup.": "L'identifiant de ton compte Bannergress, avec ce que tu enregistres : notes, plans de Mission Day, réponses et votes de passphrases, suggestions de traduction, tes paramètres et ta sauvegarde d'Overlay.",
   "Your Bannergress lists": "Tes listes Bannergress",
   "Your Bannergress lists remain private after joining.": "Tes listes Bannergress restent privées après avoir rejoint.",
@@ -1156,7 +1164,6 @@
     "one": "{count} bannière ici",
     "other": "{count} bannières ici"
   },
-  "{count} confirmed": "{count} confirmé(s)",
   "{count} connected": "{count} connecté(s)",
   "{count} disabled": "{count} désactivé(s)",
   "{count} done": "{count} faite(s)",
@@ -1227,7 +1234,6 @@
     "one": "{count} reroutage enregistré",
     "other": "{count} reroutages enregistrés"
   },
-  "{count} say it’s wrong": "{count} disent que c’est faux",
   "{count} shared": "{count} partagée(s)",
   "{count} shared list entries are no longer available in this place catalog.": {
     "one": "{count} entrée de liste partagée n’est plus disponible dans le catalogue de ce lieu.",

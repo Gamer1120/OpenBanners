@@ -128,6 +128,10 @@
   "Banners near you": "你附近的横幅",
   "Banners, cities or regions": "横幅、城市或地区",
   "Best match": "最佳匹配",
+  "Bronze: at least 1 agent who didn’t add the answers confirmed them after doing the banner.": "铜牌：至少 1 位没有添加这些答案的特工在完成横幅后确认了它们。",
+  "Bronze: confirmed by {count} agents": {
+    "other": "铜牌：已由 {count} 位特工确认"
+  },
   "Browse Banners": "浏览横幅",
   "Browse banners in this place": "浏览此地的横幅",
   "Browse place": "浏览地点",
@@ -144,6 +148,7 @@
   "Cancel": "取消",
   "Cancel generation": "取消生成",
   "Capture or upgrade": "占领或升级",
+  "Check the answers at the waypoints below. When they are all correct, verify them: the banner gets the gold medal.": "请在下方的路点检查答案。如果全部正确，就确认它们：横幅会获得金牌。",
   "Checking...": "正在检查...",
   "Choose at least one Banner Together comparison alternative.": "请至少选择一个 Banner Together 对比备选。",
   "Choose at least one comparison alternative.": "请至少选择一个对比备选。",
@@ -163,13 +168,6 @@
   "Compare shared list states": "对比共享列表状态",
   "Comparison": "对比",
   "Comparison alternative {number}": "对比备选 {number}",
-  "Confirmed by the author": "作者已确认",
-  "Confirmed by the author and {count} agents": {
-    "other": "已由作者和 {count} 位特工确认"
-  },
-  "Confirmed by {count} agents": {
-    "other": "已由 {count} 位特工确认"
-  },
   "Connect OpenBanners Overlay": "连接 OpenBanners Overlay",
   "Considered {considered} of {count} candidate routes so far.": {
     "other": "目前已考察 {count} 条候选路线中的 {considered} 条。"
@@ -339,6 +337,11 @@
   "Go to my area": "前往我所在的区域",
   "Go to my location": "前往我的位置",
   "Goes offline on {date}": "将于 {date} 下线",
+  "Gold: confirmed by the author": "金牌：作者已确认",
+  "Gold: confirmed by the author and {count} agents": {
+    "other": "金牌：已由作者和 {count} 位特工确认"
+  },
+  "Gold: the banner’s author confirmed them, with an agent name verified on Bannergress.": "金牌：横幅作者已确认，其特工名已在 Bannergress 验证。",
   "Good for cycling": "适合骑行",
   "Google Maps directions to the first waypoint": "前往第一个航点的 Google 地图导航",
   "Google doesn’t allow signing in inside an app’s built-in browser, and Bannergress signs you in with Google.": "Google 不允许在应用的内置浏览器中登录，而 Bannergress 通过 Google 登录。",
@@ -382,8 +385,6 @@
   "It asked for {total} passphrases, and {count} answers aren’t known yet.": {
     "other": "它需要 {total} 个口令，其中 {count} 个答案尚未知晓。"
   },
-  "It's right": "正确",
-  "It's wrong": "错误",
   "Join live room": "加入实时房间",
   "Join on Telegram": "加入 Telegram",
   "Join room": "加入房间",
@@ -580,6 +581,7 @@
   "One JSON file with everything OpenBanners stores for your account. Once an hour.": "一个 JSON 文件，包含 OpenBanners 为你的帐号保存的所有内容。每小时一次。",
   "One big button opens each mission in Ingress and copies its passphrase": "一个大按钮即可在 Ingress 中打开每个任务并复制其口令",
   "Online": "在线",
+  "Only confirmations of the answers as they are now count. When an answer changes, the medal starts over.": "只有对当前答案的确认才计数。答案一旦更改，奖牌会重新开始。",
   "Only to do banners": "仅待办横幅",
   "Only you can see these.": "只有你能看到这些。",
   "Open": "打开",
@@ -793,6 +795,10 @@
   "Signed in with Bannergress": "已通过 Bannergress 登录",
   "Signed in with Bannergress as {agent}": "已通过 Bannergress 以 {agent} 身份登录",
   "Signing in": "登录",
+  "Silver: at least 3 such agents confirmed them.": "银牌：至少 3 位这样的特工确认了它们。",
+  "Silver: confirmed by {count} agents": {
+    "other": "银牌：已由 {count} 位特工确认"
+  },
   "Skip to content": "跳到内容",
   "Snapshot invite copied.": "快照邀请已复制。",
   "Snapshot invites support at most {count} to-do banners. Choose a more specific place.": "快照邀请最多支持 {count} 个待办横幅。请选择更具体的地点。",
@@ -909,8 +915,6 @@
   "This Android app is no longer updated. Open openbanners.org in Chrome and choose “Install app” from its menu.": "此 Android 应用已不再更新。请在 Chrome 中打开 openbanners.org，并从菜单中选择“安装应用”。",
   "This Banner Together invite is not valid.": "此 Banner Together 邀请无效。",
   "This Bannergress place could not be loaded.": "无法加载此 Bannergress 地点。",
-  "This answer is right: {answer}": "此答案正确：{answer}",
-  "This answer is wrong: {answer}": "此答案错误：{answer}",
   "This banner does not contain enough unique portals to build a reroute with 6 missions.": "此横幅没有足够的不重复门户来生成包含 6 个任务的改线。",
   "This banner does not have a valid start point.": "此横幅没有有效的起点。",
   "This banner doesn’t exist (any more) on Bannergress.": "Bannergress 上不存在这个横幅（或已被删除）。",
@@ -971,6 +975,7 @@
   "Using {count} parallel search workers.": {
     "other": "正在使用 {count} 个并行搜索进程。"
   },
+  "Verify these answers as the author": "以作者身份确认这些答案",
   "Verify your agent name on Bannergress to use this.": "请在 Bannergress 上验证你的特工名称后使用。",
   "View on Bannergress": "在 Bannergress 上查看",
   "View on Intel": "在 Intel 上查看",
@@ -990,6 +995,7 @@
   "Were these passphrases correct?": "这些口令正确吗？",
   "What OpenBanners stores and logs, and how to delete it.": "OpenBanners 保存和记录哪些内容，以及如何删除。",
   "What could be better": "可以改进的地方",
+  "What do the medals mean?": "奖牌是什么意思？",
   "What happens when you sign in": "登录时会发生什么",
   "What is stored when you use these features": "使用这些功能时会保存的内容",
   "What the server logs": "服务器记录的内容",
@@ -1019,6 +1025,7 @@
   "You stopped sharing. {count} disconnected peers will receive the withdrawal if they reconnect.": {
     "other": "你已停止共享。{count} 个已断开的对等方重新连接后将收到撤回通知。"
   },
+  "You verified these answers as the author.": "你已以作者身份确认这些答案。",
   "Your Bannergress account ID, together with what you save: notes, Mission Day plans, passphrase answers and votes, translation suggestions, your settings and your Overlay backup.": "你的 Bannergress 帐号 ID，以及你保存的内容：笔记、任务日计划、口令的答案和投票、翻译建议、你的设置和你的 Overlay 备份。",
   "Your Bannergress lists": "你的 Bannergress 列表",
   "Your Bannergress lists remain private after joining.": "加入后你的 Bannergress 列表仍保持私密。",
@@ -1115,7 +1122,6 @@
   "{count} banners here": {
     "other": "这里有 {count} 个横幅"
   },
-  "{count} confirmed": "{count} 人确认",
   "{count} connected": "{count} 已连接",
   "{count} disabled": "{count} 已停用",
   "{count} done": "{count} 已完成",
@@ -1170,7 +1176,6 @@
   "{count} saved reroutes": {
     "other": "{count} 个已保存的改线"
   },
-  "{count} say it’s wrong": "{count} 人认为错误",
   "{count} shared": "{count} 已共享",
   "{count} shared list entries are no longer available in this place catalog.": {
     "other": "{count} 个共享列表条目已不在此地点目录中。"

@@ -14,7 +14,6 @@ vi.mock("../../passphraseApi", async (importOriginal) => ({
   submitPassphrases: (...args) => submit(...args),
   useUserSettings: () => ({ status: "ready", settings: { askAfterDone }, loggedIn: true, save: saveSettings }),
   authorPassphraseAction: vi.fn(),
-  voteOnPassphrase: vi.fn(),
   withdrawPassphrases: (...args) => withdraw(...args),
   confirmPassphrases: (...args) => confirmAnswers(...args),
   unconfirmPassphrases: (...args) => unconfirmAnswers(...args),
@@ -27,8 +26,9 @@ import {
   passphraseAnswerSummary,
   passphraseSlots,
   PassphraseDonePrompt,
+  passphraseLevel,
+  passphraseMedalText,
   PassphrasePanel,
-  passphraseTrustLine,
   WaypointAnswer,
 } from "./Passphrases";
 import { __setCatalogForTests } from "../../i18n";
@@ -241,7 +241,8 @@ describe("answer at the waypoint", () => {
     expect(screen.queryByText("1")).toBeNull();
     await user.click(screen.getByRole("button", { name: "Show answer" }));
     expect(screen.getByText("1")).toBeInTheDocument();
-    expect(screen.getByText(/2 confirmed/)).toBeInTheDocument();
+    // Per-answer votes (confirms: 2) aren't shown any more.
+    expect(screen.queryByText(/confirmed/)).toBeNull();
   });
 
   it("asks to log in first", async () => {
@@ -378,25 +379,18 @@ describe("after marking the banner done", () => {
 });
 
 describe("a known answer that's wrong", () => {
-  it("saying it's wrong asks for the right one, which goes to review", async () => {
+  it("has no right/wrong vote buttons any more, only Suggest a different answer", async () => {
     const user = userEvent.setup();
-    const { voteOnPassphrase } = await import("../../passphraseApi");
-    voteOnPassphrase.mockResolvedValue({ answers: [] });
-    render(<WaypointAnswer d={d({ data: { answers: [{ ...live, kind: "text", answer: "Blue" }] } })} missionId="m1" missionIndex={0} stepIndex={1} />);
+    render(<WaypointAnswer d={d({ data: { answers: [{ ...live, kind: "text", answer: "Blue", confirms: 4, wrongs: 2, myVote: "confirm" }] } })} missionId="m1" missionIndex={0} stepIndex={1} />);
     await user.click(screen.getByRole("button", { name: "Show answer" }));
-    await user.click(screen.getByRole("button", { name: "This answer is wrong: Blue" }));
-    expect(voteOnPassphrase).toHaveBeenCalledWith(1, "wrong");
+    expect(screen.queryByRole("button", { name: /This answer is (right|wrong)/ })).toBeNull();
+    expect(screen.queryByRole("button", { pressed: true })).toBeNull();
+    // Per-answer votes no longer show anywhere.
+    expect(screen.queryByText(/confirmed|say it’s wrong/)).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Suggest a different answer" }));
     await user.type(screen.getByRole("textbox", { name: "Different answer for mission 1, waypoint 2" }), "Red door{Enter}");
     expect(submit).toHaveBeenCalledWith("b", [{ missionId: "m1", stepIndex: 1, kind: "text", text: "Red door" }]);
     expect(await screen.findByText("Thanks! Your answer is in review.")).toBeInTheDocument();
-  });
-
-  it("can also be corrected without voting", async () => {
-    const user = userEvent.setup();
-    render(<WaypointAnswer d={d({ data: { answers: [live] } })} missionId="m1" missionIndex={0} stepIndex={1} />);
-    await user.click(screen.getByRole("button", { name: "Show answer" }));
-    await user.click(screen.getByRole("button", { name: "Suggest a different answer" }));
-    expect(screen.getByRole("textbox", { name: /Different answer/ })).toBeInTheDocument();
   });
 });
 
@@ -424,7 +418,7 @@ describe("after marking the banner done, with answers known", () => {
     const dialog = screen.getByRole("dialog", { name: "Nice, banner done!" });
     expect(dialog).toHaveTextContent("Were these passphrases correct?");
     expect(dialog).not.toHaveTextContent("mission number (1 for mission 1");
-    expect(dialog).toHaveTextContent("Confirmed by 2 agents");
+    expect(dialog.querySelector(".pp-medal")).toHaveTextContent("Bronze: confirmed by 2 agents");
     const details = dialog.querySelector("details.pp-known");
     expect(details.open).toBe(false);
     expect(details.querySelector("summary")).toHaveTextContent("Show all 2 answers");
@@ -479,45 +473,116 @@ describe("after marking the banner done, with answers known", () => {
   });
 });
 
-describe("who confirmed the answers", () => {
+describe("the bronze/silver/gold medal", () => {
   afterEach(() => __setCatalogForTests("en", {}));
+  const set = "A".repeat(22);
 
-  it("says it in English", () => {
-    expect(passphraseTrustLine(null)).toBe("");
-    expect(passphraseTrustLine({ agents: 0, author: false })).toBe("");
-    expect(passphraseTrustLine({ agents: 1, author: false })).toBe("Confirmed by 1 agent");
-    expect(passphraseTrustLine({ agents: 3, author: false })).toBe("Confirmed by 3 agents");
-    expect(passphraseTrustLine({ agents: 0, author: true })).toBe("Confirmed by the author");
-    expect(passphraseTrustLine({ agents: 2, author: true })).toBe("Confirmed by the author and 2 agents");
+  it("names the level in English", () => {
+    expect(passphraseMedalText(null)).toBe("");
+    expect(passphraseMedalText({ level: "none", agents: 0, others: 0, author: false })).toBe("");
+    expect(passphraseMedalText({ level: "bronze", agents: 1, others: 1, author: false })).toBe("Bronze: confirmed by 1 agent");
+    expect(passphraseMedalText({ level: "bronze", agents: 3, others: 2, author: false })).toBe("Bronze: confirmed by 2 agents");
+    expect(passphraseMedalText({ level: "silver", agents: 3, others: 3, author: false })).toBe("Silver: confirmed by 3 agents");
+    expect(passphraseMedalText({ level: "gold", agents: 0, others: 0, author: true })).toBe("Gold: confirmed by the author");
+    expect(passphraseMedalText({ level: "gold", agents: 2, others: 2, author: true })).toBe("Gold: confirmed by the author and 2 agents");
   });
 
-  it("says it in Dutch and Twents", () => {
+  it("follows the server's level, and works it out for older servers", () => {
+    // The server's level wins (e.g. agents who added the answers don't count).
+    expect(passphraseLevel({ level: "none", agents: 2, others: 0, author: false })).toBe("none");
+    expect(passphraseLevel({ agents: 1, author: false })).toBe("bronze");
+    expect(passphraseLevel({ agents: 3, author: false })).toBe("silver");
+    expect(passphraseLevel({ agents: 0, author: true })).toBe("gold");
+    expect(passphraseLevel({ agents: 0, author: false })).toBe("none");
+  });
+
+  it("names the level in Dutch and Twents", () => {
     __setCatalogForTests("nl", nlCatalog);
-    expect(passphraseTrustLine({ agents: 1, author: false })).toBe("Bevestigd door 1 agent");
-    expect(passphraseTrustLine({ agents: 3, author: false })).toBe("Bevestigd door 3 agents");
-    expect(passphraseTrustLine({ agents: 0, author: true })).toBe("Bevestigd door de maker");
-    expect(passphraseTrustLine({ agents: 2, author: true })).toBe("Bevestigd door de maker en 2 agents");
+    expect(passphraseMedalText({ level: "bronze", others: 1 })).toBe("Brons: bevestigd door 1 agent");
+    expect(passphraseMedalText({ level: "silver", others: 3 })).toBe("Zilver: bevestigd door 3 agents");
+    expect(passphraseMedalText({ level: "gold", others: 0, author: true })).toBe("Goud: bevestigd door de maker");
+    expect(passphraseMedalText({ level: "gold", others: 2, author: true })).toBe("Goud: bevestigd door de maker en 2 agents");
     __setCatalogForTests("twd", twdCatalog);
-    expect(passphraseTrustLine({ agents: 3, author: false })).toBe("Bevestigd duur 3 agents");
+    expect(passphraseMedalText({ level: "silver", others: 3 })).toBe("Zilver: bevestigd duur 3 agents");
   });
 
-  it("shows on the overview notice and the passphrase card once answers are known", () => {
-    const banner = d({ data: { answers: [live] }, confirmations: { answerSet: "A".repeat(22), agents: 3, author: true, mine: false } });
+  it("shows on the overview notice and the passphrase card, with an explanation", () => {
+    const banner = d({ data: { answers: [live] }, confirmations: { answerSet: set, agents: 3, others: 3, author: true, level: "gold", mine: false } });
     const notice = render(<PassphraseAlert d={banner} />);
-    expect(notice.container.querySelector(".pp-trust")).toHaveTextContent("Confirmed by the author and 3 agents");
+    const medal = notice.container.querySelector(".pp-medal");
+    expect(medal).toHaveTextContent("🥇Gold: confirmed by the author and 3 agents");
+    expect(medal.dataset.level).toBe("gold");
+    // The emoji is decoration; the text says the level.
+    expect(medal.querySelector(".pp-medal-icon").getAttribute("aria-hidden")).toBe("true");
+    const info = notice.container.querySelector("details.pp-medal-info");
+    expect(info.querySelector("summary")).toHaveTextContent("What do the medals mean?");
+    expect(info).toHaveTextContent("Bronze: at least 1 agent who didn’t add the answers confirmed them after doing the banner.");
+    expect(info).toHaveTextContent("Silver: at least 3 such agents confirmed them.");
+    expect(info).toHaveTextContent("Gold: the banner’s author confirmed them, with an agent name verified on Bannergress.");
     notice.unmount();
     const card = render(<PassphrasePanel d={banner} />);
-    expect(card.container.querySelector(".pp-trust")).toHaveTextContent("Confirmed by the author and 3 agents");
+    expect(card.container.querySelector(".pp-medal")).toHaveTextContent("Gold: confirmed by the author and 3 agents");
     card.unmount();
-    // Nothing known: nothing to vouch for.
-    const empty = d({ data: { answers: [] }, confirmations: { answerSet: null, agents: 0, author: false, mine: false } });
-    expect(render(<PassphraseAlert d={empty} />).container.querySelector(".pp-trust")).toBeNull();
+    // No level, or nothing known: no medal.
+    const none = d({ data: { answers: [live] }, confirmations: { answerSet: set, agents: 1, others: 0, author: false, level: "none", mine: false } });
+    expect(render(<PassphraseAlert d={none} />).container.querySelector(".pp-medal")).toBeNull();
+    const empty = d({ data: { answers: [] }, confirmations: { answerSet: null, agents: 0, others: 0, author: false, level: "none", mine: false } });
+    expect(render(<PassphraseAlert d={empty} />).container.querySelector(".pp-medal")).toBeNull();
   });
 
   it("shows in Dutch on the notice", () => {
     __setCatalogForTests("nl", nlCatalog);
-    const banner = d({ data: { answers: [live] }, confirmations: { answerSet: "A".repeat(22), agents: 2, author: false, mine: false } });
+    const banner = d({ data: { answers: [live] }, confirmations: { answerSet: set, agents: 2, others: 2, author: false, level: "bronze", mine: false } });
     const { container } = render(<PassphraseAlert d={banner} />);
-    expect(container.querySelector(".pp-trust")).toHaveTextContent("Bevestigd door 2 agents");
+    expect(container.querySelector(".pp-medal")).toHaveTextContent("Brons: bevestigd door 2 agents");
+    expect(container.querySelector("details.pp-medal-info summary")).toHaveTextContent("Wat betekenen de medailles?");
+  });
+});
+
+describe("a verified author verifies the answers", () => {
+  const set = "A".repeat(22);
+  const crowd = { ...live, source: "crowd" };
+  const author = (extra = {}, answers = [crowd]) =>
+    d({ data: { answers }, isAuthor: true, confirmations: { answerSet: set, agents: 1, others: 1, author: false, level: "bronze", mine: false }, ...extra });
+
+  beforeEach(() => {
+    confirmAnswers.mockClear();
+    unconfirmAnswers.mockClear();
+  });
+
+  it("gets a Verify button on the passphrase card that confirms the current answers", async () => {
+    const user = userEvent.setup();
+    const banner = author();
+    render(<PassphrasePanel d={banner} />);
+    await user.click(screen.getByRole("button", { name: "Verify these answers as the author" }));
+    expect(confirmAnswers).toHaveBeenCalledWith("b", set);
+    expect(banner.passphrases.apply).toHaveBeenCalled();
+  });
+
+  it("can take it back once verified", async () => {
+    const user = userEvent.setup();
+    render(<PassphrasePanel d={author({ confirmations: { answerSet: set, agents: 1, others: 1, author: true, level: "gold", mine: true } })} />);
+    expect(screen.getByText("You verified these answers as the author.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Verify these answers as the author" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Undo" }));
+    expect(unconfirmAnswers).toHaveBeenCalledWith("b");
+  });
+
+  it("isn't offered to other agents, without answers, or when every answer is the author's", () => {
+    const other = render(<PassphrasePanel d={author({ isAuthor: false })} />);
+    expect(screen.queryByRole("button", { name: "Verify these answers as the author" })).toBeNull();
+    other.unmount();
+    const empty = render(<PassphrasePanel d={author({ confirmations: { answerSet: null, agents: 0, others: 0, author: false, level: "none", mine: false } }, [])} />);
+    expect(screen.queryByRole("button", { name: "Verify these answers as the author" })).toBeNull();
+    empty.unmount();
+    render(<PassphrasePanel d={author({}, [{ ...live, source: "author" }])} />);
+    expect(screen.queryByRole("button", { name: "Verify these answers as the author" })).toBeNull();
+  });
+
+  it("is in Dutch too", () => {
+    __setCatalogForTests("nl", nlCatalog);
+    render(<PassphrasePanel d={author()} />);
+    expect(screen.getByRole("button", { name: "Bevestig deze antwoorden als maker" })).toBeInTheDocument();
+    __setCatalogForTests("en", {});
   });
 });

@@ -135,6 +135,13 @@
   "Banners near you": "Bannery poblíž tebe",
   "Banners, cities or regions": "Bannery, města nebo regiony",
   "Best match": "Nejlepší shoda",
+  "Bronze: at least 1 agent who didn’t add the answers confirmed them after doing the banner.": "Bronz: alespoň 1 agent, který odpovědi sám nepřidal, je po dokončení banneru potvrdil.",
+  "Bronze: confirmed by {count} agents": {
+    "one": "Bronz: potvrdil {count} agent",
+    "few": "Bronz: potvrdili {count} agenti",
+    "many": "Bronz: potvrdilo {count} agenta",
+    "other": "Bronz: potvrdilo {count} agentů"
+  },
   "Browse Banners": "Procházet bannery",
   "Browse banners in this place": "Procházet bannery na tomto místě",
   "Browse place": "Procházet místo",
@@ -153,6 +160,7 @@
   "Cancel": "Zrušit",
   "Cancel generation": "Zrušit generování",
   "Capture or upgrade": "Zabrat nebo upgradovat",
+  "Check the answers at the waypoints below. When they are all correct, verify them: the banner gets the gold medal.": "Zkontroluj odpovědi u waypointů níže. Pokud jsou všechny správné, potvrď je: banner získá zlatou medaili.",
   "Checking...": "Kontroluji...",
   "Choose at least one Banner Together comparison alternative.": "Vyber aspoň jednu alternativu porovnání Banner Together.",
   "Choose at least one comparison alternative.": "Vyber aspoň jednu alternativu porovnání.",
@@ -172,19 +180,6 @@
   "Compare shared list states": "Porovnat stavy sdílených seznamů",
   "Comparison": "Porovnání",
   "Comparison alternative {number}": "Alternativa porovnání {number}",
-  "Confirmed by the author": "Potvrzeno autorem",
-  "Confirmed by the author and {count} agents": {
-    "one": "Potvrdil autor a {count} agent",
-    "few": "Potvrdil autor a {count} agenti",
-    "many": "Potvrdil autor a {count} agenta",
-    "other": "Potvrdil autor a {count} agentů"
-  },
-  "Confirmed by {count} agents": {
-    "one": "Potvrdil {count} agent",
-    "few": "Potvrdili {count} agenti",
-    "many": "Potvrdilo {count} agenta",
-    "other": "Potvrdilo {count} agentů"
-  },
   "Connect OpenBanners Overlay": "Propojit OpenBanners Overlay",
   "Considered {considered} of {count} candidate routes so far.": {
     "one": "Zatím prověřeno {considered} z {count} kandidátní trasy.",
@@ -372,6 +367,14 @@
   "Go to my area": "Přejít do mého okolí",
   "Go to my location": "Přejít na mou polohu",
   "Goes offline on {date}": "Přejde do offline {date}",
+  "Gold: confirmed by the author": "Zlato: potvrzeno autorem",
+  "Gold: confirmed by the author and {count} agents": {
+    "one": "Zlato: potvrdil autor a {count} agent",
+    "few": "Zlato: potvrdil autor a {count} agenti",
+    "many": "Zlato: potvrdil autor a {count} agenta",
+    "other": "Zlato: potvrdil autor a {count} agentů"
+  },
+  "Gold: the banner’s author confirmed them, with an agent name verified on Bannergress.": "Zlato: autor banneru je potvrdil, s agentským jménem ověřeným na Bannergressu.",
   "Google Maps directions to the first waypoint": "Navigace Google Maps k prvnímu waypointu",
   "Google doesn’t allow signing in inside an app’s built-in browser, and Bannergress signs you in with Google.": "Google nepovoluje přihlášení ve vestavěném prohlížeči aplikace a Bannergress tě přihlašuje přes Google.",
   "Google doesn’t allow signing in inside {app}’s built-in browser, and Bannergress signs you in with Google.": "Google nepovoluje přihlášení ve vestavěném prohlížeči aplikace {app} a Bannergress tě přihlašuje přes Google.",
@@ -417,8 +420,6 @@
     "many": "Vyžadovala hesla ({total}) a {count} odpovědi zatím není známo.",
     "other": "Vyžadovala hesla ({total}) a {count} odpovědí zatím není známo."
   },
-  "It's right": "Je správně",
-  "It's wrong": "Je špatně",
   "Join live room": "Připojit se do živé místnosti",
   "Join on Telegram": "Připojit se na Telegramu",
   "Join room": "Připojit se do místnosti",
@@ -616,6 +617,7 @@
   "One JSON file with everything OpenBanners stores for your account. Once an hour.": "Jeden soubor JSON se vším, co OpenBanners ukládá k tvému účtu. Jednou za hodinu.",
   "One big button opens each mission in Ingress and copies its passphrase": "Jedno velké tlačítko otevře každou misi v Ingressu a zkopíruje její heslo",
   "Online": "Online",
+  "Only confirmations of the answers as they are now count. When an answer changes, the medal starts over.": "Počítají se jen potvrzení odpovědí v jejich současné podobě. Když se odpověď změní, medaile začíná znovu.",
   "Only to do banners": "Jen bannery k udělání",
   "Only you can see these.": "Vidíš je jen ty.",
   "Open": "Otevřít",
@@ -842,6 +844,13 @@
   "Signed in with Bannergress": "Přihlášen přes Bannergress",
   "Signed in with Bannergress as {agent}": "Přihlášen přes Bannergress jako {agent}",
   "Signing in": "Přihlášení",
+  "Silver: at least 3 such agents confirmed them.": "Stříbro: potvrdili je alespoň 3 takoví agenti.",
+  "Silver: confirmed by {count} agents": {
+    "one": "Stříbro: potvrdil {count} agent",
+    "few": "Stříbro: potvrdili {count} agenti",
+    "many": "Stříbro: potvrdilo {count} agenta",
+    "other": "Stříbro: potvrdilo {count} agentů"
+  },
   "Skip to content": "Přeskočit na obsah",
   "Snapshot invite copied.": "Pozvánka se snímkem zkopírována.",
   "Snapshot invites support at most {count} to-do banners. Choose a more specific place.": "Pozvánky se snímkem podporují nejvýš {count} bannerů k udělání. Vyber konkrétnější místo.",
@@ -959,8 +968,6 @@
   "This Android app is no longer updated. Open openbanners.org in Chrome and choose “Install app” from its menu.": "Tato aplikace pro Android se už neaktualizuje. Otevři openbanners.org v Chromu a v jeho nabídce zvol „Nainstalovat aplikaci“.",
   "This Banner Together invite is not valid.": "Tato pozvánka Banner Together není platná.",
   "This Bannergress place could not be loaded.": "Toto místo z Bannergressu se nepodařilo načíst.",
-  "This answer is right: {answer}": "Tato odpověď je správná: {answer}",
-  "This answer is wrong: {answer}": "Tato odpověď je špatná: {answer}",
   "This banner does not contain enough unique portals to build a reroute with 6 missions.": "Tento banner nemá dost unikátních portálů na novou trasu se 6 misemi.",
   "This banner does not have a valid start point.": "Tento banner nemá platný start.",
   "This banner doesn’t exist (any more) on Bannergress.": "Tento banner na Bannergressu neexistuje (už ne).",
@@ -1026,6 +1033,7 @@
     "many": "Používá se {count} paralelního vyhledávacího vlákna.",
     "other": "Používá se {count} paralelních vyhledávacích vláken."
   },
+  "Verify these answers as the author": "Potvrdit tyto odpovědi jako autor",
   "Verify your agent name on Bannergress to use this.": "Abys to mohl použít, ověř si jméno agenta na Bannergressu.",
   "View on Bannergress": "Zobrazit na Bannergressu",
   "View on Intel": "Zobrazit na Intelu",
@@ -1044,6 +1052,7 @@
   "Waypoints of mission {number}": "Waypointy mise {number}",
   "Were these passphrases correct?": "Byla tato hesla správná?",
   "What OpenBanners stores and logs, and how to delete it.": "Co OpenBanners ukládá a zaznamenává a jak to smazat.",
+  "What do the medals mean?": "Co znamenají medaile?",
   "What happens when you sign in": "Co se děje při přihlášení",
   "What is stored when you use these features": "Co se ukládá, když používáš tyto funkce",
   "What the server logs": "Co server zaznamenává",
@@ -1081,6 +1090,7 @@
     "many": "Přestal jsi sdílet. {count} odpojeného účastníka dostane odvolání, až se znovu připojí.",
     "other": "Přestal jsi sdílet. {count} odpojených účastníků dostane odvolání, až se znovu připojí."
   },
+  "You verified these answers as the author.": "Potvrdil jsi tyto odpovědi jako autor.",
   "Your Bannergress account ID, together with what you save: notes, Mission Day plans, passphrase answers and votes, translation suggestions, your settings and your Overlay backup.": "ID tvého účtu Bannergress spolu s tím, co uložíš: poznámky, plány Mission Day, odpovědi a hlasy k heslům, návrhy překladů, tvoje nastavení a zálohu Overlay.",
   "Your Bannergress lists": "Tvé seznamy na Bannergressu",
   "Your Bannergress lists remain private after joining.": "Tvé seznamy na Bannergressu zůstanou i po připojení soukromé.",
@@ -1201,7 +1211,6 @@
     "many": "{count} banneru tady",
     "other": "{count} bannerů tady"
   },
-  "{count} confirmed": "potvrzeno: {count}",
   "{count} connected": "připojeno: {count}",
   "{count} disabled": "vypnuto: {count}",
   "{count} done": "hotovo: {count}",
@@ -1298,7 +1307,6 @@
     "many": "{count} uložené trasy",
     "other": "{count} uložených tras"
   },
-  "{count} say it’s wrong": "{count}× označeno jako špatně",
   "{count} shared": "sdíleno: {count}",
   "{count} shared list entries are no longer available in this place catalog.": {
     "one": "{count} sdílená položka seznamu už v katalogu tohoto místa není.",

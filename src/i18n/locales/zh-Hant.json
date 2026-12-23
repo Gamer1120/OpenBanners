@@ -126,6 +126,10 @@
   "Banners near you": "你附近的拼圖",
   "Banners, cities or regions": "拼圖、城市或地區",
   "Best match": "最佳符合",
+  "Bronze: at least 1 agent who didn’t add the answers confirmed them after doing the banner.": "銅牌：至少 1 位沒有新增這些答案的特工在完成橫幅後確認了它們。",
+  "Bronze: confirmed by {count} agents": {
+    "other": "銅牌：已由 {count} 位特工確認"
+  },
   "Browse Banners": "瀏覽拼圖",
   "Browse banners in this place": "瀏覽此地點的拼圖",
   "Browse place": "瀏覽地點",
@@ -141,6 +145,7 @@
   "Cancel": "取消",
   "Cancel generation": "取消產生",
   "Capture or upgrade": "佔領或升級",
+  "Check the answers at the waypoints below. When they are all correct, verify them: the banner gets the gold medal.": "請在下方的路點檢查答案。如果全部正確，就確認它們：橫幅會獲得金牌。",
   "Checking...": "檢查中...",
   "Choose at least one Banner Together comparison alternative.": "請至少選擇一個 Banner Together 比較替代條件。",
   "Choose at least one comparison alternative.": "請至少選擇一個比較替代條件。",
@@ -160,13 +165,6 @@
   "Compare shared list states": "比較分享的清單狀態",
   "Comparison": "比較",
   "Comparison alternative {number}": "比較替代條件 {number}",
-  "Confirmed by the author": "作者已確認",
-  "Confirmed by the author and {count} agents": {
-    "other": "已由作者和 {count} 位特工確認"
-  },
-  "Confirmed by {count} agents": {
-    "other": "已由 {count} 位特工確認"
-  },
   "Connect OpenBanners Overlay": "連接 OpenBanners Overlay",
   "Considered {considered} of {count} candidate routes so far.": {
     "other": "目前已考慮 {count} 條候選路線中的 {considered} 條。"
@@ -333,6 +331,11 @@
   "Go to my area": "前往我所在的區域",
   "Go to my location": "前往我的位置",
   "Goes offline on {date}": "將於 {date} 下線",
+  "Gold: confirmed by the author": "金牌：作者已確認",
+  "Gold: confirmed by the author and {count} agents": {
+    "other": "金牌：已由作者和 {count} 位特工確認"
+  },
+  "Gold: the banner’s author confirmed them, with an agent name verified on Bannergress.": "金牌：橫幅作者已確認，其特工名稱已在 Bannergress 驗證。",
   "Google Maps directions to the first waypoint": "前往第一個任務點的 Google 地圖路線",
   "Google doesn’t allow signing in inside an app’s built-in browser, and Bannergress signs you in with Google.": "Google 不允許在 App 的內建瀏覽器中登入，而 Bannergress 是透過 Google 登入。",
   "Google doesn’t allow signing in inside {app}’s built-in browser, and Bannergress signs you in with Google.": "Google 不允許在 {app} 的內建瀏覽器中登入，而 Bannergress 是透過 Google 登入。",
@@ -375,8 +378,6 @@
   "It asked for {total} passphrases, and {count} answers aren’t known yet.": {
     "other": "它需要 {total} 個通關密語，其中 {count} 個答案尚未知道。"
   },
-  "It's right": "正確",
-  "It's wrong": "錯誤",
   "Join live room": "加入即時房間",
   "Join on Telegram": "加入 Telegram",
   "Join room": "加入房間",
@@ -565,6 +566,7 @@
   "One JSON file with everything OpenBanners stores for your account. Once an hour.": "一個 JSON 檔案，包含 OpenBanners 為你的帳號儲存的所有內容。每小時一次。",
   "One big button opens each mission in Ingress and copies its passphrase": "一個大按鈕即可在 Ingress 中開啟每個任務並複製其通關密語",
   "Online": "線上",
+  "Only confirmations of the answers as they are now count. When an answer changes, the medal starts over.": "只有對目前答案的確認才會計算。答案一旦變更，獎牌會重新開始。",
   "Only to do banners": "只顯示待辦拼圖",
   "Only you can see these.": "只有你能看到這些。",
   "Open": "開啟",
@@ -767,6 +769,10 @@
   "Signed in with Bannergress": "已以 Bannergress 登入",
   "Signed in with Bannergress as {agent}": "已以 {agent} 身分透過 Bannergress 登入",
   "Signing in": "登入",
+  "Silver: at least 3 such agents confirmed them.": "銀牌：至少 3 位這樣的特工確認了它們。",
+  "Silver: confirmed by {count} agents": {
+    "other": "銀牌：已由 {count} 位特工確認"
+  },
   "Skip to content": "跳至內容",
   "Snapshot invite copied.": "已複製快照邀請。",
   "Snapshot invites support at most {count} to-do banners. Choose a more specific place.": "快照邀請最多支援 {count} 個待辦拼圖。請選擇更明確的地點。",
@@ -878,8 +884,6 @@
   "This Android app is no longer updated. Open openbanners.org in Chrome and choose “Install app” from its menu.": "這個 Android App 已不再更新。請在 Chrome 中開啟 openbanners.org，並從選單選擇「安裝應用程式」。",
   "This Banner Together invite is not valid.": "此 Banner Together 邀請無效。",
   "This Bannergress place could not be loaded.": "無法載入此 Bannergress 地點。",
-  "This answer is right: {answer}": "此答案正確：{answer}",
-  "This answer is wrong: {answer}": "此答案錯誤：{answer}",
   "This banner does not contain enough unique portals to build a reroute with 6 missions.": "此拼圖沒有足夠的不重複能量塔，無法建立 6 個任務的重排路線。",
   "This banner does not have a valid start point.": "此拼圖沒有有效的起點。",
   "This banner doesn’t exist (any more) on Bannergress.": "Bannergress 上不存在這個橫幅（或已被刪除）。",
@@ -939,6 +943,7 @@
   "Using {count} parallel search workers.": {
     "other": "使用 {count} 個平行搜尋工作程序。"
   },
+  "Verify these answers as the author": "以作者身分確認這些答案",
   "Verify your agent name on Bannergress to use this.": "請在 Bannergress 上驗證你的特務名稱以使用此功能。",
   "View on Bannergress": "在 Bannergress 上查看",
   "View on Intel": "在 Intel 上查看",
@@ -957,6 +962,7 @@
   "Waypoints of mission {number}": "任務 {number} 的任務點",
   "Were these passphrases correct?": "這些通關密語正確嗎？",
   "What OpenBanners stores and logs, and how to delete it.": "OpenBanners 儲存與記錄哪些內容，以及如何刪除。",
+  "What do the medals mean?": "獎牌是什麼意思？",
   "What happens when you sign in": "登入時會發生什麼",
   "What is stored when you use these features": "使用這些功能時會儲存的內容",
   "What the server logs": "伺服器記錄的內容",
@@ -985,6 +991,7 @@
   "You stopped sharing. {count} disconnected peers will receive the withdrawal if they reconnect.": {
     "other": "你已停止分享。{count} 個已中斷連線的對等端若重新連線，將收到撤回通知。"
   },
+  "You verified these answers as the author.": "你已以作者身分確認這些答案。",
   "Your Bannergress account ID, together with what you save: notes, Mission Day plans, passphrase answers and votes, translation suggestions, your settings and your Overlay backup.": "你的 Bannergress 帳號 ID，以及你儲存的內容：筆記、Mission Day 計畫、通關密語的答案和投票、翻譯建議、你的設定和你的 Overlay 備份。",
   "Your Bannergress lists": "你的 Bannergress 清單",
   "Your Bannergress lists remain private after joining.": "加入後，你的 Bannergress 清單仍會保持私人狀態。",
@@ -1078,7 +1085,6 @@
   "{count} banners here": {
     "other": "這裡有 {count} 個拼圖"
   },
-  "{count} confirmed": "{count} 個已確認",
   "{count} connected": "{count} 人已連線",
   "{count} disabled": "{count} 個已停用",
   "{count} done": "{count} 個已完成",
@@ -1130,7 +1136,6 @@
   "{count} saved reroutes": {
     "other": "{count} 條已儲存的重排路線"
   },
-  "{count} say it’s wrong": "{count} 人說它錯誤",
   "{count} shared": "{count} 個已分享",
   "{count} shared list entries are no longer available in this place catalog.": {
     "other": "{count} 個分享的清單項目已不在此地點目錄中。"

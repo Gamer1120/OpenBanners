@@ -135,6 +135,13 @@
   "Banners near you": "Банери поруч з тобою",
   "Banners, cities or regions": "Банери, міста або регіони",
   "Best match": "Найкращий збіг",
+  "Bronze: at least 1 agent who didn’t add the answers confirmed them after doing the banner.": "Бронза: принаймні 1 агент, який сам не додавав відповіді, підтвердив їх після проходження банера.",
+  "Bronze: confirmed by {count} agents": {
+    "one": "Бронза: підтвердив {count} агент",
+    "few": "Бронза: підтвердили {count} агенти",
+    "many": "Бронза: підтвердили {count} агентів",
+    "other": "Бронза: підтвердили {count} агента"
+  },
   "Browse Banners": "Огляд банерів",
   "Browse banners in this place": "Переглянути банери в цьому місці",
   "Browse place": "Переглянути місце",
@@ -153,6 +160,7 @@
   "Cancel": "Скасувати",
   "Cancel generation": "Скасувати генерацію",
   "Capture or upgrade": "Захопити або покращити",
+  "Check the answers at the waypoints below. When they are all correct, verify them: the banner gets the gold medal.": "Перевір відповіді біля точок маршруту нижче. Якщо всі правильні, підтверди їх: банер отримає золоту медаль.",
   "Checking...": "Перевірка...",
   "Choose at least one Banner Together comparison alternative.": "Обери хоча б один варіант порівняння Banner Together.",
   "Choose at least one comparison alternative.": "Обери хоча б один варіант порівняння.",
@@ -172,19 +180,6 @@
   "Compare shared list states": "Порівняти спільні списки",
   "Comparison": "Порівняння",
   "Comparison alternative {number}": "Варіант порівняння {number}",
-  "Confirmed by the author": "Підтверджено автором",
-  "Confirmed by the author and {count} agents": {
-    "one": "Підтвердили автор і {count} агент",
-    "few": "Підтвердили автор і {count} агенти",
-    "many": "Підтвердили автор і {count} агентів",
-    "other": "Підтвердили автор і {count} агента"
-  },
-  "Confirmed by {count} agents": {
-    "one": "Підтвердив {count} агент",
-    "few": "Підтвердили {count} агенти",
-    "many": "Підтвердили {count} агентів",
-    "other": "Підтвердили {count} агента"
-  },
   "Connect OpenBanners Overlay": "Під’єднати OpenBanners Overlay",
   "Considered {considered} of {count} candidate routes so far.": {
     "one": "Поки розглянуто {considered} з {count} можливого маршруту.",
@@ -372,6 +367,14 @@
   "Go to my area": "До мого району",
   "Go to my location": "До мого місцезнаходження",
   "Goes offline on {date}": "Буде вимкнено {date}",
+  "Gold: confirmed by the author": "Золото: підтверджено автором",
+  "Gold: confirmed by the author and {count} agents": {
+    "one": "Золото: підтвердили автор і {count} агент",
+    "few": "Золото: підтвердили автор і {count} агенти",
+    "many": "Золото: підтвердили автор і {count} агентів",
+    "other": "Золото: підтвердили автор і {count} агента"
+  },
+  "Gold: the banner’s author confirmed them, with an agent name verified on Bannergress.": "Золото: автор банера підтвердив їх, з іменем агента, підтвердженим у Bannergress.",
   "Google Maps directions to the first waypoint": "Маршрут у Google Maps до першої точки",
   "Google doesn’t allow signing in inside an app’s built-in browser, and Bannergress signs you in with Google.": "Google не дозволяє входити у вбудованому браузері застосунку, а Bannergress виконує вхід через Google.",
   "Google doesn’t allow signing in inside {app}’s built-in browser, and Bannergress signs you in with Google.": "Google не дозволяє входити у вбудованому браузері {app}, а Bannergress виконує вхід через Google.",
@@ -417,8 +420,6 @@
     "many": "Потрібно було кодових фраз: {total}, і {count} відповідей ще невідомі.",
     "other": "Потрібно було кодових фраз: {total}, і {count} відповіді ще невідомі."
   },
-  "It's right": "Правильно",
-  "It's wrong": "Неправильно",
   "Join live room": "Приєднатися до живої кімнати",
   "Join on Telegram": "Приєднатися в Telegram",
   "Join room": "Приєднатися до кімнати",
@@ -616,6 +617,7 @@
   "One JSON file with everything OpenBanners stores for your account. Once an hour.": "Один файл JSON з усім, що OpenBanners зберігає для твого облікового запису. Раз на годину.",
   "One big button opens each mission in Ingress and copies its passphrase": "Одна велика кнопка відкриває кожну місію в Ingress і копіює її кодову фразу",
   "Online": "Онлайн",
+  "Only confirmations of the answers as they are now count. When an answer changes, the medal starts over.": "Рахуються лише підтвердження відповідей у їхньому теперішньому вигляді. Якщо відповідь змінюється, медаль починається заново.",
   "Only to do banners": "Лише заплановані банери",
   "Only you can see these.": "Їх бачиш лише ти.",
   "Open": "Відкрити",
@@ -842,6 +844,13 @@
   "Signed in with Bannergress": "Вхід через Bannergress виконано",
   "Signed in with Bannergress as {agent}": "Вхід через Bannergress виконано як {agent}",
   "Signing in": "Вхід",
+  "Silver: at least 3 such agents confirmed them.": "Срібло: їх підтвердили принаймні 3 таких агенти.",
+  "Silver: confirmed by {count} agents": {
+    "one": "Срібло: підтвердив {count} агент",
+    "few": "Срібло: підтвердили {count} агенти",
+    "many": "Срібло: підтвердили {count} агентів",
+    "other": "Срібло: підтвердили {count} агента"
+  },
   "Skip to content": "Перейти до вмісту",
   "Snapshot invite copied.": "Запрошення зі знімком скопійовано.",
   "Snapshot invites support at most {count} to-do banners. Choose a more specific place.": "Запрошення зі знімком підтримують щонайбільше {count} запланованих банерів. Обери конкретніше місце.",
@@ -959,8 +968,6 @@
   "This Android app is no longer updated. Open openbanners.org in Chrome and choose “Install app” from its menu.": "Цей Android-застосунок більше не оновлюється. Відкрий openbanners.org у Chrome і вибери в меню «Установити застосунок».",
   "This Banner Together invite is not valid.": "Це запрошення Banner Together недійсне.",
   "This Bannergress place could not be loaded.": "Не вдалося завантажити це місце Bannergress.",
-  "This answer is right: {answer}": "Ця відповідь правильна: {answer}",
-  "This answer is wrong: {answer}": "Ця відповідь неправильна: {answer}",
   "This banner does not contain enough unique portals to build a reroute with 6 missions.": "Цей банер не містить достатньо унікальних порталів, щоб побудувати маршрут з 6 місій.",
   "This banner does not have a valid start point.": "Цей банер не має дійсної точки старту.",
   "This banner doesn’t exist (any more) on Bannergress.": "Цього банера немає на Bannergress (або його вже видалено).",
@@ -1026,6 +1033,7 @@
     "many": "Використовується {count} паралельних пошукових потоків.",
     "other": "Використовується {count} паралельного пошукового потоку."
   },
+  "Verify these answers as the author": "Підтвердити ці відповіді як автор",
   "Verify your agent name on Bannergress to use this.": "Підтверди ім’я агента на Bannergress, щоб користуватися цим.",
   "View on Bannergress": "Переглянути на Bannergress",
   "View on Intel": "Переглянути на Intel",
@@ -1044,6 +1052,7 @@
   "Waypoints of mission {number}": "Точки місії {number}",
   "Were these passphrases correct?": "Ці кодові фрази були правильними?",
   "What OpenBanners stores and logs, and how to delete it.": "Що OpenBanners зберігає й записує та як це видалити.",
+  "What do the medals mean?": "Що означають медалі?",
   "What happens when you sign in": "Що відбувається під час входу",
   "What is stored when you use these features": "Що зберігається, коли ти користуєшся цими функціями",
   "What the server logs": "Що записує сервер",
@@ -1081,6 +1090,7 @@
     "many": "Ти більше не ділишся. {count} відключених учасників отримають відкликання, якщо знову підключаться.",
     "other": "Ти більше не ділишся. {count} відключеного учасника отримають відкликання, якщо знову підключаться."
   },
+  "You verified these answers as the author.": "Ти підтвердив ці відповіді як автор.",
   "Your Bannergress account ID, together with what you save: notes, Mission Day plans, passphrase answers and votes, translation suggestions, your settings and your Overlay backup.": "ID твого облікового запису Bannergress разом із тим, що ти зберігаєш: нотатками, планами Mission Day, відповідями й голосами щодо кодових фраз, пропозиціями перекладів, твоїми налаштуваннями та резервною копією Overlay.",
   "Your Bannergress lists": "Твої списки Bannergress",
   "Your Bannergress lists remain private after joining.": "Після приєднання твої списки Bannergress залишаються приватними.",
@@ -1201,7 +1211,6 @@
     "many": "Тут {count} банерів",
     "other": "Тут {count} банера"
   },
-  "{count} confirmed": "підтверджено: {count}",
   "{count} connected": "підключено: {count}",
   "{count} disabled": "вимкнено: {count}",
   "{count} done": "пройдено: {count}",
@@ -1298,7 +1307,6 @@
     "many": "{count} збережених маршрутів",
     "other": "{count} збереженого маршруту"
   },
-  "{count} say it’s wrong": "вважають неправильною: {count}",
   "{count} shared": "поширено: {count}",
   "{count} shared list entries are no longer available in this place catalog.": {
     "one": "{count} спільний запис списку більше недоступний у каталозі цього місця.",

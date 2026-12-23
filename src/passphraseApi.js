@@ -38,8 +38,6 @@ export const submitPassphrases = (bannerId, answers) =>
   call(`${bannerPath(bannerId)}/answers`, { method: "POST", body: { answers } });
 export const withdrawPassphrases = (bannerId, answerIds) =>
   call(`${bannerPath(bannerId)}/withdraw`, { method: "POST", body: { answerIds } });
-export const voteOnPassphrase = (answerId, vote) =>
-  call(`/answers/${answerId}/vote`, { method: "POST", body: { vote } });
 export const authorPassphraseAction = (bannerId, action) =>
   call(`${bannerPath(bannerId)}/author`, { method: "POST", body: action });
 export const getMyPassphraseNotices = () => call("/me");
@@ -89,7 +87,8 @@ export function useBannerPassphrases(bannerId, enabled) {
     blocked: state.data?.blocked ?? null,
     viewer: state.data?.viewer ?? null,
     isAuthor: Boolean(state.data?.viewer?.isAuthor),
-    // { answerSet, agents, author, mine } for the current live answers (older servers: null).
+    // { answerSet, agents, others, author, level, mine } for the current live
+    // answers; level is "none" | "bronze" | "silver" | "gold" (older servers: null).
     confirmations: state.data?.confirmations ?? null,
     pendingDays: state.data?.pendingDays ?? 30,
     apply,

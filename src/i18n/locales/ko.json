@@ -126,6 +126,10 @@
   "Banners near you": "내 주변 배너",
   "Banners, cities or regions": "배너, 도시 또는 지역",
   "Best match": "관련도순",
+  "Bronze: at least 1 agent who didn’t add the answers confirmed them after doing the banner.": "브론즈: 답을 직접 추가하지 않은 요원 1명 이상이 배너를 완료한 뒤 확인했어요.",
+  "Bronze: confirmed by {count} agents": {
+    "other": "브론즈: 요원 {count}명이 확인함"
+  },
   "Browse Banners": "배너 둘러보기",
   "Browse banners in this place": "이 장소의 배너 둘러보기",
   "Browse place": "장소 둘러보기",
@@ -141,6 +145,7 @@
   "Cancel": "취소",
   "Cancel generation": "생성 취소",
   "Capture or upgrade": "점령 또는 업그레이드",
+  "Check the answers at the waypoints below. When they are all correct, verify them: the banner gets the gold medal.": "아래 웨이포인트에서 답을 확인하세요. 모두 맞으면 확인하세요: 배너가 골드 메달을 받아요.",
   "Checking...": "확인 중...",
   "Choose at least one Banner Together comparison alternative.": "Banner Together 비교 대안을 하나 이상 선택하세요.",
   "Choose at least one comparison alternative.": "비교 대안을 하나 이상 선택하세요.",
@@ -160,13 +165,6 @@
   "Compare shared list states": "공유된 목록 상태 비교",
   "Comparison": "비교",
   "Comparison alternative {number}": "비교 대안 {number}",
-  "Confirmed by the author": "작성자가 확인함",
-  "Confirmed by the author and {count} agents": {
-    "other": "작성자와 요원 {count}명이 확인함"
-  },
-  "Confirmed by {count} agents": {
-    "other": "요원 {count}명이 확인함"
-  },
   "Connect OpenBanners Overlay": "OpenBanners Overlay 연결",
   "Considered {considered} of {count} candidate routes so far.": {
     "other": "지금까지 후보 경로 {count}개 중 {considered}개를 검토했습니다."
@@ -333,6 +331,11 @@
   "Go to my area": "내 지역으로 이동",
   "Go to my location": "내 위치로 이동",
   "Goes offline on {date}": "{date}에 오프라인 예정",
+  "Gold: confirmed by the author": "골드: 작성자가 확인함",
+  "Gold: confirmed by the author and {count} agents": {
+    "other": "골드: 작성자와 요원 {count}명이 확인함"
+  },
+  "Gold: the banner’s author confirmed them, with an agent name verified on Bannergress.": "골드: Bannergress에서 인증된 요원 이름을 가진 배너 작성자가 확인했어요.",
   "Google Maps directions to the first waypoint": "첫 웨이포인트까지 Google 지도 길찾기",
   "Google doesn’t allow signing in inside an app’s built-in browser, and Bannergress signs you in with Google.": "Google은 앱에 내장된 브라우저에서의 로그인을 허용하지 않으며, Bannergress는 Google로 로그인합니다.",
   "Google doesn’t allow signing in inside {app}’s built-in browser, and Bannergress signs you in with Google.": "Google은 {app}의 내장 브라우저에서의 로그인을 허용하지 않으며, Bannergress는 Google로 로그인합니다.",
@@ -375,8 +378,6 @@
   "It asked for {total} passphrases, and {count} answers aren’t known yet.": {
     "other": "패스프레이즈 {total}개가 필요했고, 그중 {count}개의 답은 아직 알려지지 않았습니다."
   },
-  "It's right": "맞습니다",
-  "It's wrong": "틀립니다",
   "Join live room": "라이브 방 참여",
   "Join on Telegram": "Telegram 참여",
   "Join room": "방 참여",
@@ -565,6 +566,7 @@
   "One JSON file with everything OpenBanners stores for your account. Once an hour.": "OpenBanners가 내 계정에 대해 저장하는 모든 것을 담은 JSON 파일 하나. 한 시간에 한 번.",
   "One big button opens each mission in Ingress and copies its passphrase": "큰 버튼 하나로 각 미션을 Ingress에서 열고 패스프레이즈를 복사합니다",
   "Online": "온라인",
+  "Only confirmations of the answers as they are now count. When an answer changes, the medal starts over.": "지금 상태의 답에 대한 확인만 집계돼요. 답이 바뀌면 메달은 처음부터 다시 시작해요.",
   "Only to do banners": "할 일 배너만",
   "Only you can see these.": "나만 볼 수 있습니다.",
   "Open": "열기",
@@ -767,6 +769,10 @@
   "Signed in with Bannergress": "Bannergress로 로그인됨",
   "Signed in with Bannergress as {agent}": "{agent}(으)로 Bannergress에 로그인됨",
   "Signing in": "로그인",
+  "Silver: at least 3 such agents confirmed them.": "실버: 그런 요원 3명 이상이 확인했어요.",
+  "Silver: confirmed by {count} agents": {
+    "other": "실버: 요원 {count}명이 확인함"
+  },
   "Skip to content": "본문으로 건너뛰기",
   "Snapshot invite copied.": "스냅샷 초대를 복사했습니다.",
   "Snapshot invites support at most {count} to-do banners. Choose a more specific place.": "스냅샷 초대는 할 일 배너를 최대 {count}개까지 지원합니다. 더 구체적인 장소를 선택하세요.",
@@ -878,8 +884,6 @@
   "This Android app is no longer updated. Open openbanners.org in Chrome and choose “Install app” from its menu.": "이 Android 앱은 더 이상 업데이트되지 않습니다. Chrome에서 openbanners.org를 열고 메뉴에서 “앱 설치”를 선택하세요.",
   "This Banner Together invite is not valid.": "이 Banner Together 초대는 유효하지 않습니다.",
   "This Bannergress place could not be loaded.": "이 Bannergress 장소를 불러올 수 없습니다.",
-  "This answer is right: {answer}": "이 답이 맞습니다: {answer}",
-  "This answer is wrong: {answer}": "이 답이 틀립니다: {answer}",
   "This banner does not contain enough unique portals to build a reroute with 6 missions.": "이 배너에는 미션 6개짜리 리라우트를 만들 만큼 고유 포탈이 충분하지 않습니다.",
   "This banner does not have a valid start point.": "이 배너에는 유효한 시작점이 없습니다.",
   "This banner doesn’t exist (any more) on Bannergress.": "이 배너는 Bannergress에 없습니다(삭제되었을 수 있음).",
@@ -939,6 +943,7 @@
   "Using {count} parallel search workers.": {
     "other": "병렬 검색 작업자 {count}개를 사용 중입니다."
   },
+  "Verify these answers as the author": "작성자로서 이 답 확인하기",
   "Verify your agent name on Bannergress to use this.": "이 기능을 사용하려면 Bannergress에서 에이전트 이름을 인증하세요.",
   "View on Bannergress": "Bannergress에서 보기",
   "View on Intel": "Intel에서 보기",
@@ -957,6 +962,7 @@
   "Waypoints of mission {number}": "미션 {number}의 웨이포인트",
   "Were these passphrases correct?": "이 패스프레이즈가 맞았나요?",
   "What OpenBanners stores and logs, and how to delete it.": "OpenBanners가 저장하고 기록하는 것과 삭제하는 방법.",
+  "What do the medals mean?": "메달은 무슨 뜻인가요?",
   "What happens when you sign in": "로그인하면 일어나는 일",
   "What is stored when you use these features": "이 기능을 사용할 때 저장되는 것",
   "What the server logs": "서버가 기록하는 것",
@@ -985,6 +991,7 @@
   "You stopped sharing. {count} disconnected peers will receive the withdrawal if they reconnect.": {
     "other": "공유를 중지했습니다. 연결이 끊긴 피어 {count}개는 다시 연결되면 공유 철회를 받게 됩니다."
   },
+  "You verified these answers as the author.": "작성자로서 이 답을 확인했어요.",
   "Your Bannergress account ID, together with what you save: notes, Mission Day plans, passphrase answers and votes, translation suggestions, your settings and your Overlay backup.": "Bannergress 계정 ID와 저장한 내용: 메모, Mission Day 계획, 패스프레이즈 답변과 투표, 번역 제안, 설정, Overlay 백업.",
   "Your Bannergress lists": "내 Bannergress 목록",
   "Your Bannergress lists remain private after joining.": "참여한 후에도 Bannergress 목록은 비공개로 유지됩니다.",
@@ -1078,7 +1085,6 @@
   "{count} banners here": {
     "other": "여기에 배너 {count}개"
   },
-  "{count} confirmed": "{count}명 확인",
   "{count} connected": "{count}명 연결됨",
   "{count} disabled": "{count}개 비활성화됨",
   "{count} done": "{count}개 완료",
@@ -1130,7 +1136,6 @@
   "{count} saved reroutes": {
     "other": "저장된 리라우트 {count}개"
   },
-  "{count} say it’s wrong": "{count}명이 틀렸다고 함",
   "{count} shared": "{count}개 공유됨",
   "{count} shared list entries are no longer available in this place catalog.": {
     "other": "공유된 목록 항목 {count}개를 이 장소 카탈로그에서 더 이상 사용할 수 없습니다."

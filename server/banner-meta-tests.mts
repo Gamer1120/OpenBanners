@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import sharp from "sharp";
+import { isBannergressBannerId } from "./banner-id.mjs";
 
 import {
   bannerIdFromRequestUrl,
@@ -113,7 +114,7 @@ test("injects escaped banner metadata into the SPA shell", async (t) => {
 test("falls back to the card when the banner is unavailable, and the plain shell for unknown pages", async (t) => {
   const baseUrl = await startServer(t, async () => jsonResponse({ error: "busy" }, 503));
 
-  const unavailableResponse = await fetch(`${baseUrl}/banner/missing`);
+  const unavailableResponse = await fetch(`${baseUrl}/banner/missing-a0b0`);
   assert.equal(unavailableResponse.status, 200);
   const missing = await unavailableResponse.text();
   assert.doesNotMatch(missing, /noindex/);
@@ -143,7 +144,7 @@ test("a banner Bannergress doesn't know gets 404 and noindex (remembered for a f
   }, () => currentTime);
 
   for (let i = 0; i < 2; i++) {
-    const response = await fetch(`${baseUrl}/banner/this-does-not-exist`);
+    const response = await fetch(`${baseUrl}/banner/this-does-not-exist-dead`);
     assert.equal(response.status, 404);
     const html = await response.text();
     assert.match(html, /<meta name="robots" content="noindex" \/>/);
@@ -152,8 +153,38 @@ test("a banner Bannergress doesn't know gets 404 and noindex (remembered for a f
   }
   assert.equal(calls, 1);
   currentTime = 6 * 60 * 1000;
-  assert.equal((await fetch(`${baseUrl}/banner/this-does-not-exist`)).status, 404);
+  assert.equal((await fetch(`${baseUrl}/banner/this-does-not-exist-dead`)).status, 404);
   assert.equal(calls, 2);
+});
+
+test("scanner paths never reach Bannergress (its fail2ban blocked us for /bnrs/.env)", async (t) => {
+  const requested: string[] = [];
+  const baseUrl = await startServer(t, async (input) => {
+    requested.push(String(input));
+    return jsonResponse({ id: "x" });
+  });
+
+  for (const path of [
+    "/banner/.env", "/banner/.env.production", "/banner/%2Eenv", "/banner/.git%2Fconfig", "/banner/phpinfo.php",
+    "/banner/docker-compose.yml", "/banner/2027-..", "/banner/wp-login.php", "/browse/.env", "/together/.env",
+    "/lists/together/phpinfo.php", "/bannerguiderwithoutlocation/.env",
+  ]) {
+    const response = await fetch(`${baseUrl}${path}`, { headers: { "User-Agent": "Googlebot/2.1" } });
+    await response.text();
+    if (path.startsWith("/banner/")) {
+      assert.equal(response.status, 404, path);
+    }
+  }
+  assert.deepEqual(requested, []);
+});
+
+test("isBannergressBannerId accepts real ids in any script and rejects scanner paths", () => {
+  for (const id of ["nice-banner-1234", "鸡架-e631", "frog-wall-borås-400-år-2802", "2%-x-0000".replace("%", ""), "たんたんタヌキの-ea19", "13magnus-reawakens-ljubljana-c724"]) {
+    assert.ok(isBannergressBannerId(id), id);
+  }
+  for (const id of [".env", ".env.production", "api/.env", ".git/config", "phpinfo.php", "2027-..", "wp-login.php", "Dockerfile", "info", "banner-ABCD", "a--b-1234", "-x-1234", "x-1234 ", "", "x".repeat(200) + "-1234", null, 42]) {
+    assert.equal(isBannergressBannerId(id as string), false, String(id));
+  }
 });
 
 test("every page gets its own title and the site's 1200x630 card, never the old logo", async (t) => {
@@ -416,20 +447,20 @@ test("Telegram and WhatsApp get an ordered raster collage for edit and read-only
       case editId:
         return deleted ? jsonResponse({}, 404) : jsonResponse({
           title: "Synthetic walk", viewId, readOnly: pathname.endsWith(viewId),
-          banners: ["mock-red", "mock-blue", "mock-green", "outside-preview-budget"], items: [{ done: true }, {}],
+          banners: ["mock-red-a001", "mock-blue-a002", "mock-green-a003", "outside-preview-budget-a004"], items: [{ done: true }, {}],
         });
-      case "mock-red":
-      case "mock-blue":
-      case "mock-green": {
+      case "mock-red-a001":
+      case "mock-blue-a002":
+      case "mock-green-a003": {
         const id = pathname.split("/").at(-1)!;
         return jsonResponse({ id, title: id, picture: `/bnrs/pictures/art-${id}` });
       }
-      case "art-mock-red":
-      case "art-mock-blue":
-      case "art-mock-green": {
+      case "art-mock-red-a001":
+      case "art-mock-blue-a002":
+      case "art-mock-green-a003": {
         assert.equal(options?.redirect, "error");
         pictureRequests++;
-        return new Response(pathname.endsWith("red") ? red : pathname.endsWith("blue") ? blue : green);
+        return new Response(pathname.includes("-red-") ? red : pathname.includes("-blue-") ? blue : green);
       }
       default:
         assert.fail(`Unexpected upstream request: ${url}`);
@@ -443,7 +474,7 @@ test("Telegram and WhatsApp get an ordered raster collage for edit and read-only
       assert.equal(response.status, 200);
       const html = await response.text();
       assert.match(html, /og:title" content="Synthetic walk"/);
-      assert.match(html, /2 missions planned, 1 done, from mock-red, mock-blue, mock-green and more\./);
+      assert.match(html, /2 missions planned, 1 done, from mock-red-a001, mock-blue-a002, mock-green-a003 and more\./);
       assert.equal(html.includes("View only."), id === viewId);
       assert.match(html, new RegExp(`og:url" content="https://openbanners.org/planner/${id}"`));
       assert.match(html, /og:image:width" content="1200"/);
@@ -485,8 +516,8 @@ test("Telegram and WhatsApp retain the original single-banner image", async (t) 
   let artworkFetches = 0;
   const base = await startServer(t, async (url) => {
     const { pathname } = new URL(String(url));
-    if (pathname.endsWith(`/plans/${singleId}`)) return jsonResponse({ title: "Synthetic single", banners: ["mock-red"], items: [], readOnly: true });
-    if (pathname === "/bnrs/mock-red") return jsonResponse({ id: "mock-red", title: "Scarlet banner", picture: "/bnrs/pictures/art-red" });
+    if (pathname.endsWith(`/plans/${singleId}`)) return jsonResponse({ title: "Synthetic single", banners: ["mock-red-a001"], items: [], readOnly: true });
+    if (pathname === "/bnrs/mock-red-a001") return jsonResponse({ id: "mock-red-a001", title: "Scarlet banner", picture: "/bnrs/pictures/art-red" });
     artworkFetches++;
     return new Response(red, { headers: { "Content-Type": "image/png" } });
   });
@@ -505,10 +536,10 @@ test("a failed picture falls back to existing artwork, and an unknown image is n
   const red = await createArtwork("red");
   const base = await startServer(t, async (url) => {
     const { pathname } = new URL(String(url));
-    if (pathname.endsWith(`/plans/${viewId}`)) return jsonResponse({ banners: ["mock-red", "mock-missing", "mock-other"], readOnly: true });
-    if (pathname === "/bnrs/mock-red") return jsonResponse({ id: "mock-red", picture: "/bnrs/pictures/art-red" });
-    if (pathname === "/bnrs/mock-missing") return jsonResponse({ id: "mock-missing", picture: "/bnrs/pictures/art-missing" });
-    if (pathname === "/bnrs/mock-other") return jsonResponse({ id: "mock-other", picture: "https://unapproved.example/photo.png" });
+    if (pathname.endsWith(`/plans/${viewId}`)) return jsonResponse({ banners: ["mock-red-a001", "mock-missing-a005", "mock-other-a006"], readOnly: true });
+    if (pathname === "/bnrs/mock-red-a001") return jsonResponse({ id: "mock-red-a001", picture: "/bnrs/pictures/art-red" });
+    if (pathname === "/bnrs/mock-missing-a005") return jsonResponse({ id: "mock-missing-a005", picture: "/bnrs/pictures/art-missing" });
+    if (pathname === "/bnrs/mock-other-a006") return jsonResponse({ id: "mock-other-a006", picture: "https://unapproved.example/photo.png" });
     if (pathname === "/bnrs/pictures/art-red") return new Response(red);
     return jsonResponse({}, 404);
   });

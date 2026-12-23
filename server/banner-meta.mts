@@ -5,6 +5,7 @@ import type { AddressInfo } from "node:net";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { isBannergressBannerId } from "./banner-id.mjs";
 import { DEFAULT_IMAGE, isKnownPath, matchPage, SITE_ORIGIN as PAGE_ORIGIN, staticPreview } from "./page-meta.mjs";
 import { createPlanImageRenderer, MAX_PREVIEW_BANNERS, PLAN_IMAGE_HEIGHT, PLAN_IMAGE_WIDTH } from "./plan-preview-image.mts";
 
@@ -367,6 +368,11 @@ export function createBannerMetaServer(options: BannerMetaServerOptions = {}) {
   }
 
   function fetchBanner(bannerId: string): Promise<Banner | null> {
+    // Never ask Bannergress for something that isn't a banner id (see banner-id.mjs).
+    if (!isBannergressBannerId(bannerId)) {
+      return Promise.resolve(null);
+    }
+
     const freshBanner = loadCachedBanner(bannerId, false);
 
     if (freshBanner !== null) {
@@ -476,7 +482,7 @@ export function createBannerMetaServer(options: BannerMetaServerOptions = {}) {
     if (page.kind === "banner") {
       const banner = await fetchBanner(params.bannerId);
       if (banner === null) {
-        return isKnownMissing(params.bannerId)
+        return isKnownMissing(params.bannerId) || !isBannergressBannerId(params.bannerId)
           ? { ...base, title: "Banner not found", description: "This banner doesn't exist (any more) on Bannergress.", notFound: true }
           : base;
       }
@@ -489,6 +495,10 @@ export function createBannerMetaServer(options: BannerMetaServerOptions = {}) {
     }
 
     if (page.kind === "place") {
+      // Never ask Bannergress for something that isn't a place id (see banner-id.mjs).
+      if (!isBannergressBannerId(params.placeId)) {
+        return base;
+      }
       const place = await fetchJson(`${BANNERGRESS_API_ORIGIN}/places/${encodeURIComponent(params.placeId)}`, 6 * 60 * 60 * 1000, slimPlace);
       const name = normalizeText(place?.longName) || normalizeText(place?.shortName);
       if (place === null || name === "") {

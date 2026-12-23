@@ -150,6 +150,18 @@ export function answerSetHash(rows) {
   return lines.length ? createHash("sha256").update(lines.join("\n")).digest("base64url").slice(0, 22) : null;
 }
 
+// Whole-banner verification of the live answers (Michael 2026-12-23): bronze
+// once 1 other agent confirmed them, silver at 3, gold when a verified author
+// did (that overrides the count).
+export const BRONZE_OTHERS = 1;
+export const SILVER_OTHERS = 3;
+export function verificationLevel(author, others) {
+  if (author) {
+    return "gold";
+  }
+  return others >= SILVER_OTHERS ? "silver" : others >= BRONZE_OTHERS ? "bronze" : "none";
+}
+
 function agentKey(name) {
   return typeof name === "string" && name.trim() ? name.trim().toLowerCase() : "";
 }
@@ -346,28 +358,29 @@ export function createPassphraseService({
     );
   }
 
-  // Who confirmed the current live answers: agents (not counting authors), and
-  // whether an author did (or wrote every answer). Confirmations of an older
-  // answer set don't count. Never says who.
+  // Who confirmed the current live answers (the whole banner at once), and the
+  // verification level that gives. Confirmations of an older answer set don't
+  // count. Never says who.
+  // - agents: confirmations by accounts that aren't a (verified) author.
+  // - others: those of them that didn't write any of the live answers
+  //   themselves: the "other agents" the level counts.
+  // - author: a verified author confirmed, or wrote every live answer. Authors
+  //   are only ever verified agents (Bannergress /user agent.name), so an author
+  //   who never verified their agent name counts like any other agent.
+  // - level: gold (author), silver (>= 3 others), bronze (>= 1 other) or none.
   function confirmationsOf(bannerId, identity) {
-    const live = db.prepare("SELECT mission_id, step_index, normalized, source FROM answers WHERE banner_id = ? AND status = 'live'").all(bannerId);
+    const live = db.prepare("SELECT mission_id, step_index, normalized, source, submitted_by FROM answers WHERE banner_id = ? AND status = 'live'").all(bannerId);
     const answerSet = answerSetHash(live);
     if (!answerSet) {
-      return { answerSet: null, agents: 0, author: false, mine: false };
+      return { answerSet: null, agents: 0, others: 0, author: false, level: "none", mine: false };
     }
-    const counts = db.prepare(
-      "SELECT SUM(CASE WHEN is_author = 0 THEN 1 ELSE 0 END) AS agents, SUM(CASE WHEN is_author = 1 THEN 1 ELSE 0 END) AS authors " +
-        "FROM answer_confirmations WHERE banner_id = ? AND answer_set = ?"
-    ).get(bannerId, answerSet);
-    const mine = identity
-      ? Boolean(db.prepare("SELECT 1 FROM answer_confirmations WHERE banner_id = ? AND user_id = ? AND answer_set = ?").get(bannerId, identity.userId, answerSet))
-      : false;
-    return {
-      answerSet,
-      agents: Number(counts?.agents ?? 0),
-      author: live.every((row) => row.source === "author") || Number(counts?.authors ?? 0) > 0,
-      mine,
-    };
+    const contributors = new Set(live.map((row) => row.submitted_by));
+    const rows = db.prepare("SELECT user_id, is_author FROM answer_confirmations WHERE banner_id = ? AND answer_set = ?").all(bannerId, answerSet);
+    const agents = rows.filter((row) => !row.is_author);
+    const others = agents.filter((row) => !contributors.has(row.user_id)).length;
+    const author = live.every((row) => row.source === "author") || rows.some((row) => row.is_author);
+    const mine = identity ? rows.some((row) => row.user_id === identity.userId) : false;
+    return { answerSet, agents: agents.length, others, author, level: verificationLevel(author, others), mine };
   }
 
   // Yes to "Were these passphrases correct?". Only the database: no Bannergress
@@ -421,7 +434,7 @@ export function createPassphraseService({
         (SELECT vote FROM votes v WHERE v.answer_id = a.id AND v.user_id = ?) AS my_vote,
         (SELECT COUNT(*) FROM votes v WHERE v.answer_id = a.id AND v.user_id != a.submitted_by) AS others_votes
       FROM answers a WHERE a.banner_id = ?
-      ORDER BY a.mission_index, a.step_index, a.status, confirms DESC, a.submitted_at`).all(identity?.userId ?? "", bannerId);
+      ORDER BY a.mission_index, a.step_index, a.status, a.source = 'author' DESC, a.submitted_at`).all(identity?.userId ?? "", bannerId);
     return {
       bannerId,
       blocked: blockFor(bannerId),
@@ -553,6 +566,10 @@ export function createPassphraseService({
     return { removed, ...listAnswers(bannerId, identity) };
   }
 
+  // Per-answer right/wrong votes (2026-12-23: the website no longer offers them;
+  // the banner as a whole is confirmed instead). Still accepted and kept for
+  // released app versions, and still listed per answer (confirms, wrongs,
+  // myVote), but they no longer decide the order or any verification level.
   function voteOn(answerId, identity, body) {
     const row = db.prepare("SELECT banner_id, status, submitted_by FROM answers WHERE id = ?").get(answerId);
     if (!row) {

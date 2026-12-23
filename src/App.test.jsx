@@ -2312,7 +2312,9 @@ test("warns about passphrases and opens those missions", async () => {
   expect(within(waypoints).queryByText("2", { selector: ".wp-ans-text" })).toBeNull();
   await userEvent.setup().click(within(waypoints).getByRole("button", { name: "Show answer" }));
   expect(within(waypoints).getByText("2", { selector: ".wp-ans-text" })).toBeInTheDocument();
-  expect(within(waypoints).getByText(/3 confirmed/)).toBeInTheDocument();
+  // No per-answer votes on the site any more (whole-banner medals instead).
+  expect(within(waypoints).queryByText(/3 confirmed/)).toBeNull();
+  expect(within(waypoints).queryByRole("button", { name: /This answer is (right|wrong)/ })).toBeNull();
 });
 
 test("shows separate overview and map tabs for banner details on mobile", async () => {

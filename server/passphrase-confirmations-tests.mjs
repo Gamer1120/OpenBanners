@@ -3,7 +3,7 @@
 // GET /banners/:id.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { answerSetHash, createPassphraseService, openDatabase } from "./passphrases.mjs";
+import { answerSetHash, createPassphraseService, openDatabase, verificationLevel } from "./passphrases.mjs";
 
 const token = (sub) => `x.${Buffer.from(JSON.stringify({ sub })).toString("base64url")}.y`;
 const as = (sub) => ({ authorization: `Bearer ${token(sub)}` });
@@ -18,7 +18,10 @@ function setup() {
     requests.push(url);
     const sub = headers.Authorization ? JSON.parse(Buffer.from(headers.Authorization.split(".")[1], "base64url")).sub : null;
     if (url.endsWith("/user")) {
-      return sub ? { ok: true, status: 200, json: async () => (sub === "maker" ? { agent: { name: "Maker" } } : {}) } : { ok: false, status: 401 };
+      // "maker" is the banner's author with a verified agent name; "stranger" a
+      // verified agent who isn't an author; everyone else has no verified agent.
+      const agent = { maker: "Maker", stranger: "Stranger" }[sub];
+      return sub ? { ok: true, status: 200, json: async () => (agent ? { agent: { name: agent } } : {}) } : { ok: false, status: 401 };
     }
     return { ok: false, status: 500 };
   };
@@ -37,7 +40,7 @@ function setup() {
 
 test("the public read says nobody confirmed yet, and has no set without answers", async () => {
   const { read, addAnswer } = setup();
-  assert.deepEqual((await read()).confirmations, { answerSet: null, agents: 0, author: false, mine: false });
+  assert.deepEqual((await read()).confirmations, { answerSet: null, agents: 0, others: 0, author: false, level: "none", mine: false });
   addAnswer("m1", 0, 1, "Blue");
   const { confirmations } = await read();
   assert.match(confirmations.answerSet, /^[A-Za-z0-9_-]{22}$/);
@@ -161,4 +164,114 @@ test("the set hash doesn't depend on order", () => {
   assert.equal(answerSetHash([a, b]), answerSetHash([b, a]));
   assert.notEqual(answerSetHash([a]), answerSetHash([a, b]));
   assert.equal(answerSetHash([]), null);
+});
+
+
+test("verification level: bronze at 1 other agent, silver at 3, gold for a verified author", async () => {
+  const { addAnswer, confirm, read } = setup();
+  addAnswer("m1", 0, 1, "Blue");
+  addAnswer("m2", 1, 0, "Red");
+  const level = async () => (({ level, others, agents, author }) => ({ level, others, agents, author }))((await read()).confirmations);
+  assert.deepEqual(await level(), { level: "none", others: 0, agents: 0, author: false });
+  await confirm("alice");
+  assert.deepEqual(await level(), { level: "bronze", others: 1, agents: 1, author: false });
+  await confirm("bob");
+  assert.equal((await level()).level, "bronze");
+  // A verified agent who isn't an author is just another agent.
+  await confirm("stranger");
+  assert.deepEqual(await level(), { level: "silver", others: 3, agents: 3, author: false });
+  // The verified author: gold, and not counted among the other agents.
+  await confirm("maker");
+  assert.deepEqual(await level(), { level: "gold", others: 3, agents: 3, author: true });
+});
+
+test("the author's own confirmation alone is gold, never bronze", async () => {
+  const { addAnswer, confirm, read } = setup();
+  addAnswer("m1", 0, 1, "Blue");
+  const { confirmations } = await confirm("maker");
+  assert.equal(confirmations.level, "gold");
+  assert.equal(confirmations.others, 0);
+  assert.equal(confirmations.agents, 0);
+  assert.equal((await read()).confirmations.level, "gold");
+});
+
+test("an author without a verified agent name counts like any other agent", async () => {
+  // Bannergress only gives /user an agent name once it is verified; without one
+  // nobody can be matched to the mission authors, so it's bronze, not gold.
+  const { addAnswer, confirm, read } = setup();
+  addAnswer("m1", 0, 1, "Blue");
+  await confirm("unverified-maker");
+  assert.deepEqual(
+    (({ level, others, author }) => ({ level, others, author }))((await read()).confirmations),
+    { level: "bronze", others: 1, author: false }
+  );
+});
+
+test("whoever wrote a live answer isn't one of the other agents", async () => {
+  const { addAnswer, confirm, read } = setup();
+  addAnswer("m1", 0, 1, "Blue"); // submitted by "someone"
+  await confirm("someone");
+  let c = (await read()).confirmations;
+  assert.deepEqual({ agents: c.agents, others: c.others, level: c.level, mine: false }, { agents: 1, others: 0, level: "none", mine: false });
+  await confirm("alice");
+  c = (await read()).confirmations;
+  assert.deepEqual({ others: c.others, level: c.level }, { others: 1, level: "bronze" });
+});
+
+test("stale confirmations don't count for the level", async () => {
+  const { addAnswer, confirm, read } = setup();
+  addAnswer("m1", 0, 1, "Blue");
+  for (const sub of ["a", "b", "c"]) {
+    await confirm(sub);
+  }
+  await confirm("maker");
+  assert.equal((await read()).confirmations.level, "gold");
+  addAnswer("m2", 1, 0, "Red");
+  assert.deepEqual(
+    (({ level, others, agents, author }) => ({ level, others, agents, author }))((await read()).confirmations),
+    { level: "none", others: 0, agents: 0, author: false }
+  );
+  await confirm("a");
+  assert.equal((await read()).confirmations.level, "bronze");
+});
+
+test("answers all from the author are gold without anyone confirming", async () => {
+  const { addAnswer, read } = setup();
+  addAnswer("m1", 0, 1, "Blue", "author");
+  assert.equal((await read()).confirmations.level, "gold");
+});
+
+test("per-answer votes are still accepted but change no level or order", async () => {
+  const { addAnswer, service, read } = setup();
+  const first = addAnswer("m1", 0, 1, "Blue");
+  const second = addAnswer("m1", 0, 1, "Green");
+  for (const sub of ["a", "b", "c", "d"]) {
+    await service.handle("POST", `/answers/${second}/vote`, as(sub), { vote: "confirm" });
+  }
+  const result = await service.handle("POST", `/answers/${first}/vote`, as("e"), { vote: "wrong" });
+  assert.deepEqual(result.confirmations.level, "none");
+  assert.deepEqual(result.answers.map((answer) => answer.id), [Number(first), Number(second)]);
+  const listed = (await read(as("a"))).answers.find((answer) => answer.id === Number(second));
+  assert.deepEqual({ confirms: listed.confirms, myVote: listed.myVote }, { confirms: 4, myVote: "confirm" });
+});
+
+test("reading the level asks Bannergress nothing", async () => {
+  const { addAnswer, confirm, read, requests } = setup();
+  addAnswer("m1", 0, 1, "Blue");
+  await confirm("alice");
+  requests.length = 0;
+  const { confirmations } = await read();
+  assert.equal(confirmations.level, "bronze");
+  assert.deepEqual(requests, []);
+  assert.deepEqual(Object.keys(confirmations).sort(), ["agents", "answerSet", "author", "level", "mine", "others"]);
+});
+
+test("verificationLevel", () => {
+  assert.equal(verificationLevel(false, 0), "none");
+  assert.equal(verificationLevel(false, 1), "bronze");
+  assert.equal(verificationLevel(false, 2), "bronze");
+  assert.equal(verificationLevel(false, 3), "silver");
+  assert.equal(verificationLevel(false, 10), "silver");
+  assert.equal(verificationLevel(true, 0), "gold");
+  assert.equal(verificationLevel(true, 5), "gold");
 });

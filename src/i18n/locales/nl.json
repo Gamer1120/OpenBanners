@@ -129,6 +129,11 @@
   "Banners near you": "Banners bij jou in de buurt",
   "Banners, cities or regions": "Banners, steden of regio's",
   "Best match": "Beste match",
+  "Bronze: at least 1 agent who didn’t add the answers confirmed them after doing the banner.": "Brons: minstens 1 agent die de antwoorden niet zelf heeft toegevoegd, heeft ze na het doen van de banner bevestigd.",
+  "Bronze: confirmed by {count} agents": {
+    "one": "Brons: bevestigd door {count} agent",
+    "other": "Brons: bevestigd door {count} agents"
+  },
   "Browse Banners": "Banners bekijken",
   "Browse banners in this place": "Banners in deze plaats bekijken",
   "Browse place": "Plaats bekijken",
@@ -145,6 +150,7 @@
   "Cancel": "Annuleren",
   "Cancel generation": "Genereren annuleren",
   "Capture or upgrade": "Veroveren of upgraden",
+  "Check the answers at the waypoints below. When they are all correct, verify them: the banner gets the gold medal.": "Controleer de antwoorden bij de waypoints hieronder. Kloppen ze allemaal, bevestig ze dan: de banner krijgt de gouden medaille.",
   "Checking...": "Controleren...",
   "Choose at least one Banner Together comparison alternative.": "Kies minstens één Banner Together-vergelijkingsalternatief.",
   "Choose at least one comparison alternative.": "Kies minstens één vergelijkingsalternatief.",
@@ -164,15 +170,6 @@
   "Compare shared list states": "Gedeelde lijststatussen vergelijken",
   "Comparison": "Vergelijking",
   "Comparison alternative {number}": "Vergelijkingsalternatief {number}",
-  "Confirmed by the author": "Bevestigd door de maker",
-  "Confirmed by the author and {count} agents": {
-    "one": "Bevestigd door de maker en {count} agent",
-    "other": "Bevestigd door de maker en {count} agents"
-  },
-  "Confirmed by {count} agents": {
-    "one": "Bevestigd door {count} agent",
-    "other": "Bevestigd door {count} agents"
-  },
   "Connect OpenBanners Overlay": "OpenBanners Overlay koppelen",
   "Considered {considered} of {count} candidate routes so far.": {
     "one": "{considered} van {count} kandidaatroute bekeken tot nu toe.",
@@ -346,6 +343,12 @@
   "Go to my area": "Naar mijn omgeving",
   "Go to my location": "Naar mijn locatie",
   "Goes offline on {date}": "Gaat offline op {date}",
+  "Gold: confirmed by the author": "Goud: bevestigd door de maker",
+  "Gold: confirmed by the author and {count} agents": {
+    "one": "Goud: bevestigd door de maker en {count} agent",
+    "other": "Goud: bevestigd door de maker en {count} agents"
+  },
+  "Gold: the banner’s author confirmed them, with an agent name verified on Bannergress.": "Goud: de maker van de banner heeft ze bevestigd, met een op Bannergress geverifieerde agentnaam.",
   "Google Maps directions to the first waypoint": "Google Maps-routebeschrijving naar het eerste waypoint",
   "Google doesn’t allow signing in inside an app’s built-in browser, and Bannergress signs you in with Google.": "Google staat aanmelden in de ingebouwde browser van een app niet toe, en Bannergress meldt je aan via Google.",
   "Google doesn’t allow signing in inside {app}’s built-in browser, and Bannergress signs you in with Google.": "Google staat aanmelden in de ingebouwde browser van {app} niet toe, en Bannergress meldt je aan via Google.",
@@ -389,8 +392,6 @@
     "one": "Er werd om {total} passphrases gevraagd, en {count} antwoord is nog niet bekend.",
     "other": "Er werd om {total} passphrases gevraagd, en {count} antwoorden zijn nog niet bekend."
   },
-  "It's right": "Klopt",
-  "It's wrong": "Klopt niet",
   "Join live room": "Live ruimte binnengaan",
   "Join on Telegram": "Lid worden op Telegram",
   "Join room": "Ruimte binnengaan",
@@ -582,6 +583,7 @@
   "One JSON file with everything OpenBanners stores for your account. Once an hour.": "Eén JSON-bestand met alles wat OpenBanners voor je account bewaart. Eén keer per uur.",
   "One big button opens each mission in Ingress and copies its passphrase": "Eén grote knop opent elke missie in Ingress en kopieert de passphrase",
   "Online": "Online",
+  "Only confirmations of the answers as they are now count. When an answer changes, the medal starts over.": "Alleen bevestigingen van de antwoorden zoals ze nu zijn tellen mee. Verandert er een antwoord, dan begint de medaille opnieuw.",
   "Only to do banners": "Alleen te-doenbanners",
   "Only you can see these.": "Alleen jij kunt deze zien.",
   "Open": "Openen",
@@ -792,6 +794,11 @@
   "Signed in with Bannergress": "Aangemeld met Bannergress",
   "Signed in with Bannergress as {agent}": "Aangemeld met Bannergress als {agent}",
   "Signing in": "Aanmelden",
+  "Silver: at least 3 such agents confirmed them.": "Zilver: minstens 3 van zulke agents hebben ze bevestigd.",
+  "Silver: confirmed by {count} agents": {
+    "one": "Zilver: bevestigd door {count} agent",
+    "other": "Zilver: bevestigd door {count} agents"
+  },
   "Skip to content": "Naar inhoud",
   "Snapshot invite copied.": "Snapshot-uitnodiging gekopieerd.",
   "Snapshot invites support at most {count} to-do banners. Choose a more specific place.": "Snapshot-uitnodigingen ondersteunen maximaal {count} te-doenbanners. Kies een specifiekere plaats.",
@@ -905,8 +912,6 @@
   "This Android app is no longer updated. Open openbanners.org in Chrome and choose “Install app” from its menu.": "Deze Android-app wordt niet meer bijgewerkt. Open openbanners.org in Chrome en kies daar “App installeren” in het menu.",
   "This Banner Together invite is not valid.": "Deze Banner Together-uitnodiging is ongeldig.",
   "This Bannergress place could not be loaded.": "Deze Bannergress-plaats kon niet worden geladen.",
-  "This answer is right: {answer}": "Dit antwoord klopt: {answer}",
-  "This answer is wrong: {answer}": "Dit antwoord klopt niet: {answer}",
   "This banner does not contain enough unique portals to build a reroute with 6 missions.": "Deze banner heeft niet genoeg unieke portals om een nieuwe route met 6 missies te maken.",
   "This banner does not have a valid start point.": "Deze banner heeft geen geldig startpunt.",
   "This banner doesn’t exist (any more) on Bannergress.": "Deze banner bestaat niet (meer) op Bannergress.",
@@ -968,6 +973,7 @@
     "one": "{count} parallelle zoekworker in gebruik.",
     "other": "{count} parallelle zoekworkers in gebruik."
   },
+  "Verify these answers as the author": "Bevestig deze antwoorden als maker",
   "Verify your agent name on Bannergress to use this.": "Verifieer je agentnaam op Bannergress om dit te gebruiken.",
   "View on Bannergress": "Bekijken op Bannergress",
   "View on Intel": "Bekijken op Intel",
@@ -986,6 +992,7 @@
   "Waypoints of mission {number}": "Waypoints van missie {number}",
   "Were these passphrases correct?": "Klopten deze passphrases?",
   "What OpenBanners stores and logs, and how to delete it.": "Wat OpenBanners bewaart en logt, en hoe je het verwijdert.",
+  "What do the medals mean?": "Wat betekenen de medailles?",
   "What happens when you sign in": "Wat er gebeurt als je je aanmeldt",
   "What is stored when you use these features": "Wat er wordt bewaard als je deze functies gebruikt",
   "What the server logs": "Wat de server logt",
@@ -1017,6 +1024,7 @@
     "one": "Je deelt niet meer. {count} verbroken peer krijgt de intrekking als die opnieuw verbindt.",
     "other": "Je deelt niet meer. {count} verbroken peers krijgen de intrekking als ze opnieuw verbinden."
   },
+  "You verified these answers as the author.": "Je hebt deze antwoorden als maker bevestigd.",
   "Your Bannergress account ID, together with what you save: notes, Mission Day plans, passphrase answers and votes, translation suggestions, your settings and your Overlay backup.": "Je Bannergress-account-ID, samen met wat je opslaat: notities, Mission Day-plannen, passphrase-antwoorden en stemmen, vertaalsuggesties, je instellingen en je Overlay-back-up.",
   "Your Bannergress lists": "Je Bannergress-lijsten",
   "Your Bannergress lists remain private after joining.": "Je Bannergress-lijsten blijven privé nadat je meedoet.",
@@ -1119,7 +1127,6 @@
     "one": "{count} banner hier",
     "other": "{count} banners hier"
   },
-  "{count} confirmed": "{count} bevestigd",
   "{count} connected": "{count} verbonden",
   "{count} disabled": "{count} uitgeschakeld",
   "{count} done": "{count} gedaan",
@@ -1186,7 +1193,6 @@
     "one": "{count} opgeslagen route",
     "other": "{count} opgeslagen routes"
   },
-  "{count} say it’s wrong": "{count} zeggen dat het niet klopt",
   "{count} shared": "{count} gedeeld",
   "{count} shared list entries are no longer available in this place catalog.": {
     "one": "{count} gedeeld lijstitem is niet meer beschikbaar in de catalogus van deze plaats.",

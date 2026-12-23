@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Add, Check, Close, Key, Visibility } from "@mui/icons-material";
+import { Add, Close, Key, Visibility } from "@mui/icons-material";
 import { BANNERGRESS_AUTH_REQUEST_EVENT } from "../../bannergressSync";
 import {
   authorPassphraseAction,
@@ -9,7 +9,6 @@ import {
   unconfirmPassphrases,
   submitPassphrases,
   useUserSettings,
-  voteOnPassphrase,
   withdrawPassphrases,
 } from "../../passphraseApi";
 import ObModal from "../ObModal";
@@ -86,17 +85,86 @@ export function passphraseAnswerSummary(slots) {
   return `${knownText} · ${numberText}`;
 }
 
-// "Confirmed by 3 agents" / "Confirmed by the author (and 2 agents)": who said
-// the current live answers were right (server: confirmations of exactly this
-// answer set; answers all from the author count as the author's). "" for none.
-export function passphraseTrustLine(confirmations) {
-  const agents = Number(confirmations?.agents) || 0;
-  if (confirmations?.author) {
-    return agents
-      ? tn("Confirmed by the author and {count} agent", "Confirmed by the author and {count} agents", agents)
-      : t("Confirmed by the author");
+// Whole-banner verification of the current live answers (Michael 2026-12-23),
+// computed by the server (confirmations.level): bronze once 1 other agent
+// confirmed them, silver at 3, gold when the banner's verified author did (or
+// wrote every answer). "Other" agents leave out the author and whoever added
+// the answers (confirmations.others). Older servers send no level: worked out
+// from agents/author the same way.
+const MEDALS = { gold: "🥇", silver: "🥈", bronze: "🥉" };
+
+export function passphraseLevel(confirmations) {
+  if (!confirmations) {
+    return "none";
   }
-  return agents ? tn("Confirmed by {count} agent", "Confirmed by {count} agents", agents) : "";
+  if (MEDALS[confirmations.level] || confirmations.level === "none") {
+    return confirmations.level;
+  }
+  const others = Number(confirmations.others ?? confirmations.agents) || 0;
+  return confirmations.author ? "gold" : others >= 3 ? "silver" : others >= 1 ? "bronze" : "none";
+}
+
+// "Bronze: confirmed by 1 agent", "Silver: confirmed by 3 agents", "Gold:
+// confirmed by the author (and 2 agents)". "" for none.
+export function passphraseMedalText(confirmations) {
+  const level = passphraseLevel(confirmations);
+  const others = Number(confirmations?.others ?? confirmations?.agents) || 0;
+  if (level === "gold") {
+    return others
+      ? tn("Gold: confirmed by the author and {count} agent", "Gold: confirmed by the author and {count} agents", others)
+      : t("Gold: confirmed by the author");
+  }
+  if (level === "silver") {
+    return tn("Silver: confirmed by {count} agent", "Silver: confirmed by {count} agents", others);
+  }
+  if (level === "bronze") {
+    return tn("Bronze: confirmed by {count} agent", "Bronze: confirmed by {count} agents", others);
+  }
+  return "";
+}
+
+// The medal badge: emoji + text (the text names the level, so colour is never
+// the only signal). `explain` adds a folded explanation of the levels.
+export function PassphraseMedal({ confirmations, explain = false, as: Tag = "div" }) {
+  const level = passphraseLevel(confirmations);
+  const text = passphraseMedalText(confirmations);
+  if (!text) {
+    return null;
+  }
+  return (
+    <Tag className={`pp-medal-wrap${explain ? " explain" : ""}`}>
+      <span className={`pp-medal ${level}`} data-level={level}>
+        <span className="pp-medal-icon" aria-hidden="true">
+          {MEDALS[level]}
+        </span>
+        <span className="pp-medal-text">{text}</span>
+      </span>
+      {explain ? <MedalExplanation /> : null}
+    </Tag>
+  );
+}
+
+export function MedalExplanation() {
+  return (
+    <details className="pp-medal-info">
+      <summary>{t("What do the medals mean?")}</summary>
+      <ul>
+        <li>
+          <span aria-hidden="true">🥉 </span>
+          {t("Bronze: at least 1 agent who didn’t add the answers confirmed them after doing the banner.")}
+        </li>
+        <li>
+          <span aria-hidden="true">🥈 </span>
+          {t("Silver: at least 3 such agents confirmed them.")}
+        </li>
+        <li>
+          <span aria-hidden="true">🥇 </span>
+          {t("Gold: the banner’s author confirmed them, with an agent name verified on Bannergress.")}
+        </li>
+      </ul>
+      <p>{t("Only confirmations of the answers as they are now count. When an answer changes, the medal starts over.")}</p>
+    </details>
+  );
 }
 
 // The live answers per waypoint in banner order: [{ missionIndex, stepIndex, answers: [text] }].
@@ -135,20 +203,9 @@ function LiveAnswers({ d, answers, missionId, missionIndex, stepIndex, deleted =
   const pass = d.passphrases;
   const [shown, setShown] = useState(false);
   const [suggesting, setSuggesting] = useState(false);
-  const [error, setError] = useState("");
-  const vote = (answer, value) => {
-    if (!pass.loggedIn) {
-      requestLogin();
-      return;
-    }
-    setError("");
-    const next = answer.myVote === value ? null : value;
-    voteOnPassphrase(answer.id, next).then(pass.apply, (e) => setError(e.message));
-    // "It's wrong" goes straight on to "what is it, then?"
-    if (next === "wrong") {
-      setSuggesting(true);
-    }
-  };
+  // No per-answer right/wrong votes any more (2026-12-23): the banner's answers
+  // are confirmed as a whole (after Done, or the author's Verify), and a wrong
+  // one is corrected with "Suggest a different answer".
 
   if (!shown) {
     return (
@@ -165,34 +222,9 @@ function LiveAnswers({ d, answers, missionId, missionIndex, stepIndex, deleted =
           <span className="wp-ans-text">{answer.answer}</span>
           <span className="wp-ans-meta">
             {answer.source === "author" ? t("From the author") : answer.kind === "number" ? t("Mission number") : t("Suggested")}
-            {answer.confirms ? ` · ${t("{count} confirmed", { count: answer.confirms })}` : ""}
-            {answer.wrongs ? ` · ${t("{count} say it’s wrong", { count: answer.wrongs })}` : ""}
-          </span>
-          <span className="wp-ans-votes">
-            <button
-              type="button"
-              className="icon-btn sl sm"
-              aria-pressed={answer.myVote === "confirm"}
-              aria-label={t("This answer is right: {answer}", { answer: answer.answer })}
-              title={t("It's right")}
-              onClick={() => vote(answer, "confirm")}
-            >
-              <Check />
-            </button>
-            <button
-              type="button"
-              className="icon-btn sl sm"
-              aria-pressed={answer.myVote === "wrong"}
-              aria-label={t("This answer is wrong: {answer}", { answer: answer.answer })}
-              title={t("It's wrong")}
-              onClick={() => vote(answer, "wrong")}
-            >
-              <Close />
-            </button>
           </span>
         </div>
       ))}
-      {error ? <div className="wp-ans-note" role="alert">{error}</div> : null}
       {deleted ? null : (
         <AddAnswer
           d={d}
@@ -453,6 +485,7 @@ function AuthorTools({ d }) {
   return (
     <div className="pp-author">
       <b>{t("You’re an author of this banner")}</b>
+      <AuthorVerify d={d} />
       {pending.length ? (
         <ul className="pp-pending">
           {pending.map((answer) => (
@@ -498,6 +531,71 @@ function AuthorTools({ d }) {
             {t("Don’t publish for any of my banners")}
           </button>
         </div>
+      )}
+      {error ? <p className="small pp-error" role="alert">{error}</p> : null}
+    </div>
+  );
+}
+
+// A verified author may not walk their own banner, so they get gold without the
+// after-Done prompt: "Verify these answers as the author" confirms the current
+// live answer set like Yes does (POST /confirmation; the server sees it's an
+// author). Not shown when there's nothing to verify or every answer is theirs.
+function AuthorVerify({ d }) {
+  const pass = d.passphrases;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const bannerId = d.items.id ?? d.bannerId;
+  const confirmations = pass.confirmations;
+  const answers = (pass.data?.answers ?? []).filter((answer) => answer.status === "live");
+  if (!confirmations?.answerSet || !answers.length || answers.every((answer) => answer.source === "author")) {
+    return null;
+  }
+  const run = (request) => {
+    setBusy(true);
+    setError("");
+    request().then(
+      (data) => {
+        pass.apply(data);
+        setBusy(false);
+      },
+      (e) => {
+        setBusy(false);
+        if (e.code === "answers_changed") {
+          setError(t("The answers changed in the meantime. Have a look at them again."));
+          getPassphrases(bannerId).then(pass.apply, () => {});
+        } else {
+          setError(e.message);
+        }
+      }
+    );
+  };
+  return (
+    <div className="pp-author-verify">
+      {confirmations.mine ? (
+        <div className="pp-actions">
+          <span className="small">{t("You verified these answers as the author.")}</span>
+          <button type="button" className="btn text sl" disabled={busy} onClick={() => run(() => unconfirmPassphrases(bannerId))}>
+            {t("Undo")}
+          </button>
+        </div>
+      ) : (
+        <>
+          <p className="small muted">
+            {t("Check the answers at the waypoints below. When they are all correct, verify them: the banner gets the gold medal.")}
+          </p>
+          <div className="pp-actions">
+            <button
+              type="button"
+              className="btn tonal sl"
+              disabled={busy}
+              onClick={() => run(() => confirmPassphrases(bannerId, confirmations.answerSet))}
+            >
+              <span aria-hidden="true">🥇 </span>
+              {t("Verify these answers as the author")}
+            </button>
+          </div>
+        </>
       )}
       {error ? <p className="small pp-error" role="alert">{error}</p> : null}
     </div>
@@ -576,9 +674,7 @@ export function PassphrasePanel({ d }) {
                   waiting ? ` · ${t("{count} waiting", { count: waiting })}` : ""
                 }`}
         </div>
-        {pass.status === "ready" && known && passphraseTrustLine(pass.confirmations) ? (
-          <div className="small pp-trust">{passphraseTrustLine(pass.confirmations)}</div>
-        ) : null}
+        {pass.status === "ready" && known ? <PassphraseMedal confirmations={pass.confirmations} explain /> : null}
         {pass.status === "ready" && fresh && open.length ? (
           <div className="pp-ask">
             <span className="small">
@@ -642,10 +738,10 @@ export function PassphrasePanel({ d }) {
 // - No answers known: were the passphrases just the mission numbers? (fills
 //   in the missing ones).
 // - Answers known: were these passphrases correct? The answers are in a folded
-//   list. Yes confirms exactly this answer set (once per account, shown as
-//   "Confirmed by N agents"); No opens the passphrase waypoints, where each
-//   answer can be marked wrong and a different one suggested. Not asked again
-//   when you already confirmed the current answers.
+//   list. Yes confirms exactly this answer set for the whole banner (once per
+//   account; it counts towards the bronze/silver/gold medal); No opens the
+//   passphrase waypoints on the Missions tab, where a different answer can be
+//   suggested. Not asked again when you already confirmed the current answers.
 export function PassphraseDonePrompt({ d }) {
   const pass = d.passphrases;
   const hasPassphrases = Boolean(d.passphraseMissions?.length);
@@ -717,11 +813,10 @@ export function PassphraseDonePrompt({ d }) {
   const missing = slots.filter((slot) => !slot.live && !slot.pending);
 
   if (open === "confirm" && confirmed) {
-    const trust = passphraseTrustLine(pass.confirmations);
     return (
       <ObModal title={t("Thanks!")} onClose={close} labelId="pp-done-title">
         <p>{t("Other agents now see that these answers were confirmed.")}</p>
-        {trust ? <p className="small pp-trust">{trust}</p> : null}
+        <PassphraseMedal confirmations={pass.confirmations} explain />
         <div className="ob-modal-actions">
           <button type="button" className="btn filled sl" onClick={close}>
             {t("Done")}
@@ -756,7 +851,6 @@ export function PassphraseDonePrompt({ d }) {
 
   if (open === "confirm") {
     const groups = knownAnswerList(pass);
-    const trust = passphraseTrustLine(pass.confirmations);
     return (
       <ObModal title={t("Nice, banner done!")} onClose={close} labelId="pp-done-title">
         <p>
@@ -765,7 +859,7 @@ export function PassphraseDonePrompt({ d }) {
             ? " " + tn("{count} answer isn’t known yet.", "{count} answers aren’t known yet.", missing.length)
             : ""}
         </p>
-        {trust ? <p className="small pp-trust">{trust}</p> : null}
+        <PassphraseMedal confirmations={pass.confirmations} />
         <details className="pp-known">
           <summary>{tn("Show {count} answer", "Show all {count} answers", groups.length)}</summary>
           <ul className="pp-known-list">

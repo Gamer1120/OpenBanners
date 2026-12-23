@@ -153,6 +153,7 @@
   "Compare shared list states",
   "Comparison",
   "Comparison alternative {number}",
+  "Confirmed by the author",
   "Connect OpenBanners Overlay",
   "Continue sharing while offline",
   "Copied",
@@ -507,6 +508,7 @@
   "No shade",
   "No start-point coordinates are available for navigation.",
   "No, enter them one by one",
+  "No, something was wrong",
   "No-loop mode is enabled, so the generator is building an open route instead of forcing a return to the start.",
   "Not in the plan",
   "Not listed",
@@ -573,6 +575,7 @@
   "Optional hard route-distance floor.",
   "Optional. If set, this portal must be the final portal in the reroute.",
   "Order",
+  "Other agents now see that these answers were confirmed.",
   "Other services your browser contacts",
   "Overlay app for Android",
   "Overlay backup: when you tap “Back up to OpenBanners” in the OpenBanners Overlay app, its settings (overlay, card, route map and compass options) are saved under your Bannergress account and replace the previous backup. For that the app gets a one-time code from this website, never your Bannergress sign-in, and its access ends after 15 minutes. Your location and progress aren't part of it.",
@@ -784,6 +787,7 @@
   "That’s the mission number. Are the other passphrases also just their mission number?",
   "The Bannergress to-do list exceeded the safe page limit.",
   "The answer",
+  "The answers changed in the meantime. Have a look at them again.",
   "The app didn’t open. Open this page in your browser and try again there, or install or update the app below.",
   "The app only gets access to its own settings backup, for 15 minutes. Your Bannergress sign-in stays in this browser.",
   "The author asked not to publish passphrases for their banners.",
@@ -908,6 +912,7 @@
   "Waypoint",
   "Waypoints",
   "Waypoints of mission {number}",
+  "Were these passphrases correct?",
   "What OpenBanners stores and logs, and how to delete it.",
   "What could be better",
   "What happens when you sign in",
@@ -918,6 +923,7 @@
   "Where to look",
   "Whether its passphrases were the mission numbers.",
   "Yes, fill in the other {count}",
+  "Yes, they were correct",
   "Yes, use the mission numbers",
   "You",
   "You ({agent})",
@@ -1042,6 +1048,10 @@
   {
    "one": "{count} answer is filled in as the mission number. A moderator checks it before it shows.",
    "other": "{count} answers are filled in as the mission number. A moderator checks them before they show."
+  },
+  {
+   "one": "{count} answer isn’t known yet.",
+   "other": "{count} answers aren’t known yet."
   },
   {
    "one": "{count} answer, from {date}",
@@ -1180,6 +1190,14 @@
    "other": "Cached results from {count} minutes ago"
   },
   {
+   "one": "Confirmed by {count} agent",
+   "other": "Confirmed by {count} agents"
+  },
+  {
+   "one": "Confirmed by the author and {count} agent",
+   "other": "Confirmed by the author and {count} agents"
+  },
+  {
    "one": "Considered {considered} of {count} candidate route so far.",
    "other": "Considered {considered} of {count} candidate routes so far."
   },
@@ -1242,6 +1260,10 @@
   {
    "one": "Show {count} banner",
    "other": "Show {count} banners"
+  },
+  {
+   "one": "Show {count} answer",
+   "other": "Show all {count} answers"
   },
   {
    "one": "Show all {count} country",

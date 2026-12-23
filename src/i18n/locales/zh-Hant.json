@@ -163,6 +163,13 @@
   "Compare shared list states": "比較分享的清單狀態",
   "Comparison": "比較",
   "Comparison alternative {number}": "比較替代條件 {number}",
+  "Confirmed by the author": "作者已確認",
+  "Confirmed by the author and {count} agents": {
+    "other": "已由作者和 {count} 位特工確認"
+  },
+  "Confirmed by {count} agents": {
+    "other": "已由 {count} 位特工確認"
+  },
   "Connect OpenBanners Overlay": "連接 OpenBanners Overlay",
   "Considered {considered} of {count} candidate routes so far.": {
     "other": "目前已考慮 {count} 條候選路線中的 {considered} 條。"
@@ -546,6 +553,7 @@
   "No shade": "沒有遮蔭",
   "No start-point coordinates are available for navigation.": "沒有可用於導航的起點座標。",
   "No, enter them one by one": "不，逐一輸入",
+  "No, something was wrong": "不，有錯誤",
   "No-loop mode is enabled, so the generator is building an open route instead of forcing a return to the start.": "已啟用不成環線模式，因此產生器會建立開放路線，而不會強制回到起點。",
   "Not in the plan": "不在計畫中",
   "Not listed": "未列出",
@@ -613,6 +621,7 @@
   "Optional hard route-distance floor.": "選擇性的路線距離嚴格下限。",
   "Optional. If set, this portal must be the final portal in the reroute.": "選擇性。若設定，此能量塔必須是重排路線中的最後一個能量塔。",
   "Order": "順序",
+  "Other agents now see that these answers were confirmed.": "其他特工現在可以看到這些答案已被確認。",
   "Other services your browser contacts": "瀏覽器會連線的其他服務",
   "Overlay app for Android": "Android 版 Overlay App",
   "Overlay backup: when you tap “Back up to OpenBanners” in the OpenBanners Overlay app, its settings (overlay, card, route map and compass options) are saved under your Bannergress account and replace the previous backup. For that the app gets a one-time code from this website, never your Bannergress sign-in, and its access ends after 15 minutes. Your location and progress aren't part of it.": "Overlay 備份：當你在 OpenBanners Overlay 應用程式中點按「Back up to OpenBanners」時，它的設定（浮動視窗、卡片、路線地圖和指南針選項）會儲存到你的 Bannergress 帳號下，並取代之前的備份。為此，應用程式會從本網站取得一個一次性代碼，絕不會取得你的 Bannergress 登入資訊，而且它的存取權限在 15 分鐘後結束。你的位置和進度不包含在內。",
@@ -739,6 +748,9 @@
   "Shortest first": "最短的優先",
   "Show": "顯示",
   "Show all in view": "顯示畫面中全部",
+  "Show all {count} answers": {
+    "other": "顯示全部 {count} 個答案"
+  },
   "Show all {count} countries": {
     "other": "顯示全部 {count} 個國家"
   },
@@ -845,6 +857,7 @@
   "That’s the mission number. Are the other passphrases also just their mission number?": "這就是任務編號。其他通關密語也都只是各自的任務編號嗎？",
   "The Bannergress to-do list exceeded the safe page limit.": "Bannergress 待辦清單超出安全頁數上限。",
   "The answer": "答案",
+  "The answers changed in the meantime. Have a look at them again.": "答案在此期間已變更。請再看一遍。",
   "The app didn’t open. Open this page in your browser and try again there, or install or update the app below.": "應用程式沒有開啟。請在你的瀏覽器中開啟此頁面再試一次，或在下方安裝或更新應用程式。",
   "The app only gets access to its own settings backup, for 15 minutes. Your Bannergress sign-in stays in this browser.": "該應用程式只能存取它自己的設定備份，有效期 15 分鐘。你的 Bannergress 登入資訊只留在此瀏覽器中。",
   "The author asked not to publish passphrases for their banners.": "作者要求不要公開其拼圖的通關密語。",
@@ -974,6 +987,7 @@
   "Waypoint": "任務點",
   "Waypoints": "任務點",
   "Waypoints of mission {number}": "任務 {number} 的任務點",
+  "Were these passphrases correct?": "這些通關密語正確嗎？",
   "What OpenBanners stores and logs, and how to delete it.": "OpenBanners 儲存與記錄哪些內容，以及如何刪除。",
   "What could be better": "可以改進的地方",
   "What happens when you sign in": "登入時會發生什麼",
@@ -986,6 +1000,7 @@
     "other": "整條路線 · {count} 個任務 · {distance}"
   },
   "Yes, fill in the other {count}": "是，填入其他 {count} 個",
+  "Yes, they were correct": "是的，都正確",
   "Yes, use the mission numbers": "是，使用任務編號",
   "You": "你",
   "You ({agent})": "你（{agent}）",
@@ -1084,6 +1099,9 @@
   },
   "{count} answers are filled in as the mission number. A moderator checks them before they show.": {
     "other": "已將 {count} 個答案填入為任務編號。版主會在顯示前審核。"
+  },
+  "{count} answers aren’t known yet.": {
+    "other": "還有 {count} 個答案未知。"
   },
   "{count} answers, from {date}": {
     "other": "{count} 個答案，來自 {date}"

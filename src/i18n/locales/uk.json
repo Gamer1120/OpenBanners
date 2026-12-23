@@ -175,6 +175,19 @@
   "Compare shared list states": "Порівняти спільні списки",
   "Comparison": "Порівняння",
   "Comparison alternative {number}": "Варіант порівняння {number}",
+  "Confirmed by the author": "Підтверджено автором",
+  "Confirmed by the author and {count} agents": {
+    "one": "Підтвердили автор і {count} агент",
+    "few": "Підтвердили автор і {count} агенти",
+    "many": "Підтвердили автор і {count} агентів",
+    "other": "Підтвердили автор і {count} агента"
+  },
+  "Confirmed by {count} agents": {
+    "one": "Підтвердив {count} агент",
+    "few": "Підтвердили {count} агенти",
+    "many": "Підтвердили {count} агентів",
+    "other": "Підтвердили {count} агента"
+  },
   "Connect OpenBanners Overlay": "Під’єднати OpenBanners Overlay",
   "Considered {considered} of {count} candidate routes so far.": {
     "one": "Поки розглянуто {considered} з {count} можливого маршруту.",
@@ -588,6 +601,7 @@
   "No shade": "Немає тіні",
   "No start-point coordinates are available for navigation.": "Немає координат точки старту для навігації.",
   "No, enter them one by one": "Ні, вводити по одній",
+  "No, something was wrong": "Ні, щось було не так",
   "No-loop mode is enabled, so the generator is building an open route instead of forcing a return to the start.": "Увімкнено режим без петлі, тож генератор будує відкритий маршрут без обов’язкового повернення до старту.",
   "Not in the plan": "Не в плані",
   "Not listed": "Немає в списках",
@@ -658,6 +672,7 @@
   "Optional hard route-distance floor.": "Необов’язкова жорстка нижня межа довжини маршруту.",
   "Optional. If set, this portal must be the final portal in the reroute.": "Необов’язково. Якщо задано, цей портал має бути останнім у маршруті.",
   "Order": "Порядок",
+  "Other agents now see that these answers were confirmed.": "Тепер інші агенти бачать, що ці відповіді підтверджено.",
   "Other services your browser contacts": "Інші сервіси, до яких звертається твій браузер",
   "Overlay app for Android": "Застосунок Overlay для Android",
   "Overlay backup: when you tap “Back up to OpenBanners” in the OpenBanners Overlay app, its settings (overlay, card, route map and compass options) are saved under your Bannergress account and replace the previous backup. For that the app gets a one-time code from this website, never your Bannergress sign-in, and its access ends after 15 minutes. Your location and progress aren't part of it.": "Резервна копія Overlay: коли ти натискаєш «Back up to OpenBanners» у застосунку OpenBanners Overlay, його налаштування (оверлей, картка, карта маршруту й компас) зберігаються у твоєму обліковому записі Bannergress і замінюють попередню копію. Для цього застосунок отримує від цього сайту одноразовий код, а не твій вхід у Bannergress, і його доступ закінчується через 15 хвилин. Твоє місцеперебування та прогрес до неї не входять.",
@@ -796,6 +811,12 @@
   "Shortest first": "Спершу найкоротші",
   "Show": "Показати",
   "Show all in view": "Показати всі в полі зору",
+  "Show all {count} answers": {
+    "one": "Показати {count} відповідь",
+    "few": "Показати всі {count} відповіді",
+    "many": "Показати всі {count} відповідей",
+    "other": "Показати всі {count} відповіді"
+  },
   "Show all {count} countries": {
     "one": "Показати всі {count} країну",
     "few": "Показати всі {count} країни",
@@ -914,6 +935,7 @@
   "That’s the mission number. Are the other passphrases also just their mission number?": "Це номер місії. Інші кодові фрази теж просто номери своїх місій?",
   "The Bannergress to-do list exceeded the safe page limit.": "Список запланованого Bannergress перевищив безпечний ліміт сторінок.",
   "The answer": "Відповідь",
+  "The answers changed in the meantime. Have a look at them again.": "Відповіді тим часом змінилися. Перегляньте їх ще раз.",
   "The app didn’t open. Open this page in your browser and try again there, or install or update the app below.": "Застосунок не відкрився. Відкрийте цю сторінку у своєму браузері й спробуйте там ще раз або встановіть чи оновіть застосунок нижче.",
   "The app only gets access to its own settings backup, for 15 minutes. Your Bannergress sign-in stays in this browser.": "Застосунок отримує доступ лише до своєї резервної копії налаштувань і лише на 15 хвилин. Твій вхід у Bannergress залишається в цьому браузері.",
   "The author asked not to publish passphrases for their banners.": "Автор попросив не публікувати кодові фрази для своїх банерів.",
@@ -1052,6 +1074,7 @@
   "Waypoint": "Точка",
   "Waypoints": "Точки",
   "Waypoints of mission {number}": "Точки місії {number}",
+  "Were these passphrases correct?": "Ці кодові фрази були правильними?",
   "What OpenBanners stores and logs, and how to delete it.": "Що OpenBanners зберігає й записує та як це видалити.",
   "What could be better": "Що можна покращити",
   "What happens when you sign in": "Що відбувається під час входу",
@@ -1067,6 +1090,7 @@
     "other": "Весь маршрут · {count} місії · {distance}"
   },
   "Yes, fill in the other {count}": "Так, заповнити решту ({count})",
+  "Yes, they were correct": "Так, вони були правильними",
   "Yes, use the mission numbers": "Так, використати номери місій",
   "You": "Ти",
   "You ({agent})": "Ти ({agent})",
@@ -1183,6 +1207,12 @@
     "few": "{count} відповіді заповнено номером місії. Модератор перевірить їх до публікації.",
     "many": "{count} відповідей заповнено номером місії. Модератор перевірить їх до публікації.",
     "other": "{count} відповіді заповнено номером місії. Модератор перевірить їх до публікації."
+  },
+  "{count} answers aren’t known yet.": {
+    "one": "{count} відповідь поки невідома.",
+    "few": "{count} відповіді поки невідомі.",
+    "many": "{count} відповідей поки невідомі.",
+    "other": "{count} відповіді поки невідомі."
   },
   "{count} answers, from {date}": {
     "one": "{count} відповідь, від {date}",

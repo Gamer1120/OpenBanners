@@ -50,6 +50,8 @@ export const README = {
   passphraseAnswers:
     "Passphrase answers you sent, with their review status. Live answers are visible to everyone; typed answers were shown to the moderators in a Telegram chat for review.",
   passphraseVotes: "Your confirm/wrong votes on passphrase answers.",
+  passphraseConfirmations:
+    "Banners where you answered Yes to \"Were these passphrases correct?\" after marking them done, with when. current is false when the answers changed since, so your confirmation no longer counts. Others only ever see how many agents confirmed, never who.",
   translationSuggestions: "Translation suggestions you sent in the translation editor, with their review status.",
   bannerReviews:
     "Your banner reviews: the stars (1-5) and tags you gave each banner. Others only see each banner's average, number of reviews and tag counts, never who reviewed.",
@@ -68,7 +70,7 @@ export const README = {
   ],
 };
 
-export function createDataExport({ db, now = () => Date.now(), overlayBackups }) {
+export function createDataExport({ db, now = () => Date.now(), overlayBackups, liveAnswerSet = () => null }) {
   db.exec(DATA_EXPORT_SCHEMA);
 
   function lastExport(userId) {
@@ -143,6 +145,17 @@ export function createDataExport({ db, now = () => Date.now(), overlayBackups })
         .prepare("SELECT v.answer_id, a.banner_id, v.vote, v.at FROM votes v LEFT JOIN answers a ON a.id = v.answer_id WHERE v.user_id = ? ORDER BY v.at")
         .all(userId)
         .map((row) => ({ answerId: row.answer_id, bannerId: row.banner_id ?? null, vote: row.vote, at: iso(row.at) })),
+      passphraseConfirmations: db
+        .prepare(`SELECT c.banner_id, b.title, c.answer_set, c.is_author, c.confirmed_at
+          FROM answer_confirmations c LEFT JOIN banners b ON b.banner_id = c.banner_id WHERE c.user_id = ? ORDER BY c.confirmed_at`)
+        .all(userId)
+        .map((row) => ({
+          bannerId: row.banner_id,
+          bannerTitle: row.title ?? null,
+          asAuthor: Boolean(row.is_author),
+          current: row.answer_set === liveAnswerSet(row.banner_id),
+          confirmedAt: iso(row.confirmed_at),
+        })),
       translationSuggestions: db
         .prepare(`SELECT id, language, key, form, text, previous, status, submitter_agent, submitted_at, decided_at
           FROM translation_suggestions WHERE submitted_by = ? ORDER BY submitted_at`)

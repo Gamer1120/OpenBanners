@@ -858,3 +858,42 @@
   margin-top: 4px;
 }
 
+/* "Confirmed by 3 agents" under the passphrase counts (notice, card, after-Done prompt). */
+.pp-trust {
+  display: block;
+  margin: 2px 0 0;
+  font-weight: 500;
+}
+
+/* The known answers in the after-Done prompt, folded until asked. */
+.pp-known {
+  margin: 8px 0 4px;
+}
+
+.pp-known summary {
+  cursor: pointer;
+  padding: 6px 0;
+  color: var(--primary);
+  font-weight: 500;
+}
+
+.pp-known-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  max-height: 40vh;
+  overflow: auto;
+}
+
+.pp-known-list li {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-top: 1px solid var(--outline-variant);
+}
+
+.pp-known-list b {
+  text-align: end;
+  overflow-wrap: anywhere;
+}

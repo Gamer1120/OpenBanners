@@ -37,6 +37,8 @@ const MAX_ANSWERS_PER_USER_PER_DAY = 500;
 const IDENTITY_TTL_MS = 10 * 60 * 1000;
 const BANNER_TTL_MS = 5 * 60 * 1000;
 const BANNER_ID_PATTERN = /^[^\s/?#]{1,200}$/u;
+const CONFIRM_WINDOW_MS = 10 * 60 * 1000;
+const MAX_CONFIRMS_PER_WINDOW = 30;
 
 class ApiError extends Error {
   constructor(status, code, message, extra = {}) {
@@ -113,6 +115,17 @@ CREATE TABLE IF NOT EXISTS plans (
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
 );
+-- "Were these passphrases correct?" Yes, after marking a banner done: one row per
+-- account and banner. answer_set is the hash of the live answers it confirmed
+-- (answerSetHash); once the answers change, the row no longer counts.
+CREATE TABLE IF NOT EXISTS answer_confirmations (
+  banner_id TEXT NOT NULL,
+  user_id TEXT NOT NULL,
+  answer_set TEXT NOT NULL,
+  is_author INTEGER NOT NULL DEFAULT 0,
+  confirmed_at INTEGER NOT NULL,
+  PRIMARY KEY (banner_id, user_id)
+);
 CREATE TABLE IF NOT EXISTS contact_attempts (
   id INTEGER PRIMARY KEY,
   agent TEXT NOT NULL,
@@ -129,6 +142,13 @@ export function normalizeAnswer(value) {
     .trim()
     .replace(/\s+/g, " ")
     .toLowerCase();
+}
+
+// The live answer set of a banner as one short hash: which answer at which
+// waypoint, in a fixed order. A confirmation is for exactly this set.
+export function answerSetHash(rows) {
+  const lines = rows.map((row) => [row.mission_id, row.step_index, row.normalized].join("\u0000")).sort();
+  return lines.length ? createHash("sha256").update(lines.join("\n")).digest("base64url").slice(0, 22) : null;
 }
 
 function agentKey(name) {
@@ -224,9 +244,11 @@ export function createPassphraseService({
   });
   const syncedSettings = createSyncedSettings({ db, now });
   const overlayBackups = createOverlayBackups({ db, now });
-  const dataExport = createDataExport({ db, now, overlayBackups });
+  const dataExport = createDataExport({ db, now, overlayBackups, liveAnswerSet: (bannerId) => liveAnswerSet(bannerId) });
   const identityCache = new Map();
   const bannerCache = new Map();
+  // Confirmations per account in the last CONFIRM_WINDOW_MS (in memory).
+  const confirmLog = new Map();
 
   async function identify(authorization) {
     const match = /^Bearer ([A-Za-z0-9._~+/-]+=*)$/.exec(authorization ?? "");
@@ -326,6 +348,78 @@ export function createPassphraseService({
 
   function deleteBanner(bannerId) {
     db.prepare("DELETE FROM answers WHERE banner_id = ?").run(bannerId);
+    db.prepare("DELETE FROM answer_confirmations WHERE banner_id = ?").run(bannerId);
+  }
+
+  function liveAnswerSet(bannerId) {
+    return answerSetHash(
+      db.prepare("SELECT mission_id, step_index, normalized FROM answers WHERE banner_id = ? AND status = 'live'").all(bannerId)
+    );
+  }
+
+  // Who confirmed the current live answers: agents (not counting authors), and
+  // whether an author did (or wrote every answer). Confirmations of an older
+  // answer set don't count. Never says who.
+  function confirmationsOf(bannerId, identity) {
+    const live = db.prepare("SELECT mission_id, step_index, normalized, source FROM answers WHERE banner_id = ? AND status = 'live'").all(bannerId);
+    const answerSet = answerSetHash(live);
+    if (!answerSet) {
+      return { answerSet: null, agents: 0, author: false, mine: false };
+    }
+    const counts = db.prepare(
+      "SELECT SUM(CASE WHEN is_author = 0 THEN 1 ELSE 0 END) AS agents, SUM(CASE WHEN is_author = 1 THEN 1 ELSE 0 END) AS authors " +
+        "FROM answer_confirmations WHERE banner_id = ? AND answer_set = ?"
+    ).get(bannerId, answerSet);
+    const mine = identity
+      ? Boolean(db.prepare("SELECT 1 FROM answer_confirmations WHERE banner_id = ? AND user_id = ? AND answer_set = ?").get(bannerId, identity.userId, answerSet))
+      : false;
+    return {
+      answerSet,
+      agents: Number(counts?.agents ?? 0),
+      author: live.every((row) => row.source === "author") || Number(counts?.authors ?? 0) > 0,
+      mine,
+    };
+  }
+
+  // Yes to "Were these passphrases correct?". Only the database: no Bannergress
+  // request besides the login check. body.answerSet must be the set the person
+  // saw, so a change in the meantime isn't confirmed by accident.
+  function confirmAnswers(bannerId, identity, body) {
+    const at = now();
+    const recent = (confirmLog.get(identity.userId) ?? []).filter((time) => time > at - CONFIRM_WINDOW_MS);
+    if (recent.length >= MAX_CONFIRMS_PER_WINDOW) {
+      throw new ApiError(429, "too_many", "That's a lot of confirmations. Try again later.");
+    }
+    if (typeof body?.answerSet !== "string" || !/^[A-Za-z0-9_-]{22}$/.test(body.answerSet)) {
+      throw new ApiError(400, "invalid_answer_set", "Say which answers you confirm.");
+    }
+    if (blockFor(bannerId)) {
+      throw new ApiError(403, "blocked", "The author asked not to publish passphrases for this banner.");
+    }
+    promote();
+    const current = liveAnswerSet(bannerId);
+    if (!current) {
+      throw new ApiError(409, "no_answers", "This banner has no known answers to confirm.");
+    }
+    if (current !== body.answerSet) {
+      throw new ApiError(409, "answers_changed", "The answers changed in the meantime. Have a look at them again.");
+    }
+    recent.push(at);
+    confirmLog.delete(identity.userId);
+    confirmLog.set(identity.userId, recent);
+    if (confirmLog.size > 5000) {
+      confirmLog.delete(confirmLog.keys().next().value);
+    }
+    db.prepare(
+      "INSERT INTO answer_confirmations (banner_id, user_id, answer_set, is_author, confirmed_at) VALUES (?, ?, ?, ?, ?) " +
+        "ON CONFLICT (banner_id, user_id) DO UPDATE SET answer_set = excluded.answer_set, is_author = excluded.is_author, confirmed_at = excluded.confirmed_at"
+    ).run(bannerId, identity.userId, current, isAuthor(identity, bannerId) ? 1 : 0, at);
+    return listAnswers(bannerId, identity);
+  }
+
+  function unconfirmAnswers(bannerId, identity) {
+    db.prepare("DELETE FROM answer_confirmations WHERE banner_id = ? AND user_id = ?").run(bannerId, identity.userId);
+    return listAnswers(bannerId, identity);
   }
 
   function listAnswers(bannerId, identity) {
@@ -344,6 +438,7 @@ export function createPassphraseService({
       blocked: blockFor(bannerId),
       pendingDays: PENDING_DAYS,
       viewer: identity ? { agent: identity.agent, isAuthor: author } : null,
+      confirmations: confirmationsOf(bannerId, identity),
       answers: rows.map((row) => {
         const visible = row.status === "live" || author || row.submitted_by === identity?.userId;
         return {
@@ -939,6 +1034,16 @@ export function createPassphraseService({
       }
       return match[2] === "answers" ? submit(bannerId, identity, body) : authorAction(bannerId, identity, body);
     }
+    match = /^\/banners\/([^/]+)\/confirmation$/.exec(path);
+    if (match && (method === "POST" || method === "DELETE")) {
+      const bannerId = decodeURIComponent(match[1]);
+      // Checked before the login, so a made-up id costs no Bannergress request.
+      if (!isBannergressBannerId(bannerId)) {
+        throw new ApiError(400, "invalid_banner", "Invalid banner id.");
+      }
+      const identity = await identify(headers.authorization);
+      return method === "POST" ? confirmAnswers(bannerId, identity, body) : unconfirmAnswers(bannerId, identity);
+    }
     match = /^\/answers\/(\d+)\/vote$/.exec(path);
     if (match && method === "POST") {
       return voteOn(Number(match[1]), await identify(headers.authorization), body);
@@ -1037,6 +1142,7 @@ export function createPassphraseService({
         let deleted = 0;
         for (const bannerId of banners) {
           deleted += Number(db.prepare("DELETE FROM answers WHERE banner_id = ?").run(bannerId).changes);
+          db.prepare("DELETE FROM answer_confirmations WHERE banner_id = ?").run(bannerId);
         }
         db.exec("COMMIT");
         return { banners: banners.length, deleted };

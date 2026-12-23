@@ -43,6 +43,11 @@ export const voteOnPassphrase = (answerId, vote) =>
 export const authorPassphraseAction = (bannerId, action) =>
   call(`${bannerPath(bannerId)}/author`, { method: "POST", body: action });
 export const getMyPassphraseNotices = () => call("/me");
+// "Were these passphrases correct?" Yes: answerSet is the confirmations.answerSet
+// of the answers the person saw (the server refuses it when they changed since).
+export const confirmPassphrases = (bannerId, answerSet) =>
+  call(bannerPath(bannerId) + "/confirmation", { method: "POST", body: { answerSet } });
+export const unconfirmPassphrases = (bannerId) => call(bannerPath(bannerId) + "/confirmation", { method: "DELETE" });
 
 export const stepKey = (missionId, stepIndex) => `${missionId}:${stepIndex}`;
 
@@ -84,6 +89,8 @@ export function useBannerPassphrases(bannerId, enabled) {
     blocked: state.data?.blocked ?? null,
     viewer: state.data?.viewer ?? null,
     isAuthor: Boolean(state.data?.viewer?.isAuthor),
+    // { answerSet, agents, author, mine } for the current live answers (older servers: null).
+    confirmations: state.data?.confirmations ?? null,
     pendingDays: state.data?.pendingDays ?? 30,
     apply,
   };

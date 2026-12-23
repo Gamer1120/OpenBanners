@@ -1,11 +1,13 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const submit = vi.fn(async () => ({ ids: [7, 8], answers: [] }));
 const withdraw = vi.fn(async () => ({ removed: 2, answers: [] }));
 const saveSettings = vi.fn(async () => ({}));
+const confirmAnswers = vi.fn(async () => ({ answers: [], confirmations: { answerSet: "s".repeat(22), agents: 1, author: false, mine: true } }));
+const unconfirmAnswers = vi.fn(async () => ({ answers: [] }));
 let askAfterDone = true;
 vi.mock("../../passphraseApi", async (importOriginal) => ({
   ...(await importOriginal()),
@@ -14,6 +16,9 @@ vi.mock("../../passphraseApi", async (importOriginal) => ({
   authorPassphraseAction: vi.fn(),
   voteOnPassphrase: vi.fn(),
   withdrawPassphrases: (...args) => withdraw(...args),
+  confirmPassphrases: (...args) => confirmAnswers(...args),
+  unconfirmPassphrases: (...args) => unconfirmAnswers(...args),
+  getPassphrases: vi.fn(async () => ({ answers: [] })),
 }));
 
 import { stepKey } from "../../passphraseApi";
@@ -23,8 +28,12 @@ import {
   passphraseSlots,
   PassphraseDonePrompt,
   PassphrasePanel,
+  passphraseTrustLine,
   WaypointAnswer,
 } from "./Passphrases";
+import { __setCatalogForTests } from "../../i18n";
+import nlCatalog from "../../i18n/locales/nl.json";
+import twdCatalog from "../../i18n/locales/twd.json";
 import { MissionItem, PassphraseAlert } from "./shared";
 import { getPassphraseMissions } from "../../bannerFacts";
 
@@ -388,5 +397,127 @@ describe("a known answer that's wrong", () => {
     await user.click(screen.getByRole("button", { name: "Show answer" }));
     await user.click(screen.getByRole("button", { name: "Suggest a different answer" }));
     expect(screen.getByRole("textbox", { name: /Different answer/ })).toBeInTheDocument();
+  });
+});
+
+describe("after marking the banner done, with answers known", () => {
+  const answerSet = "A".repeat(22);
+  const second = { ...live, id: 2, missionId: "m2", missionIndex: 1, stepIndex: 0, kind: "text", answer: "Blue door" };
+  const banner = (listType, { answers = [live, second], confirmations = { answerSet, agents: 2, author: false, mine: false }, ...extra } = {}) => ({
+    ...d({ data: { answers, confirmations }, confirmations, ...extra }),
+    effectiveListType: listType,
+  });
+  const markDone = (props) => {
+    const view = render(<PassphraseDonePrompt d={banner("todo", props)} />);
+    const done = banner("done", props);
+    view.rerender(<PassphraseDonePrompt d={done} />);
+    return { ...view, done };
+  };
+
+  beforeEach(() => {
+    confirmAnswers.mockClear();
+    unconfirmAnswers.mockClear();
+  });
+
+  it("asks whether they were correct, with the answers folded away", () => {
+    markDone();
+    const dialog = screen.getByRole("dialog", { name: "Nice, banner done!" });
+    expect(dialog).toHaveTextContent("Were these passphrases correct?");
+    expect(dialog).not.toHaveTextContent("mission number (1 for mission 1");
+    expect(dialog).toHaveTextContent("Confirmed by 2 agents");
+    const details = dialog.querySelector("details.pp-known");
+    expect(details.open).toBe(false);
+    expect(details.querySelector("summary")).toHaveTextContent("Show all 2 answers");
+    const rows = [...details.querySelectorAll("li")].map((row) => row.textContent);
+    expect(rows).toEqual(["Mission 1, waypoint 21", "Mission 2, waypoint 1Blue door"]);
+  });
+
+  it("opens the list on request", async () => {
+    const user = userEvent.setup();
+    markDone();
+    await user.click(screen.getByText("Show all 2 answers"));
+    expect(screen.getByRole("dialog").querySelector("details.pp-known").open).toBe(true);
+  });
+
+  it("Yes confirms exactly the answers shown, and can be undone", async () => {
+    const user = userEvent.setup();
+    const { done } = markDone();
+    await user.click(screen.getByRole("button", { name: "Yes, they were correct" }));
+    expect(confirmAnswers).toHaveBeenCalledWith("b", answerSet);
+    expect(done.passphrases.apply).toHaveBeenCalled();
+    expect(screen.getByRole("dialog", { name: "Thanks!" })).toHaveTextContent("Other agents now see that these answers were confirmed.");
+    await user.click(screen.getByRole("button", { name: "Undo" }));
+    expect(unconfirmAnswers).toHaveBeenCalledWith("b");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("No confirms nothing and opens the waypoints to mark or correct an answer", async () => {
+    const user = userEvent.setup();
+    const { done } = markDone();
+    await user.click(screen.getByRole("button", { name: "No, something was wrong" }));
+    expect(confirmAnswers).not.toHaveBeenCalled();
+    expect(done.showPassphrases).toHaveBeenCalled();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("says how many are still unknown when only some are known", () => {
+    markDone({ answers: [live] });
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveTextContent("Were these passphrases correct? 1 answer isn’t known yet.");
+    expect(dialog.querySelector("summary")).toHaveTextContent("Show 1 answer");
+  });
+
+  it("doesn't ask again once you confirmed these answers, or when switched off", () => {
+    markDone({ confirmations: { answerSet, agents: 1, author: false, mine: true } });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("still asks about mission numbers when no answer is known", () => {
+    markDone({ answers: [], confirmations: { answerSet: null, agents: 0, author: false, mine: false } });
+    expect(screen.getByRole("dialog")).toHaveTextContent("Was each passphrase just the mission number");
+    expect(screen.queryByText("Were these passphrases correct?")).toBeNull();
+  });
+});
+
+describe("who confirmed the answers", () => {
+  afterEach(() => __setCatalogForTests("en", {}));
+
+  it("says it in English", () => {
+    expect(passphraseTrustLine(null)).toBe("");
+    expect(passphraseTrustLine({ agents: 0, author: false })).toBe("");
+    expect(passphraseTrustLine({ agents: 1, author: false })).toBe("Confirmed by 1 agent");
+    expect(passphraseTrustLine({ agents: 3, author: false })).toBe("Confirmed by 3 agents");
+    expect(passphraseTrustLine({ agents: 0, author: true })).toBe("Confirmed by the author");
+    expect(passphraseTrustLine({ agents: 2, author: true })).toBe("Confirmed by the author and 2 agents");
+  });
+
+  it("says it in Dutch and Twents", () => {
+    __setCatalogForTests("nl", nlCatalog);
+    expect(passphraseTrustLine({ agents: 1, author: false })).toBe("Bevestigd door 1 agent");
+    expect(passphraseTrustLine({ agents: 3, author: false })).toBe("Bevestigd door 3 agents");
+    expect(passphraseTrustLine({ agents: 0, author: true })).toBe("Bevestigd door de maker");
+    expect(passphraseTrustLine({ agents: 2, author: true })).toBe("Bevestigd door de maker en 2 agents");
+    __setCatalogForTests("twd", twdCatalog);
+    expect(passphraseTrustLine({ agents: 3, author: false })).toBe("Bevestigd duur 3 agents");
+  });
+
+  it("shows on the overview notice and the passphrase card once answers are known", () => {
+    const banner = d({ data: { answers: [live] }, confirmations: { answerSet: "A".repeat(22), agents: 3, author: true, mine: false } });
+    const notice = render(<PassphraseAlert d={banner} />);
+    expect(notice.container.querySelector(".pp-trust")).toHaveTextContent("Confirmed by the author and 3 agents");
+    notice.unmount();
+    const card = render(<PassphrasePanel d={banner} />);
+    expect(card.container.querySelector(".pp-trust")).toHaveTextContent("Confirmed by the author and 3 agents");
+    card.unmount();
+    // Nothing known: nothing to vouch for.
+    const empty = d({ data: { answers: [] }, confirmations: { answerSet: null, agents: 0, author: false, mine: false } });
+    expect(render(<PassphraseAlert d={empty} />).container.querySelector(".pp-trust")).toBeNull();
+  });
+
+  it("shows in Dutch on the notice", () => {
+    __setCatalogForTests("nl", nlCatalog);
+    const banner = d({ data: { answers: [live] }, confirmations: { answerSet: "A".repeat(22), agents: 2, author: false, mine: false } });
+    const { container } = render(<PassphraseAlert d={banner} />);
+    expect(container.querySelector(".pp-trust")).toHaveTextContent("Bevestigd door 2 agents");
   });
 });

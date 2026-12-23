@@ -3,7 +3,10 @@ import { Add, Check, Close, Key, Visibility } from "@mui/icons-material";
 import { BANNERGRESS_AUTH_REQUEST_EVENT } from "../../bannergressSync";
 import {
   authorPassphraseAction,
+  confirmPassphrases,
+  getPassphrases,
   stepKey,
+  unconfirmPassphrases,
   submitPassphrases,
   useUserSettings,
   voteOnPassphrase,
@@ -81,6 +84,35 @@ export function passphraseAnswerSummary(slots) {
         ? t("it’s the mission number")
         : t("all are the mission number");
   return `${knownText} · ${numberText}`;
+}
+
+// "Confirmed by 3 agents" / "Confirmed by the author (and 2 agents)": who said
+// the current live answers were right (server: confirmations of exactly this
+// answer set; answers all from the author count as the author's). "" for none.
+export function passphraseTrustLine(confirmations) {
+  const agents = Number(confirmations?.agents) || 0;
+  if (confirmations?.author) {
+    return agents
+      ? tn("Confirmed by the author and {count} agent", "Confirmed by the author and {count} agents", agents)
+      : t("Confirmed by the author");
+  }
+  return agents ? tn("Confirmed by {count} agent", "Confirmed by {count} agents", agents) : "";
+}
+
+// The live answers per waypoint in banner order: [{ missionIndex, stepIndex, answers: [text] }].
+export function knownAnswerList(pass) {
+  const groups = new Map();
+  for (const answer of pass?.data?.answers ?? []) {
+    if (answer.status !== "live" || answer.answer === null || answer.answer === undefined) {
+      continue;
+    }
+    const key = stepKey(answer.missionId, answer.stepIndex);
+    if (!groups.has(key)) {
+      groups.set(key, { key, missionIndex: answer.missionIndex, stepIndex: answer.stepIndex, answers: [] });
+    }
+    groups.get(key).answers.push(answer.answer);
+  }
+  return [...groups.values()].sort((a, b) => a.missionIndex - b.missionIndex || a.stepIndex - b.stepIndex);
 }
 
 function fillMissionNumbers(d, slots) {
@@ -544,6 +576,9 @@ export function PassphrasePanel({ d }) {
                   waiting ? ` · ${t("{count} waiting", { count: waiting })}` : ""
                 }`}
         </div>
+        {pass.status === "ready" && known && passphraseTrustLine(pass.confirmations) ? (
+          <div className="small pp-trust">{passphraseTrustLine(pass.confirmations)}</div>
+        ) : null}
         {pass.status === "ready" && fresh && open.length ? (
           <div className="pp-ask">
             <span className="small">
@@ -602,18 +637,28 @@ export function PassphrasePanel({ d }) {
 }
 
 // Right after the banner becomes Done here (the Done button, or the Overlay's
-// mark-as-done link) while answers are missing: one question, easy to close.
-// "Don't ask again" is an account setting (Settings in the ⋮ menu).
+// mark-as-done link). Easy to close; "Don't ask again" is an account setting
+// (Settings in the ⋮ menu).
+// - No answers known: were the passphrases just the mission numbers? (fills
+//   in the missing ones).
+// - Answers known: were these passphrases correct? The answers are in a folded
+//   list. Yes confirms exactly this answer set (once per account, shown as
+//   "Confirmed by N agents"); No opens the passphrase waypoints, where each
+//   answer can be marked wrong and a different one suggested. Not asked again
+//   when you already confirmed the current answers.
 export function PassphraseDonePrompt({ d }) {
   const pass = d.passphrases;
   const hasPassphrases = Boolean(d.passphraseMissions?.length);
   const settings = useUserSettings(hasPassphrases);
-  const [open, setOpen] = useState(false);
+  // null, "fill" (no answers known) or "confirm" (answers known)
+  const [open, setOpen] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [filledIds, setFilledIds] = useState(null);
+  const [confirmed, setConfirmed] = useState(false);
   const previous = useRef(undefined);
   const listType = d.isLoading ? undefined : d.effectiveListType ?? null;
+  const bannerId = d.items.id ?? d.bannerId;
 
   useEffect(() => {
     if (listType === undefined) {
@@ -624,16 +669,17 @@ export function PassphraseDonePrompt({ d }) {
     if (before === undefined || before === "done" || listType !== "done") {
       return;
     }
+    if (!hasPassphrases || pass?.status !== "ready" || pass.blocked || settings.settings?.askAfterDone === false) {
+      return;
+    }
+    const known = knownAnswerList(pass).length > 0;
     const missing = passphraseSlots(d).some((slot) => !slot.live && !slot.pending);
-    if (
-      hasPassphrases &&
-      missing &&
-      pass?.status === "ready" &&
-      !pass.blocked &&
-      !pass.isAuthor &&
-      settings.settings?.askAfterDone !== false
-    ) {
-      setOpen(true);
+    if (known && pass.confirmations?.answerSet) {
+      if (!pass.confirmations.mine) {
+        setOpen("confirm");
+      }
+    } else if (missing && !pass.isAuthor) {
+      setOpen("fill");
     }
     // Only the transition matters; the rest is read at that moment.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -644,10 +690,144 @@ export function PassphraseDonePrompt({ d }) {
   }
 
   const close = () => {
-    setOpen(false);
+    setOpen(null);
     setError("");
     setFilledIds(null);
+    setConfirmed(false);
   };
+  const foot = (
+    <div className="ob-modal-foot">
+      <button
+        type="button"
+        className="btn text sl"
+        onClick={() => {
+          settings.save({ askAfterDone: false }).catch(() => {});
+          close();
+        }}
+      >
+        {t("Don’t ask again")}
+      </button>
+      <button type="button" className="btn text sl" onClick={close}>
+        {t("Not now")}
+      </button>
+    </div>
+  );
+  const errorLine = error ? <p className="small pp-error" role="alert">{error}</p> : null;
+  const slots = passphraseSlots(d);
+  const missing = slots.filter((slot) => !slot.live && !slot.pending);
+
+  if (open === "confirm" && confirmed) {
+    const trust = passphraseTrustLine(pass.confirmations);
+    return (
+      <ObModal title={t("Thanks!")} onClose={close} labelId="pp-done-title">
+        <p>{t("Other agents now see that these answers were confirmed.")}</p>
+        {trust ? <p className="small pp-trust">{trust}</p> : null}
+        <div className="ob-modal-actions">
+          <button type="button" className="btn filled sl" onClick={close}>
+            {t("Done")}
+          </button>
+          <button
+            type="button"
+            className="btn tonal sl"
+            disabled={busy}
+            onClick={() => {
+              setBusy(true);
+              setError("");
+              unconfirmPassphrases(bannerId).then(
+                (data) => {
+                  pass.apply(data);
+                  setBusy(false);
+                  close();
+                },
+                (e) => {
+                  setBusy(false);
+                  setError(e.message);
+                }
+              );
+            }}
+          >
+            {t("Undo")}
+          </button>
+        </div>
+        {errorLine}
+      </ObModal>
+    );
+  }
+
+  if (open === "confirm") {
+    const groups = knownAnswerList(pass);
+    const trust = passphraseTrustLine(pass.confirmations);
+    return (
+      <ObModal title={t("Nice, banner done!")} onClose={close} labelId="pp-done-title">
+        <p>
+          {t("Were these passphrases correct?")}
+          {missing.length
+            ? " " + tn("{count} answer isn’t known yet.", "{count} answers aren’t known yet.", missing.length)
+            : ""}
+        </p>
+        {trust ? <p className="small pp-trust">{trust}</p> : null}
+        <details className="pp-known">
+          <summary>{tn("Show {count} answer", "Show all {count} answers", groups.length)}</summary>
+          <ul className="pp-known-list">
+            {groups.map((group) => (
+              <li key={group.key}>
+                <span className="muted">
+                  {t("Mission {mission}, waypoint {waypoint}", { mission: group.missionIndex + 1, waypoint: group.stepIndex + 1 })}
+                </span>
+                <b>{group.answers.join(" / ")}</b>
+              </li>
+            ))}
+          </ul>
+        </details>
+        <div className="ob-modal-actions">
+          <button
+            type="button"
+            className="btn filled sl"
+            disabled={busy}
+            onClick={() => {
+              if (!pass.loggedIn) {
+                requestLogin();
+                return;
+              }
+              setBusy(true);
+              setError("");
+              confirmPassphrases(bannerId, pass.confirmations.answerSet).then(
+                (data) => {
+                  pass.apply(data);
+                  setBusy(false);
+                  setConfirmed(true);
+                },
+                (e) => {
+                  setBusy(false);
+                  if (e.code === "answers_changed") {
+                    setError(t("The answers changed in the meantime. Have a look at them again."));
+                    getPassphrases(bannerId).then(pass.apply, () => {});
+                  } else {
+                    setError(e.message);
+                  }
+                }
+              );
+            }}
+          >
+            {t("Yes, they were correct")}
+          </button>
+          <button
+            type="button"
+            className="btn tonal sl"
+            onClick={() => {
+              close();
+              d.showPassphrases();
+            }}
+          >
+            {t("No, something was wrong")}
+          </button>
+        </div>
+        {errorLine}
+        {foot}
+      </ObModal>
+    );
+  }
+
   if (filledIds) {
     return (
       <ObModal title={t("Thanks!")} onClose={close} labelId="pp-done-title">
@@ -684,12 +864,10 @@ export function PassphraseDonePrompt({ d }) {
             {t("Undo")}
           </button>
         </div>
-        {error ? <p className="small pp-error" role="alert">{error}</p> : null}
+        {errorLine}
       </ObModal>
     );
   }
-  const slots = passphraseSlots(d);
-  const missing = slots.filter((slot) => !slot.live && !slot.pending);
 
   return (
     <ObModal title={t("Nice, banner done!")} onClose={close} labelId="pp-done-title">
@@ -739,22 +917,8 @@ export function PassphraseDonePrompt({ d }) {
           {t("No, enter them one by one")}
         </button>
       </div>
-      {error ? <p className="small pp-error" role="alert">{error}</p> : null}
-      <div className="ob-modal-foot">
-        <button
-          type="button"
-          className="btn text sl"
-          onClick={() => {
-            settings.save({ askAfterDone: false }).catch(() => {});
-            close();
-          }}
-        >
-          {t("Don’t ask again")}
-        </button>
-        <button type="button" className="btn text sl" onClick={close}>
-          {t("Not now")}
-        </button>
-      </div>
+      {errorLine}
+      {foot}
     </ObModal>
   );
 }

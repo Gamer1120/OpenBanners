@@ -10,6 +10,7 @@ import {
   Snackbar,
 } from "@mui/material";
 import {
+  AcUnit,
   AccountCircleOutlined,
   AltRoute,
   Download,
@@ -47,6 +48,8 @@ import {
 } from "../bannergressSync";
 import { t, tk, tn } from "../i18n";
 import AppLogo from "./AppLogo";
+import FestiveHat from "./FestiveHat";
+import { setFestiveEnabled, useFestive } from "../festive";
 import AccountButton from "./AccountButton";
 
 const AUTH_POLL_INTERVAL_MS = 1500;
@@ -72,6 +75,7 @@ export default function TopMenu({
   const installMode = useInstallMode();
   const [feedback, setFeedback] = useState(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const festive = useFestive();
   const [installHelpMode, setInstallHelpMode] = useState(null);
   const [overlayDownloadOpen, setOverlayDownloadOpen] = useState(false);
   const [telegramJoinOpen, setTelegramJoinOpen] = useState(false);
@@ -488,9 +492,22 @@ export default function TopMenu({
           aria-label={t("Go to home page")}
         >
           <AppLogo />
+          {festive.active ? <FestiveHat /> : null}
           <span className="ob-brand-text">{title || "OpenBanners"}</span>
         </button>
         <div className="ob-bar-actions">
+          {festive.season ? (
+            <button
+              type="button"
+              className="icon-btn sl ob-festive-toggle"
+              aria-label={t("Festive theme")}
+              aria-pressed={festive.enabled}
+              title={festive.enabled ? t("Turn off the festive theme") : t("Turn on the festive theme")}
+              onClick={() => setFestiveEnabled(!festive.enabled)}
+            >
+              <AcUnit />
+            </button>
+          ) : null}
           {showSignInButton ? (
             <button
               type="button"

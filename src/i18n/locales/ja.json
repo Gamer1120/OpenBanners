@@ -52,6 +52,7 @@
   "Anyone with this link can see your complete to-do list for this place ({count} banner IDs). A copied snapshot cannot be revoked.": {
     "other": "このリンクを持っている人は誰でも、この場所のあなたのやることリスト全体 (バナー ID {count} 件) を見られます。コピーしたスナップショットは取り消せません。"
   },
+  "Appearance": "表示",
   "Around {city}, your last city.": "前回の都市、{city} 周辺です。",
   "Ask after I mark a banner done": "バナーを完了にしたあとに確認する",
   "Asks for a passphrase: look around on site for the answer": "パスフレーズが必要です。現地で答えを探してください",
@@ -283,6 +284,7 @@
   "Explore Bannergress banners on an interactive map.": "インタラクティブな地図で Bannergress のバナーを探せます。",
   "Export": "エクスポート",
   "Export current UMM": "現在の UMM をエクスポート",
+  "Festive theme": "ホリデーテーマ",
   "Fetched {fetched} of up to {count} banners": {
     "other": "バナーを最大 {count} 件中 {fetched} 件取得済み"
   },
@@ -779,6 +781,7 @@
   "Snapshot invite copied.": "スナップショット招待をコピーしました。",
   "Snapshot invites support at most {count} to-do banners. Choose a more specific place.": "スナップショット招待で扱えるやることバナーは最大 {count} 件です。より狭い場所を選んでください。",
   "Snapshot {time}": "スナップショット {time}",
+  "Snow and lights from 1 December to 6 January. Saved on this device.": "12月1日から1月6日まで雪とイルミネーションを表示します。この端末に保存されます。",
   "Something went wrong": "問題が発生しました",
   "Sort: {order}": "並べ替え: {order}",
   "Source code": "ソースコード",
@@ -924,6 +927,8 @@
   "Translation editor": "翻訳エディター",
   "Try again": "再試行",
   "Try signing in here anyway": "それでもここでサインインする",
+  "Turn off the festive theme": "ホリデーテーマをオフにする",
+  "Turn on the festive theme": "ホリデーテーマをオンにする",
   "Turn syncing on": "同期をオンにする",
   "Type a banner title, a city or a region. Results show up as you type.": "バナー名、都市名、地域名を入力してください。入力すると結果が表示されます。",
   "UMM file": "UMM ファイル",

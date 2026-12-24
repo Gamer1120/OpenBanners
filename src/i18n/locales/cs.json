@@ -58,6 +58,7 @@
     "many": "Kdokoli s tímto odkazem uvidí tvůj celý seznam k udělání pro toto místo ({count} ID bannerů). Zkopírovaný snímek nejde odvolat.",
     "other": "Kdokoli s tímto odkazem uvidí tvůj celý seznam k udělání pro toto místo ({count} ID bannerů). Zkopírovaný snímek nejde odvolat."
   },
+  "Appearance": "Vzhled",
   "Around {city}, your last city.": "Okolí města {city}, tvého posledního města.",
   "Ask after I mark a banner done": "Zeptat se, až označím banner jako hotový",
   "Asks for a passphrase: look around on site for the answer": "Vyžaduje heslo: odpověď hledej na místě",
@@ -304,6 +305,7 @@
   "Explore Bannergress banners on an interactive map.": "Objevuj bannery z Bannergressu na interaktivní mapě.",
   "Export": "Exportovat",
   "Export current UMM": "Exportovat aktuální UMM",
+  "Festive theme": "Sváteční motiv",
   "Fetched {fetched} of up to {count} banners": {
     "one": "Načteno {fetched} z nejvýš {count} banneru",
     "few": "Načteno {fetched} z nejvýš {count} bannerů",
@@ -857,6 +859,7 @@
   "Snapshot invite copied.": "Pozvánka se snímkem zkopírována.",
   "Snapshot invites support at most {count} to-do banners. Choose a more specific place.": "Pozvánky se snímkem podporují nejvýš {count} bannerů k udělání. Vyber konkrétnější místo.",
   "Snapshot {time}": "Snímek {time}",
+  "Snow and lights from 1 December to 6 January. Saved on this device.": "Sníh a světýlka od 1. prosince do 6. ledna. Uloženo v tomto zařízení.",
   "Something went wrong": "Něco se pokazilo",
   "Sort: {order}": "Řazení: {order}",
   "Source code": "Zdrojový kód",
@@ -1011,6 +1014,8 @@
   "Translation editor": "Editor překladů",
   "Try again": "Zkusit znovu",
   "Try signing in here anyway": "Přesto se přihlásit tady",
+  "Turn off the festive theme": "Vypnout sváteční motiv",
+  "Turn on the festive theme": "Zapnout sváteční motiv",
   "Turn syncing on": "Zapnout synchronizaci",
   "Type a banner title, a city or a region. Results show up as you type.": "Napiš název banneru, město nebo region. Výsledky se zobrazují během psaní.",
   "UMM file": "Soubor UMM",

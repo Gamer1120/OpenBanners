@@ -52,6 +52,7 @@
   "Anyone with this link can see your complete to-do list for this place ({count} banner IDs). A copied snapshot cannot be revoked.": {
     "other": "이 링크가 있는 사람은 누구나 이 장소의 전체 할 일 목록(배너 ID {count}개)을 볼 수 있습니다. 복사한 스냅샷은 취소할 수 없습니다."
   },
+  "Appearance": "화면",
   "Around {city}, your last city.": "마지막으로 본 도시 {city} 주변입니다.",
   "Ask after I mark a banner done": "배너를 완료로 표시한 후 물어보기",
   "Asks for a passphrase: look around on site for the answer": "패스프레이즈 필요: 현장에서 답을 찾아보세요",
@@ -283,6 +284,7 @@
   "Explore Bannergress banners on an interactive map.": "인터랙티브 지도에서 Bannergress 배너를 살펴보세요.",
   "Export": "내보내기",
   "Export current UMM": "현재 UMM 내보내기",
+  "Festive theme": "연말 테마",
   "Fetched {fetched} of up to {count} banners": {
     "other": "배너 최대 {count}개 중 {fetched}개 불러옴"
   },
@@ -779,6 +781,7 @@
   "Snapshot invite copied.": "스냅샷 초대를 복사했습니다.",
   "Snapshot invites support at most {count} to-do banners. Choose a more specific place.": "스냅샷 초대는 할 일 배너를 최대 {count}개까지 지원합니다. 더 구체적인 장소를 선택하세요.",
   "Snapshot {time}": "스냅샷 {time}",
+  "Snow and lights from 1 December to 6 January. Saved on this device.": "12월 1일부터 1월 6일까지 눈과 조명이 표시됩니다. 이 기기에 저장됩니다.",
   "Something went wrong": "문제가 발생했습니다",
   "Sort: {order}": "정렬: {order}",
   "Source code": "소스 코드",
@@ -924,6 +927,8 @@
   "Translation editor": "번역 편집기",
   "Try again": "다시 시도",
   "Try signing in here anyway": "그래도 여기서 로그인하기",
+  "Turn off the festive theme": "연말 테마 끄기",
+  "Turn on the festive theme": "연말 테마 켜기",
   "Turn syncing on": "동기화 켜기",
   "Type a banner title, a city or a region. Results show up as you type.": "배너 제목, 도시 또는 지역을 입력하세요. 입력하는 대로 결과가 표시됩니다.",
   "UMM file": "UMM 파일",

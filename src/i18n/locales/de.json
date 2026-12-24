@@ -54,6 +54,7 @@
     "one": "Jeder mit diesem Link kann deine komplette To-do-Liste für diesen Ort sehen ({count} Banner-ID). Ein kopierter Snapshot kann nicht widerrufen werden.",
     "other": "Jeder mit diesem Link kann deine komplette To-do-Liste für diesen Ort sehen ({count} Banner-IDs). Ein kopierter Snapshot kann nicht widerrufen werden."
   },
+  "Appearance": "Darstellung",
   "Around {city}, your last city.": "Rund um {city}, deine letzte Stadt.",
   "Ask after I mark a banner done": "Fragen, nachdem ich ein Banner als erledigt markiere",
   "Asks for a passphrase: look around on site for the answer": "Fragt nach einer Passphrase: Sieh dich vor Ort nach der Antwort um",
@@ -290,6 +291,7 @@
   "Explore Bannergress banners on an interactive map.": "Entdecke Bannergress-Banner auf einer interaktiven Karte.",
   "Export": "Exportieren",
   "Export current UMM": "Aktuelles UMM exportieren",
+  "Festive theme": "Festliches Design",
   "Fetched {fetched} of up to {count} banners": {
     "one": "{fetched} von bis zu {count} Banner geladen",
     "other": "{fetched} von bis zu {count} Bannern geladen"
@@ -805,6 +807,7 @@
   "Snapshot invite copied.": "Snapshot-Einladung kopiert.",
   "Snapshot invites support at most {count} to-do banners. Choose a more specific place.": "Snapshot-Einladungen unterstützen höchstens {count} To-do-Banner. Wähle einen genaueren Ort.",
   "Snapshot {time}": "Snapshot {time}",
+  "Snow and lights from 1 December to 6 January. Saved on this device.": "Schnee und Lichter vom 1. Dezember bis 6. Januar. Auf diesem Gerät gespeichert.",
   "Something went wrong": "Etwas ist schiefgelaufen",
   "Sort: {order}": "Sortierung: {order}",
   "Source code": "Quellcode",
@@ -953,6 +956,8 @@
   "Translation editor": "Übersetzungseditor",
   "Try again": "Erneut versuchen",
   "Try signing in here anyway": "Trotzdem hier anmelden",
+  "Turn off the festive theme": "Festliches Design ausschalten",
+  "Turn on the festive theme": "Festliches Design einschalten",
   "Turn syncing on": "Synchronisierung einschalten",
   "Type a banner title, a city or a region. Results show up as you type.": "Gib einen Bannertitel, eine Stadt oder eine Region ein. Ergebnisse erscheinen beim Tippen.",
   "UMM file": "UMM-Datei",

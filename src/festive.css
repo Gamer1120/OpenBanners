@@ -1,0 +1,122 @@
+/* Festive holiday theme (src/festive.js): only with html[data-festive="on"],
+   1 December – 6 January, switchable in Settings and with the snowflake button. */
+
+.ob-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 1250; /* above the top bar and map controls, below dialogs/menus (1300+) */
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.ob-snow > i {
+  position: absolute;
+  top: -12px;
+  display: block;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 3px rgba(255, 255, 255, 0.6);
+  will-change: transform;
+  animation-name: ob-snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.ob-snow > i:nth-child(1) { left: 4%; width: 4px; height: 4px; opacity: 0.75; --sway: 18px; animation-duration: 14s; animation-delay: -2s; }
+.ob-snow > i:nth-child(2) { left: 11%; width: 3px; height: 3px; opacity: 0.55; --sway: -14px; animation-duration: 19s; animation-delay: -11s; }
+.ob-snow > i:nth-child(3) { left: 18%; width: 5px; height: 5px; opacity: 0.8; --sway: 22px; animation-duration: 16s; animation-delay: -6s; }
+.ob-snow > i:nth-child(4) { left: 26%; width: 3px; height: 3px; opacity: 0.5; --sway: -20px; animation-duration: 22s; animation-delay: -15s; }
+.ob-snow > i:nth-child(5) { left: 33%; width: 4px; height: 4px; opacity: 0.7; --sway: 16px; animation-duration: 17s; animation-delay: -9s; }
+.ob-snow > i:nth-child(6) { left: 41%; width: 6px; height: 6px; opacity: 0.6; --sway: -24px; animation-duration: 21s; animation-delay: -3s; }
+.ob-snow > i:nth-child(7) { left: 49%; width: 3px; height: 3px; opacity: 0.65; --sway: 20px; animation-duration: 15s; animation-delay: -12s; }
+.ob-snow > i:nth-child(8) { left: 57%; width: 5px; height: 5px; opacity: 0.75; --sway: -16px; animation-duration: 20s; animation-delay: -7s; }
+.ob-snow > i:nth-child(9) { left: 64%; width: 4px; height: 4px; opacity: 0.55; --sway: 24px; animation-duration: 18s; animation-delay: -16s; }
+.ob-snow > i:nth-child(10) { left: 72%; width: 3px; height: 3px; opacity: 0.7; --sway: -18px; animation-duration: 13s; animation-delay: -5s; }
+.ob-snow > i:nth-child(11) { left: 79%; width: 5px; height: 5px; opacity: 0.6; --sway: 14px; animation-duration: 23s; animation-delay: -10s; }
+.ob-snow > i:nth-child(12) { left: 86%; width: 4px; height: 4px; opacity: 0.8; --sway: -22px; animation-duration: 16s; animation-delay: -14s; }
+.ob-snow > i:nth-child(13) { left: 92%; width: 3px; height: 3px; opacity: 0.55; --sway: 18px; animation-duration: 19s; animation-delay: -1s; }
+.ob-snow > i:nth-child(14) { left: 97%; width: 5px; height: 5px; opacity: 0.65; --sway: -14px; animation-duration: 21s; animation-delay: -8s; }
+
+@keyframes ob-snowfall {
+  0% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(var(--sway, 16px), 52vh, 0); }
+  100% { transform: translate3d(0, calc(100vh + 24px), 0); }
+}
+
+html[data-festive-paused] .ob-snow > i,
+html[data-festive-paused] .ob-bar::after {
+  animation-play-state: paused;
+}
+
+/* String of lights along the bottom edge of the top bar. */
+html[data-festive="on"] .ob-bar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 6px;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 6px 3px, #ff5a6a 0 2.4px, transparent 3px),
+    radial-gradient(circle at 22px 3px, #ffd35c 0 2.4px, transparent 3px),
+    radial-gradient(circle at 38px 3px, #5ee08f 0 2.4px, transparent 3px),
+    radial-gradient(circle at 54px 3px, #7cc4ff 0 2.4px, transparent 3px),
+    linear-gradient(to bottom, transparent 2.5px, rgba(180, 200, 220, 0.28) 2.5px 3.5px, transparent 3.5px);
+  background-size: 64px 6px, 64px 6px, 64px 6px, 64px 6px, 100% 6px;
+  background-repeat: repeat-x;
+  animation: ob-twinkle 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes ob-twinkle {
+  from { opacity: 0.7; }
+  to { opacity: 1; }
+}
+
+/* Santa hat on the brand. */
+.ob-brand {
+  position: relative;
+}
+
+.ob-festive-hat {
+  display: none;
+}
+
+html[data-festive="on"] .ob-festive-hat {
+  display: block;
+  position: absolute;
+  left: -2px;
+  top: -5px;
+  width: 22px;
+  height: 18px;
+  transform: rotate(-18deg);
+  pointer-events: none;
+}
+
+@media (min-width: 840px) {
+  html[data-festive="on"] .ob-festive-hat {
+    left: -4px;
+    top: -2px;
+  }
+}
+
+/* Snowflake toggle in the top bar: icy accent when on, muted when off. */
+.ob-bar .ob-festive-toggle[aria-pressed="true"] {
+  color: #9fd8ff;
+}
+
+.ob-bar .ob-festive-toggle[aria-pressed="false"] {
+  color: var(--on-surface-variant);
+  opacity: 0.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ob-snow {
+    display: none;
+  }
+
+  html[data-festive="on"] .ob-bar::after {
+    animation: none;
+  }
+}

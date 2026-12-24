@@ -6,8 +6,10 @@ import "./fonts.css";
 import "./index.css";
 import "leaflet/dist/leaflet.css";
 import "./m3.css";
+import "./festive.css";
 import { useThemeMode } from "./themeMode";
 import App from "./App";
+import FestiveLayer from "./components/FestiveLayer";
 import { i18nReady, useT } from "./i18n";
 import { registerServiceWorker } from "./pwaInstall";
 import { startSettingsSync } from "./settingsSync";
@@ -23,6 +25,7 @@ function ThemedApp() {
   return (
     <ThemeProvider theme={theme}>
       <App key={language} />
+      <FestiveLayer />
     </ThemeProvider>
   );
 }

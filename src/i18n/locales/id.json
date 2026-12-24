@@ -52,6 +52,7 @@
   "Anyone with this link can see your complete to-do list for this place ({count} banner IDs). A copied snapshot cannot be revoked.": {
     "other": "Siapa pun yang punya link ini bisa melihat seluruh daftar to-do-mu untuk tempat ini ({count} ID banner). Snapshot yang sudah disalin tidak bisa ditarik kembali."
   },
+  "Appearance": "Tampilan",
   "Around {city}, your last city.": "Sekitar {city}, kota terakhirmu.",
   "Ask after I mark a banner done": "Tanya setelah aku menandai banner selesai",
   "Asks for a passphrase: look around on site for the answer": "Meminta passphrase: cari jawabannya di lokasi",
@@ -283,6 +284,7 @@
   "Explore Bannergress banners on an interactive map.": "Jelajahi banner Bannergress di peta interaktif.",
   "Export": "Ekspor",
   "Export current UMM": "Ekspor UMM saat ini",
+  "Festive theme": "Tema liburan",
   "Fetched {fetched} of up to {count} banners": {
     "other": "{fetched} dari maksimal {count} banner dimuat"
   },
@@ -779,6 +781,7 @@
   "Snapshot invite copied.": "Undangan snapshot disalin.",
   "Snapshot invites support at most {count} to-do banners. Choose a more specific place.": "Undangan snapshot mendukung maksimal {count} banner to-do. Pilih tempat yang lebih spesifik.",
   "Snapshot {time}": "Snapshot {time}",
+  "Snow and lights from 1 December to 6 January. Saved on this device.": "Salju dan lampu dari 1 Desember sampai 6 Januari. Disimpan di perangkat ini.",
   "Something went wrong": "Terjadi kesalahan",
   "Sort: {order}": "Urutkan: {order}",
   "Source code": "Kode sumber",
@@ -924,6 +927,8 @@
   "Translation editor": "Editor terjemahan",
   "Try again": "Coba lagi",
   "Try signing in here anyway": "Tetap coba masuk di sini",
+  "Turn off the festive theme": "Matikan tema liburan",
+  "Turn on the festive theme": "Nyalakan tema liburan",
   "Turn syncing on": "Nyalakan sinkronisasi",
   "Type a banner title, a city or a region. Results show up as you type.": "Ketik judul banner, kota, atau wilayah. Hasil muncul saat kamu mengetik.",
   "UMM file": "File UMM",

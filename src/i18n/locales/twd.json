@@ -54,6 +54,7 @@
     "one": "Iederene met disse link kan oew hele te-doonlieste veur disse plaatse zeen ({count} banner-ID). n Ekopieerde snapshot könt iej nich mear intrekn.",
     "other": "Iederene met disse link kan oew hele te-doonlieste veur disse plaatse zeen ({count} banner-ID's). n Ekopieerde snapshot könt iej nich mear intrekn."
   },
+  "Appearance": "Weergave",
   "Around {city}, your last city.": "Rondum {city}, oew leste stad.",
   "Ask after I mark a banner done": "Vroagn noadat ik n banner as doan markeer",
   "Asks for a passphrase: look around on site for the answer": "Vrög um n passphrase: kiek ter plekke rond veur t antwoord",
@@ -290,6 +291,7 @@
   "Explore Bannergress banners on an interactive map.": "Bekiek Bannergress-banners op n interactieve kaart.",
   "Export": "Exporteern",
   "Export current UMM": "Huudige UMM exporteern",
+  "Festive theme": "Feestthema",
   "Fetched {fetched} of up to {count} banners": {
     "one": "{fetched} van hoogstns {count} banner opehaald",
     "other": "{fetched} van hoogstns {count} banners opehaald"
@@ -805,6 +807,7 @@
   "Snapshot invite copied.": "Snapshot-oetnödiging ekopieerd.",
   "Snapshot invites support at most {count} to-do banners. Choose a more specific place.": "Snapshot-oetnödigingn könt nich mear as {count} te-doonbanners an. Kies n preciezere plaatse.",
   "Snapshot {time}": "Snapshot {time}",
+  "Snow and lights from 1 December to 6 January. Saved on this device.": "Snee en lichtjes van 1 december tot 6 januari. Opsloagn op dit apparaat.",
   "Something went wrong": "Der gung wat mis",
   "Sort: {order}": "Sorteern: {order}",
   "Source code": "Broncode",
@@ -953,6 +956,8 @@
   "Translation editor": "Vertoalbewerker",
   "Try again": "Nog n keer perbeern",
   "Try signing in here anyway": "Toch hier anmeldn",
+  "Turn off the festive theme": "Feestthema oetzetn",
+  "Turn on the festive theme": "Feestthema anzetn",
   "Turn syncing on": "Synchroniseern anzetn",
   "Type a banner title, a city or a region. Results show up as you type.": "Tik n bannertitel, n stad of n regio in. Resultaatn koomt in beeld terwiel iej tikt.",
   "UMM file": "UMM-bestand",

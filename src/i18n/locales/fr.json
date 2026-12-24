@@ -54,6 +54,7 @@
     "one": "Toute personne ayant ce lien peut voir ta liste à faire complète pour ce lieu ({count} ID de bannière). Un instantané copié ne peut pas être révoqué.",
     "other": "Toute personne ayant ce lien peut voir ta liste à faire complète pour ce lieu ({count} ID de bannières). Un instantané copié ne peut pas être révoqué."
   },
+  "Appearance": "Apparence",
   "Around {city}, your last city.": "Autour de {city}, ta dernière ville.",
   "Ask after I mark a banner done": "Demander après que j’ai marqué une bannière comme faite",
   "Asks for a passphrase: look around on site for the answer": "Demande une passphrase : cherche la réponse sur place",
@@ -290,6 +291,7 @@
   "Explore Bannergress banners on an interactive map.": "Explore les bannières Bannergress sur une carte interactive.",
   "Export": "Exporter",
   "Export current UMM": "Exporter l’UMM actuel",
+  "Festive theme": "Thème festif",
   "Fetched {fetched} of up to {count} banners": {
     "one": "{fetched} bannière chargée sur {count} au maximum",
     "other": "{fetched} bannières chargées sur {count} au maximum"
@@ -805,6 +807,7 @@
   "Snapshot invite copied.": "Invitation instantané copiée.",
   "Snapshot invites support at most {count} to-do banners. Choose a more specific place.": "Les invitations instantané acceptent au maximum {count} bannières à faire. Choisis un lieu plus précis.",
   "Snapshot {time}": "Instantané {time}",
+  "Snow and lights from 1 December to 6 January. Saved on this device.": "Neige et guirlandes du 1er décembre au 6 janvier. Enregistré sur cet appareil.",
   "Something went wrong": "Un problème est survenu",
   "Sort: {order}": "Tri : {order}",
   "Source code": "Code source",
@@ -953,6 +956,8 @@
   "Translation editor": "Éditeur de traductions",
   "Try again": "Réessayer",
   "Try signing in here anyway": "Essayer quand même de se connecter ici",
+  "Turn off the festive theme": "Désactiver le thème festif",
+  "Turn on the festive theme": "Activer le thème festif",
   "Turn syncing on": "Activer la synchronisation",
   "Type a banner title, a city or a region. Results show up as you type.": "Tape un titre de bannière, une ville ou une région. Les résultats apparaissent au fur et à mesure.",
   "UMM file": "Fichier UMM",

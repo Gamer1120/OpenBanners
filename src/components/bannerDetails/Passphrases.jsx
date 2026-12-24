@@ -91,13 +91,15 @@ export function passphraseAnswerSummary(slots) {
 // wrote every answer). "Other" agents leave out the author and whoever added
 // the answers (confirmations.others). Older servers send no level: worked out
 // from agents/author the same way.
-const MEDALS = { gold: "🥇", silver: "🥈", bronze: "🥉" };
+// "none" (known answers nobody counted has confirmed yet) gets a neutral
+// no-medal badge (Michael 2026-12-23: "show a no-medal medal").
+const MEDALS = { gold: "🥇", silver: "🥈", bronze: "🥉", none: "⚪" };
 
 export function passphraseLevel(confirmations) {
   if (!confirmations) {
     return "none";
   }
-  if (MEDALS[confirmations.level] || confirmations.level === "none") {
+  if (MEDALS[confirmations.level]) {
     return confirmations.level;
   }
   const others = Number(confirmations.others ?? confirmations.agents) || 0;
@@ -105,7 +107,8 @@ export function passphraseLevel(confirmations) {
 }
 
 // "Bronze: confirmed by 1 agent", "Silver: confirmed by 3 agents", "Gold:
-// confirmed by the author (and 2 agents)". "" for none.
+// confirmed by the author (and 2 agents)", "No medal yet: nobody has
+// confirmed these answers". Callers show it only when answers are known.
 export function passphraseMedalText(confirmations) {
   const level = passphraseLevel(confirmations);
   const others = Number(confirmations?.others ?? confirmations?.agents) || 0;
@@ -120,15 +123,16 @@ export function passphraseMedalText(confirmations) {
   if (level === "bronze") {
     return tn("Bronze: confirmed by {count} agent", "Bronze: confirmed by {count} agents", others);
   }
-  return "";
+  return t("No medal yet: nobody has confirmed these answers");
 }
 
 // The medal badge: emoji + text (the text names the level, so colour is never
 // the only signal). `explain` adds a folded explanation of the levels.
-export function PassphraseMedal({ confirmations, explain = false, as: Tag = "div" }) {
+// `hideNone` leaves out the no-medal badge (e.g. right after you confirmed).
+export function PassphraseMedal({ confirmations, explain = false, hideNone = false, as: Tag = "div" }) {
   const level = passphraseLevel(confirmations);
   const text = passphraseMedalText(confirmations);
-  if (!text) {
+  if (!text || (hideNone && level === "none")) {
     return null;
   }
   return (
@@ -149,6 +153,10 @@ export function MedalExplanation() {
     <details className="pp-medal-info">
       <summary>{t("What do the medals mean?")}</summary>
       <ul>
+        <li>
+          <span aria-hidden="true">⚪ </span>
+          {t("No medal: nobody has confirmed the answers yet.")}
+        </li>
         <li>
           <span aria-hidden="true">🥉 </span>
           {t("Bronze: at least 1 agent who didn’t add the answers confirmed them after doing the banner.")}
@@ -816,7 +824,7 @@ export function PassphraseDonePrompt({ d }) {
     return (
       <ObModal title={t("Thanks!")} onClose={close} labelId="pp-done-title">
         <p>{t("Other agents now see that these answers were confirmed.")}</p>
-        <PassphraseMedal confirmations={pass.confirmations} explain />
+        <PassphraseMedal confirmations={pass.confirmations} explain hideNone />
         <div className="ob-modal-actions">
           <button type="button" className="btn filled sl" onClick={close}>
             {t("Done")}

@@ -888,6 +888,12 @@
   --pp-medal: #d4a017;
 }
 
+/* No medal yet: neutral grey, so it doesn't look like an award. */
+.pp-medal.none {
+  --pp-medal: var(--outline);
+  color: var(--on-surface-variant);
+}
+
 .pp-medal-info {
   margin: 4px 0 0;
   font-size: 13px;

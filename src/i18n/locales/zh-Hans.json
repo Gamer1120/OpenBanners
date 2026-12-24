@@ -53,6 +53,7 @@
   "Anyone with this link can see your complete to-do list for this place ({count} banner IDs). A copied snapshot cannot be revoked.": {
     "other": "任何拥有此链接的人都能看到你在此地的完整待办列表（{count} 个横幅 ID）。已复制的快照无法撤回。"
   },
+  "Appearance": "外观",
   "Around {city}, your last city.": "{city} 周边，你上次所在的城市。",
   "Ask after I mark a banner done": "在我将横幅标记为完成后询问",
   "Asks for a passphrase: look around on site for the answer": "需要口令：在现场四处寻找答案",
@@ -289,6 +290,7 @@
   "Export": "导出",
   "Export current UMM": "导出当前 UMM",
   "Family friendly": "适合家庭",
+  "Festive theme": "节日主题",
   "Fetched {fetched} of up to {count} banners": {
     "other": "已加载 {fetched} / 最多 {count} 个横幅"
   },
@@ -538,6 +540,8 @@
   "No matching banners here – zoom out or move the map": "这里没有匹配的横幅 – 缩小或移动地图",
   "No matching catalog cards are available.": "没有匹配的目录卡片。",
   "No matching places found.": "未找到匹配的地点。",
+  "No medal yet: nobody has confirmed these answers": "尚无奖牌：还没有人确认这些答案",
+  "No medal: nobody has confirmed the answers yet.": "无奖牌：还没有人确认答案。",
   "No missions planned yet.": "尚未计划任何任务。",
   "No nearby banners match.": "附近没有匹配的横幅。",
   "No places available.": "没有可用的地点。",
@@ -803,6 +807,7 @@
   "Snapshot invite copied.": "快照邀请已复制。",
   "Snapshot invites support at most {count} to-do banners. Choose a more specific place.": "快照邀请最多支持 {count} 个待办横幅。请选择更具体的地点。",
   "Snapshot {time}": "快照 {time}",
+  "Snow and lights from 1 December to 6 January. Saved on this device.": "12月1日至1月6日显示雪花和彩灯。保存在此设备上。",
   "Something went wrong": "出了点问题",
   "Sort: {order}": "排序：{order}",
   "Source code": "源代码",
@@ -953,6 +958,8 @@
   "Translation editor": "翻译编辑器",
   "Try again": "重试",
   "Try signing in here anyway": "仍然在这里登录",
+  "Turn off the festive theme": "关闭节日主题",
+  "Turn on the festive theme": "开启节日主题",
   "Turn syncing on": "开启同步",
   "Type a banner title, a city or a region. Results show up as you type.": "输入横幅标题、城市或地区。结果会随输入显示。",
   "UMM file": "UMM 文件",

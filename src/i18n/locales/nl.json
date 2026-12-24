@@ -55,6 +55,7 @@
     "one": "Iedereen met deze link kan je volledige te-doenlijst voor deze plaats zien ({count} banner-ID). Een gekopieerde snapshot kan niet worden ingetrokken.",
     "other": "Iedereen met deze link kan je volledige te-doenlijst voor deze plaats zien ({count} banner-ID's). Een gekopieerde snapshot kan niet worden ingetrokken."
   },
+  "Appearance": "Weergave",
   "Around {city}, your last city.": "Rond {city}, je laatste stad.",
   "Ask after I mark a banner done": "Vragen nadat ik een banner als gedaan markeer",
   "Asks for a passphrase: look around on site for the answer": "Vraagt om een passphrase: kijk ter plekke rond voor het antwoord",
@@ -296,6 +297,7 @@
   "Export": "Exporteren",
   "Export current UMM": "Huidige UMM exporteren",
   "Family friendly": "Gezinsvriendelijk",
+  "Festive theme": "Feestthema",
   "Fetched {fetched} of up to {count} banners": {
     "one": "{fetched} van maximaal {count} banner opgehaald",
     "other": "{fetched} van maximaal {count} banners opgehaald"
@@ -554,6 +556,8 @@
   "No matching banners here – zoom out or move the map": "Geen overeenkomende banners hier – zoom uit of verschuif de kaart",
   "No matching catalog cards are available.": "Er zijn geen overeenkomende catalogusitems beschikbaar.",
   "No matching places found.": "Geen overeenkomende plaatsen gevonden.",
+  "No medal yet: nobody has confirmed these answers": "Nog geen medaille: niemand heeft deze antwoorden bevestigd",
+  "No medal: nobody has confirmed the answers yet.": "Geen medaille: nog niemand heeft de antwoorden bevestigd.",
   "No missions planned yet.": "Nog geen missies gepland.",
   "No nearby banners match.": "Geen banners in de buurt gevonden.",
   "No places available.": "Geen plaatsen beschikbaar.",
@@ -829,6 +833,7 @@
   "Snapshot invite copied.": "Snapshot-uitnodiging gekopieerd.",
   "Snapshot invites support at most {count} to-do banners. Choose a more specific place.": "Snapshot-uitnodigingen ondersteunen maximaal {count} te-doenbanners. Kies een specifiekere plaats.",
   "Snapshot {time}": "Snapshot {time}",
+  "Snow and lights from 1 December to 6 January. Saved on this device.": "Sneeuw en lichtjes van 1 december tot 6 januari. Opgeslagen op dit apparaat.",
   "Something went wrong": "Er ging iets mis",
   "Sort: {order}": "Sorteren: {order}",
   "Source code": "Broncode",
@@ -982,6 +987,8 @@
   "Translation editor": "Vertaaleditor",
   "Try again": "Opnieuw proberen",
   "Try signing in here anyway": "Toch hier aanmelden",
+  "Turn off the festive theme": "Feestthema uitzetten",
+  "Turn on the festive theme": "Feestthema aanzetten",
   "Turn syncing on": "Synchroniseren aanzetten",
   "Type a banner title, a city or a region. Results show up as you type.": "Typ een bannertitel, een stad of een regio. Resultaten verschijnen terwijl je typt.",
   "UMM file": "UMM-bestand",

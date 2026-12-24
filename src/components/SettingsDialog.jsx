@@ -4,6 +4,7 @@ import VerifyAgentLink from "./VerifyAgentLink";
 import { BANNERGRESS_AUTH_REQUEST_EVENT } from "../bannergressSync";
 import { useUserSettings } from "../passphraseApi";
 import { LANGUAGES, getLanguageChoice, setLanguageChoice, t } from "../i18n";
+import { setFestiveEnabled, useFestive } from "../festive";
 import { removeSyncedSettings, turnOnSettingsSync, useSettingsSync } from "../settingsSync";
 import { deleteOverlayBackup, downloadMyData, formatLocalDate, formatLocalTime, getExportStatus, getOverlayBackup } from "../accountData";
 
@@ -202,6 +203,7 @@ function SyncSection({ loggedIn }) {
 export default function SettingsDialog({ onClose }) {
   const { status, settings, loggedIn, save, error: loadError } = useUserSettings(true);
   const sync = useSettingsSync();
+  const festive = useFestive();
   const [confirmBlock, setConfirmBlock] = useState(false);
   const [error, setError] = useState("");
   const change = (changes) => {
@@ -235,6 +237,22 @@ export default function SettingsDialog({ onClose }) {
             </option>
           ))}
         </select>
+      </label>
+      <h3 className="ob-settings-h">{t("Appearance")}</h3>
+      <label className="ob-setting">
+        <span className="grow">
+          <b>{t("Festive theme")}</b>
+          <span className="small muted">
+            {t("Snow and lights from 1 December to 6 January. Saved on this device.")}
+          </span>
+        </span>
+        <input
+          type="checkbox"
+          role="switch"
+          className="ob-switch"
+          checked={festive.enabled}
+          onChange={(event) => setFestiveEnabled(event.target.checked)}
+        />
       </label>
       <h3 className="ob-settings-h">{t("Sync between devices")}</h3>
       <SyncSection loggedIn={loggedIn} />

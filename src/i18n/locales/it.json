@@ -55,6 +55,7 @@
     "one": "Chiunque abbia questo link può vedere tutta la tua lista da fare per questo luogo ({count} ID di banner). Uno snapshot copiato non può essere revocato.",
     "other": "Chiunque abbia questo link può vedere tutta la tua lista da fare per questo luogo ({count} ID di banner). Uno snapshot copiato non può essere revocato."
   },
+  "Appearance": "Aspetto",
   "Around {city}, your last city.": "Intorno a {city}, la tua ultima città.",
   "Ask after I mark a banner done": "Chiedi dopo che ho segnato un banner come fatto",
   "Asks for a passphrase: look around on site for the answer": "Richiede una passphrase: guardati intorno sul posto per trovare la risposta",
@@ -296,6 +297,7 @@
   "Export": "Esporta",
   "Export current UMM": "Esporta UMM attuale",
   "Family friendly": "Adatto alle famiglie",
+  "Festive theme": "Tema festivo",
   "Fetched {fetched} of up to {count} banners": {
     "one": "Caricati {fetched} banner su un massimo di {count}",
     "other": "Caricati {fetched} banner su un massimo di {count}"
@@ -554,6 +556,8 @@
   "No matching banners here – zoom out or move the map": "Nessun banner corrispondente qui – riduci lo zoom o sposta la mappa",
   "No matching catalog cards are available.": "Nessuna scheda del catalogo corrispondente.",
   "No matching places found.": "Nessun luogo corrispondente trovato.",
+  "No medal yet: nobody has confirmed these answers": "Ancora nessuna medaglia: nessuno ha confermato queste risposte",
+  "No medal: nobody has confirmed the answers yet.": "Nessuna medaglia: nessuno ha ancora confermato le risposte.",
   "No missions planned yet.": "Ancora nessuna missione pianificata.",
   "No nearby banners match.": "Nessun banner vicino corrisponde.",
   "No places available.": "Nessun luogo disponibile.",
@@ -829,6 +833,7 @@
   "Snapshot invite copied.": "Invito snapshot copiato.",
   "Snapshot invites support at most {count} to-do banners. Choose a more specific place.": "Gli inviti snapshot supportano al massimo {count} banner da fare. Scegli un luogo più specifico.",
   "Snapshot {time}": "Snapshot {time}",
+  "Snow and lights from 1 December to 6 January. Saved on this device.": "Neve e luci dal 1° dicembre al 6 gennaio. Salvato su questo dispositivo.",
   "Something went wrong": "Qualcosa è andato storto",
   "Sort: {order}": "Ordina: {order}",
   "Source code": "Codice sorgente",
@@ -982,6 +987,8 @@
   "Translation editor": "Editor delle traduzioni",
   "Try again": "Riprova",
   "Try signing in here anyway": "Prova comunque ad accedere qui",
+  "Turn off the festive theme": "Disattiva il tema festivo",
+  "Turn on the festive theme": "Attiva il tema festivo",
   "Turn syncing on": "Attiva la sincronizzazione",
   "Type a banner title, a city or a region. Results show up as you type.": "Scrivi il titolo di un banner, una città o una regione. I risultati compaiono mentre scrivi.",
   "UMM file": "File UMM",

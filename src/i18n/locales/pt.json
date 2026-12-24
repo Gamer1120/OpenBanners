@@ -54,6 +54,7 @@
     "one": "Qualquer pessoa com este link pode ver sua lista de tarefas completa deste lugar ({count} ID de banner). Um snapshot copiado não pode ser revogado.",
     "other": "Qualquer pessoa com este link pode ver sua lista de tarefas completa deste lugar ({count} IDs de banner). Um snapshot copiado não pode ser revogado."
   },
+  "Appearance": "Aparência",
   "Around {city}, your last city.": "Perto de {city}, sua última cidade.",
   "Ask after I mark a banner done": "Perguntar depois que eu marcar um banner como concluído",
   "Asks for a passphrase: look around on site for the answer": "Pede uma senha: procure a resposta no local",
@@ -290,6 +291,7 @@
   "Explore Bannergress banners on an interactive map.": "Explore banners do Bannergress em um mapa interativo.",
   "Export": "Exportar",
   "Export current UMM": "Exportar UMM atual",
+  "Festive theme": "Tema festivo",
   "Fetched {fetched} of up to {count} banners": {
     "one": "Carregados {fetched} de até {count} banner",
     "other": "Carregados {fetched} de até {count} banners"
@@ -805,6 +807,7 @@
   "Snapshot invite copied.": "Convite de snapshot copiado.",
   "Snapshot invites support at most {count} to-do banners. Choose a more specific place.": "Convites de snapshot suportam no máximo {count} banners a fazer. Escolha um lugar mais específico.",
   "Snapshot {time}": "Snapshot {time}",
+  "Snow and lights from 1 December to 6 January. Saved on this device.": "Neve e luzes de 1 de dezembro a 6 de janeiro. Guardado neste dispositivo.",
   "Something went wrong": "Algo deu errado",
   "Sort: {order}": "Ordenar: {order}",
   "Source code": "Código-fonte",
@@ -953,6 +956,8 @@
   "Translation editor": "Editor de traduções",
   "Try again": "Tentar de novo",
   "Try signing in here anyway": "Tentar entrar aqui mesmo assim",
+  "Turn off the festive theme": "Desativar o tema festivo",
+  "Turn on the festive theme": "Ativar o tema festivo",
   "Turn syncing on": "Ligar a sincronização",
   "Type a banner title, a city or a region. Results show up as you type.": "Digite o título de um banner, uma cidade ou uma região. Os resultados aparecem enquanto você digita.",
   "UMM file": "Arquivo UMM",

@@ -52,6 +52,7 @@
   "Anyone with this link can see your complete to-do list for this place ({count} banner IDs). A copied snapshot cannot be revoked.": {
     "other": "任何持有此連結的人都能看到你在此地點的完整待辦清單（{count} 個拼圖 ID）。已複製的快照無法撤銷。"
   },
+  "Appearance": "外觀",
   "Around {city}, your last city.": "{city} 周邊，你上次所在的城市。",
   "Ask after I mark a banner done": "在我將拼圖標記為完成後詢問",
   "Asks for a passphrase: look around on site for the answer": "需要通關密語：請在現場四處找找答案",
@@ -283,6 +284,7 @@
   "Explore Bannergress banners on an interactive map.": "在互動地圖上探索 Bannergress 拼圖。",
   "Export": "匯出",
   "Export current UMM": "匯出目前的 UMM",
+  "Festive theme": "節日主題",
   "Fetched {fetched} of up to {count} banners": {
     "other": "已載入 {fetched} / 最多 {count} 個拼圖"
   },
@@ -779,6 +781,7 @@
   "Snapshot invite copied.": "已複製快照邀請。",
   "Snapshot invites support at most {count} to-do banners. Choose a more specific place.": "快照邀請最多支援 {count} 個待辦拼圖。請選擇更明確的地點。",
   "Snapshot {time}": "快照 {time}",
+  "Snow and lights from 1 December to 6 January. Saved on this device.": "12月1日至1月6日顯示雪花和彩燈。儲存在此裝置上。",
   "Something went wrong": "發生問題",
   "Sort: {order}": "排序：{order}",
   "Source code": "原始碼",
@@ -924,6 +927,8 @@
   "Translation editor": "翻譯編輯器",
   "Try again": "重試",
   "Try signing in here anyway": "仍要在這裡登入",
+  "Turn off the festive theme": "關閉節日主題",
+  "Turn on the festive theme": "開啟節日主題",
   "Turn syncing on": "開啟同步",
   "Type a banner title, a city or a region. Results show up as you type.": "輸入拼圖標題、城市或地區。結果會在你輸入時顯示。",
   "UMM file": "UMM 檔案",

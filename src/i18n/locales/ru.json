@@ -58,6 +58,7 @@
     "many": "Любой, у кого есть эта ссылка, увидит весь твой список «В планах» для этого места ({count} ID баннеров). Скопированный снимок нельзя отозвать.",
     "other": "Любой, у кого есть эта ссылка, увидит весь твой список «В планах» для этого места ({count} ID баннеров). Скопированный снимок нельзя отозвать."
   },
+  "Appearance": "Оформление",
   "Around {city}, your last city.": "Около {city}, твоего последнего города.",
   "Ask after I mark a banner done": "Спрашивать после отметки баннера пройденным",
   "Asks for a passphrase: look around on site for the answer": "Нужна кодовая фраза: ищи ответ на месте",
@@ -304,6 +305,7 @@
   "Explore Bannergress banners on an interactive map.": "Ищи баннеры Bannergress на интерактивной карте.",
   "Export": "Экспорт",
   "Export current UMM": "Экспорт текущего в UMM",
+  "Festive theme": "Праздничная тема",
   "Fetched {fetched} of up to {count} banners": {
     "one": "Загружено {fetched} из максимум {count} баннера",
     "few": "Загружено {fetched} из максимум {count} баннеров",
@@ -857,6 +859,7 @@
   "Snapshot invite copied.": "Приглашение-снимок скопировано.",
   "Snapshot invites support at most {count} to-do banners. Choose a more specific place.": "Приглашение-снимок вмещает не больше {count} баннеров «В планах». Выбери место поточнее.",
   "Snapshot {time}": "Снимок {time}",
+  "Snow and lights from 1 December to 6 January. Saved on this device.": "Снег и гирлянды с 1 декабря по 6 января. Сохраняется на этом устройстве.",
   "Something went wrong": "Что-то пошло не так",
   "Sort: {order}": "Сортировка: {order}",
   "Source code": "Исходный код",
@@ -1011,6 +1014,8 @@
   "Translation editor": "Редактор переводов",
   "Try again": "Попробовать ещё раз",
   "Try signing in here anyway": "Всё равно попробовать войти здесь",
+  "Turn off the festive theme": "Выключить праздничную тему",
+  "Turn on the festive theme": "Включить праздничную тему",
   "Turn syncing on": "Включить синхронизацию",
   "Type a banner title, a city or a region. Results show up as you type.": "Введи название баннера, город или регион. Результаты появляются по мере ввода.",
   "UMM file": "Файл UMM",

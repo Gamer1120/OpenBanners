@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { t } from "../i18n";
+import { passphraseNoWait } from "../passphrasePolicy";
 
 // /privacy. Keep this true: each statement was checked against the code and
 // the server on 2026-10-30 (nginx logs ~15 days and not backed up; no
@@ -63,9 +64,13 @@ export default function PrivacyPage() {
           )}
         </li>
         <li>
-          {t(
-            "Passphrase answers become visible to everyone: mission numbers once a moderator approves them, other answers 30 days after they're sent and approved. Typed answers are shown to the moderators in a Telegram chat for review. Banner authors can remove the answers for their banners."
-          )}
+          {passphraseNoWait()
+            ? t(
+                "Passphrase answers become visible to everyone once a moderator has reviewed them. Typed answers are shown to the moderators in a Telegram chat for review. Banner authors can remove the answers for their banners."
+              )
+            : t(
+                "Passphrase answers become visible to everyone: mission numbers once a moderator approves them, other answers 30 days after they're sent and approved. Typed answers are shown to the moderators in a Telegram chat for review. Banner authors can remove the answers for their banners."
+              )}
         </li>
         <li>
           {t(

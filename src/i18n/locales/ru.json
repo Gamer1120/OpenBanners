@@ -1382,5 +1382,7 @@
   "{title} – Mission Day plan (view only)": "{title} – план Mission Day (только просмотр)",
   "© {osm} contributors": "© участники {osm}",
   "“{title}” was deleted.": "«{title}» удалён.",
-  "↓ {length} to the next start": "↓ {length} до следующего старта"
+  "↓ {length} to the next start": "↓ {length} до следующего старта",
+  "in review": "на проверке",
+  "Passphrase answers become visible to everyone once a moderator has reviewed them. Typed answers are shown to the moderators in a Telegram chat for review. Banner authors can remove the answers for their banners.": "Ответы на кодовые фразы становятся видны всем, как только их проверит модератор. Введённые ответы показываются модераторам в чате Telegram для проверки. Авторы баннеров могут удалять ответы к своим баннерам."
 }

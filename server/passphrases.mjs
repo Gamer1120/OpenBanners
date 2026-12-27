@@ -14,6 +14,12 @@
 //   server/passphrases-telegram.mjs, one message per banner): approved ones
 //   still wait out the 30 days, "publish now" skips the wait, rejected ones are
 //   deleted.
+// - Policy change from NO_WAIT_FROM (2027-01-01 00:00 Europe/Amsterdam,
+//   Michael's announcement): authors are no longer asked and there is no 30-day
+//   wait. An answer goes live as soon as a moderator approves it; answers that
+//   were approved and still waiting go live at the cutover (the service runs
+//   promote() every minute). Opt-outs (blocks) still stop publishing: promote()
+//   checks them, and an objection deletes the answers anyway.
 import { createHash, randomBytes } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { createServer } from "node:http";
@@ -28,6 +34,9 @@ import { createTranslationService, loadI18nSource, TranslationError } from "./tr
 
 export const BASE_PATH = "/_openbanners/passphrases/v1";
 export const PENDING_DAYS = 30;
+// 2027-01-01 00:00 Europe/Amsterdam (CET, UTC+1) = 2026-12-31 23:00 UTC.
+export const NO_WAIT_FROM = Date.parse("2027-01-01T00:00:00+01:00");
+export const noWaitPolicy = (at) => at >= NO_WAIT_FROM;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const BANNERGRESS_API = "https://api.bannergress.com";
 const MAX_BODY_BYTES = 64 * 1024;
@@ -341,9 +350,21 @@ export function createPassphraseService({
     return Boolean(agent && db.prepare("SELECT 1 FROM banner_authors WHERE banner_id = ? AND agent = ?").get(bannerId, agent));
   }
 
-  // Pending answers whose 30 days are over become live.
+  // Approved answers become live: before NO_WAIT_FROM once their 30 days are
+  // over, from then on at once (visible_at becomes the time they went live).
+  // Never on a blocked banner or a banner of a blocked author.
+  const NOT_BLOCKED = `NOT EXISTS (SELECT 1 FROM blocks b WHERE b.scope = 'banner' AND b.key = answers.banner_id)
+    AND NOT EXISTS (SELECT 1 FROM banner_authors ba JOIN blocks b ON b.scope = 'author' AND b.key = ba.agent WHERE ba.banner_id = answers.banner_id)`;
   function promote() {
-    db.prepare("UPDATE answers SET status = 'live' WHERE status = 'pending' AND approved_at IS NOT NULL AND visible_at <= ?").run(now());
+    const at = now();
+    if (noWaitPolicy(at)) {
+      return Number(
+        db.prepare(`UPDATE answers SET status = 'live', visible_at = MIN(visible_at, ?) WHERE status = 'pending' AND approved_at IS NOT NULL AND ${NOT_BLOCKED}`).run(at).changes
+      );
+    }
+    return Number(
+      db.prepare(`UPDATE answers SET status = 'live' WHERE status = 'pending' AND approved_at IS NOT NULL AND visible_at <= ? AND ${NOT_BLOCKED}`).run(at).changes
+    );
   }
 
 
@@ -438,7 +459,7 @@ export function createPassphraseService({
     return {
       bannerId,
       blocked: blockFor(bannerId),
-      pendingDays: PENDING_DAYS,
+      pendingDays: noWaitPolicy(now()) ? 0 : PENDING_DAYS,
       viewer: identity ? { agent: identity.agent, isAuthor: author } : null,
       confirmations: confirmationsOf(bannerId, identity),
       answers: rows.map((row) => {
@@ -511,12 +532,13 @@ export function createPassphraseService({
       for (const { mission, step, kind, answer, stepIndex } of prepared) {
         const normalized = normalizeAnswer(answer);
         // Authors' answers are live at once. Everything else waits for a moderator;
-        // mission numbers show as soon as one approves, typed answers after the 30 days.
+        // mission numbers show as soon as one approves, typed answers after the 30 days
+        // (from NO_WAIT_FROM: as soon as one approves, too).
         const live = author;
         const row = insert.get(
           bannerId, mission.id, mission.index, stepIndex, step.poiId, kind, answer, normalized,
           author ? "author" : "crowd", live ? "live" : "pending", identity.userId, at,
-          live || kind === "number" ? at : at + PENDING_DAYS * DAY_MS,
+          live || kind === "number" || noWaitPolicy(at) ? at : at + PENDING_DAYS * DAY_MS,
           live ? at : null,
           identity.agent
         );
@@ -641,7 +663,8 @@ export function createPassphraseService({
     promote();
     const agent = agentKey(identity.agent);
     const blockedAll = Boolean(agent && db.prepare("SELECT 1 FROM blocks WHERE scope = 'author' AND key = ?").get(agent));
-    const pending = agent
+    // From NO_WAIT_FROM authors aren't asked any more: no notice, no contact logged.
+    const pending = agent && !noWaitPolicy(now())
       ? db.prepare(`SELECT a.banner_id AS bannerId, b.title, COUNT(*) AS count, MIN(a.visible_at) AS visibleAt
           FROM answers a JOIN banner_authors ba ON ba.banner_id = a.banner_id AND ba.agent = ?
           LEFT JOIN banners b ON b.banner_id = a.banner_id
@@ -1103,7 +1126,7 @@ export function createPassphraseService({
       return db.prepare(`${REVIEW_SQL} WHERE a.status = 'live' AND a.visible_at >= ? AND a.visible_at <= ?
         ORDER BY a.visible_at DESC, a.mission_index, a.step_index`).all(since, now());
     },
-    // approve: visible once its 30 days are over; publish: visible now; reject: deleted.
+    // approve: visible once its 30 days are over (from NO_WAIT_FROM: now); publish: visible now; reject: deleted.
     decide(id, action) {
       const row = moderation.get(id);
       if (!row) {
@@ -1113,7 +1136,8 @@ export function createPassphraseService({
       if (action === "approve") {
         db.prepare("UPDATE answers SET approved_at = COALESCE(approved_at, ?) WHERE id = ?").run(at, id);
       } else if (action === "publish") {
-        db.prepare("UPDATE answers SET approved_at = COALESCE(approved_at, ?), status = 'live', visible_at = MIN(visible_at, ?) WHERE id = ?").run(at, at, id);
+        // promote() below makes it live (unless the banner is blocked).
+        db.prepare("UPDATE answers SET approved_at = COALESCE(approved_at, ?), visible_at = MIN(visible_at, ?) WHERE id = ?").run(at, at, id);
       } else if (action === "reject") {
         db.prepare("DELETE FROM answers WHERE id = ?").run(id);
         return { ...row, decided: "reject" };
@@ -1147,6 +1171,8 @@ export function createPassphraseService({
       return Number(db.prepare("DELETE FROM blocks WHERE scope = ? AND key = ?").run(scope, scope === "author" ? agentKey(key) : key).changes);
     },
     blocks: () => db.prepare("SELECT scope, key, via, at FROM blocks ORDER BY at").all(),
+    // True from NO_WAIT_FROM: no 30-day wait, authors aren't asked.
+    noWait: () => noWaitPolicy(now()),
     logContact(agent, channel, bannerId, note) {
       db.prepare("INSERT INTO contact_attempts (agent, banner_id, channel, note, at) VALUES (?, ?, ?, ?, ?)").run(agentKey(agent), bannerId, channel, note, now());
     },
@@ -1245,6 +1271,20 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   server.listen(port, "127.0.0.1", () => {
     process.stdout.write(`OpenBanners passphrases listening on 127.0.0.1:${port}\n`);
   });
+  // Publish approved answers whose time has come (30 days over, or the
+  // NO_WAIT_FROM cutover) without waiting for someone to read them.
+  const promoteNow = () => {
+    try {
+      const changed = service.promote();
+      if (changed) {
+        process.stdout.write(`passphrases: ${changed} approved answer(s) went live\n`);
+      }
+    } catch (error) {
+      process.stderr.write(`passphrases: promote: ${error?.message ?? error}\n`);
+    }
+  };
+  promoteNow();
+  setInterval(promoteNow, 60 * 1000).unref();
   if (process.env.OPENBANNERS_TELEGRAM_BOT_TOKEN) {
     const { startModerationBot } = await import("./passphrases-telegram.mjs");
     bot = startModerationBot({

@@ -1252,5 +1252,7 @@
   "{title} – Mission Day plan (view only)": "{title} – Mission Day-plan (alleen bekiekn)",
   "© {osm} contributors": "© {osm}-biedragers",
   "“{title}” was deleted.": "“{title}” is votedaan.",
-  "↓ {length} to the next start": "↓ {length} noar de volgende start"
+  "↓ {length} to the next start": "↓ {length} noar de volgende start",
+  "in review": "wördt beoordeeld",
+  "Passphrase answers become visible to everyone once a moderator has reviewed them. Typed answers are shown to the moderators in a Telegram chat for review. Banner authors can remove the answers for their banners.": "Passphrase-antwoorden wördt veur iederene zichtboar zodra n moderator ze beoordeeld hef. De moderators kriegt etypte antwoorden ter controle te zeen in n Telegram-chat. Makers van n banner könt de antwoorden veur eer banners votdoon."
 }

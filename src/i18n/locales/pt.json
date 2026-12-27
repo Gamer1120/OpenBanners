@@ -1252,5 +1252,7 @@
   "{title} – Mission Day plan (view only)": "{title} – plano de Mission Day (somente leitura)",
   "© {osm} contributors": "© Colaboradores do {osm}",
   "“{title}” was deleted.": "“{title}” foi excluído.",
-  "↓ {length} to the next start": "↓ {length} até o próximo início"
+  "↓ {length} to the next start": "↓ {length} até o próximo início",
+  "in review": "em análise",
+  "Passphrase answers become visible to everyone once a moderator has reviewed them. Typed answers are shown to the moderators in a Telegram chat for review. Banner authors can remove the answers for their banners.": "As respostas de senhas ficam visíveis para todos assim que um moderador as analisa. Respostas digitadas são mostradas aos moderadores em um chat do Telegram para revisão. Os autores dos banners podem remover as respostas dos seus banners."
 }

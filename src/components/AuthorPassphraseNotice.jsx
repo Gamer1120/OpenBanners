@@ -4,9 +4,11 @@ import { Key } from "@mui/icons-material";
 import { useBannergressAuth } from "../bannergressSync";
 import { getMyPassphraseNotices } from "../passphraseApi";
 import { getFormatLanguage, t, tn } from "../i18n";
+import { passphraseNoWait } from "../passphrasePolicy";
 
 // Tells a logged-in, verified author that passphrase answers were suggested
 // for their banners, so they can publish or object before they show.
+// From 2027-01-01 (passphrasePolicy.js) authors aren't asked any more: no notice.
 export default function AuthorPassphraseNotice() {
   const auth = useBannergressAuth();
   const loggedIn = Boolean(auth?.accessToken || auth?.refreshToken);
@@ -27,7 +29,7 @@ export default function AuthorPassphraseNotice() {
     };
   }, [loggedIn]);
 
-  if (!pending.length) {
+  if (!pending.length || passphraseNoWait()) {
     return null;
   }
 

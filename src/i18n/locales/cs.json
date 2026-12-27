@@ -1382,5 +1382,7 @@
   "{title} – Mission Day plan (view only)": "{title} – plán Mission Day (jen prohlížení)",
   "© {osm} contributors": "© přispěvatelé {osm}",
   "“{title}” was deleted.": "„{title}“ byl smazán.",
-  "↓ {length} to the next start": "↓ {length} k dalšímu startu"
+  "↓ {length} to the next start": "↓ {length} k dalšímu startu",
+  "in review": "v kontrole",
+  "Passphrase answers become visible to everyone once a moderator has reviewed them. Typed answers are shown to the moderators in a Telegram chat for review. Banner authors can remove the answers for their banners.": "Odpovědi k heslům jsou vidět pro všechny, jakmile je zkontroluje moderátor. Napsané odpovědi se ke kontrole ukazují moderátorům v chatu na Telegramu. Autoři bannerů můžou odpovědi ke svým bannerům odstranit."
 }

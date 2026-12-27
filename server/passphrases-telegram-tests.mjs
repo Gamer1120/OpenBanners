@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createPassphraseService, openDatabase } from "./passphrases.mjs";
+import { createPassphraseService, NO_WAIT_FROM, openDatabase } from "./passphrases.mjs";
 import { authorMessage, authorMessageBlocks, createModerationBot } from "./passphrases-telegram.mjs";
 
 const token = (sub) => `x.${Buffer.from(JSON.stringify({ sub })).toString("base64url")}.y`;
 const MIN = 60 * 1000;
 
-function setup() {
-  let clock = Date.UTC(2026, 9, 23);
+function setup({ start = Date.UTC(2026, 9, 23) } = {}) {
+  let clock = start;
   const bannergress = async (url, { headers = {} } = {}) => {
     if (url.endsWith("/user")) {
       return { ok: true, status: 200, json: async () => ({}) };
@@ -38,7 +38,7 @@ function setup() {
   const press = (data, message_id) =>
     bot.handleUpdate({ callback_query: { id: "q", from: { id: 42 }, data, message: { message_id, chat: { id: 42 } } } });
   const buttons = (markup) => (markup?.inline_keyboard ?? []).flat().map((b) => b.callback_data);
-  return { service, bot, calls, submit, sent, press, buttons, advance: (ms) => (clock += ms) };
+  return { service, bot, calls, submit, sent, press, buttons, advance: (ms) => (clock += ms), setClock: (ms) => (clock = ms) };
 }
 
 test("answers for one banner become one message, once the banner is quiet", async () => {
@@ -346,3 +346,55 @@ test("author message: passphrase numbers count passphrase steps only, banner URL
   assert.equal(blocks.join("\n"), authorMessage("b", many, "https://x").intro + many.map((_, i) => `Mission ${i + 1}, passphrase 1: answer number ${i}`).join("\n"));
   assert.match(blocks.at(-1), /Mission 300, passphrase 1: answer number 299$/);
 });
+
+// Policy change 2027-01-01 00:00 Europe/Amsterdam: Approve publishes at once, authors aren't asked.
+const LAST_OLD_MINUTE = Date.parse("2026-12-31T23:59:00+01:00");
+
+test("2026-12-31 23:59: the message still has Publish all now and ✉️ Message to author", async () => {
+  const { bot, submit, sent, buttons, setClock } = setup({ start: LAST_OLD_MINUTE - 20 * MIN });
+  await submit("m1", 0, "Blue");
+  setClock(LAST_OLD_MINUTE);
+  await bot.notifyPending();
+  const { text, reply_markup } = sent()[0].body;
+  assert.match(text, /after their 30 days/);
+  assert.deepEqual(buttons(reply_markup).map((b) => b.split(":").at(-1)), ["a", "p", "r", "items", buttons(reply_markup).at(-1).split(":").at(-1)]);
+  assert.match(buttons(reply_markup).at(-1), /^pp:m:\d+$/);
+});
+
+test("from 2027-01-01 00:00: Approve all publishes at once, no author message", async () => {
+  const { service, bot, submit, sent, press, buttons, calls, setClock } = setup({ start: NO_WAIT_FROM - 20 * MIN });
+  await submit("m1", 0, "Blue");
+  await submit("m2", 0, "Green");
+  setClock(NO_WAIT_FROM);
+  await bot.notifyPending();
+  const message = sent()[0].body;
+  assert.match(message.text, /Approve publishes them at once/);
+  assert.doesNotMatch(message.text, /30 days/);
+  const data = buttons(message.reply_markup);
+  assert.ok(!data.some((b) => /^pp:m:/.test(b)), "no ✉️ Message to author");
+  assert.deepEqual(data.map((b) => b.split(":")[3]), ["a", "r", "items"]);
+  const review = data[0].split(":")[2];
+  await press(`pp:r:${review}:a`, 101);
+  const edit = calls.filter((c) => c.method === "editMessageText").at(-1).body;
+  assert.match(edit.text, /🚀 1\.1 .*live/);
+  assert.match(edit.text, /🚀 2\.1 .*live/);
+  assert.equal(edit.reply_markup, undefined, "all decided, and no author-message button");
+  assert.equal(service.moderation.openForBanner("b1-aaaa").length, 0);
+});
+
+test("after the cutover an old ✉️ button refuses, and /help has no /approved", async () => {
+  const { bot, submit, sent, press, buttons, calls, setClock } = setup({ start: NO_WAIT_FROM - 20 * MIN });
+  await submit("m1", 0, "Blue");
+  setClock(NO_WAIT_FROM - MIN);
+  await bot.notifyPending();
+  const old = buttons(sent()[0].body.reply_markup).at(-1);
+  assert.match(old, /^pp:m:\d+$/);
+  setClock(NO_WAIT_FROM);
+  const before = sent().length;
+  await press(old, 101);
+  assert.equal(sent().length, before, "no author text is sent");
+  assert.match(calls.filter((c) => c.method === "answerCallbackQuery").at(-1).body.text, /aren't asked any more/);
+  await bot.handleUpdate({ message: { chat: { id: 42, type: "private" }, from: { id: 42 }, text: "/help" } });
+  assert.doesNotMatch(sent().at(-1).body.text, /\/approved/);
+});
+

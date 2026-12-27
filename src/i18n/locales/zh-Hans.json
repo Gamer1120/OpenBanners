@@ -1187,5 +1187,7 @@
   "{title} – Mission Day plan (view only)": "{title} – 任务日计划（仅查看）",
   "© {osm} contributors": "© {osm} 贡献者",
   "“{title}” was deleted.": "“{title}”已删除。",
-  "↓ {length} to the next start": "↓ 距下一个起点 {length}"
+  "↓ {length} to the next start": "↓ 距下一个起点 {length}",
+  "in review": "审核中",
+  "Passphrase answers become visible to everyone once a moderator has reviewed them. Typed answers are shown to the moderators in a Telegram chat for review. Banner authors can remove the answers for their banners.": "口令的答案在版主审核后即对所有人可见。输入的答案会在 Telegram 聊天中展示给版主审核。横幅作者可以删除自己横幅的答案。"
 }

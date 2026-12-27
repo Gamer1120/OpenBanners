@@ -4,15 +4,15 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { createPassphraseService, openDatabase, PENDING_DAYS } from "./passphrases.mjs";
+import { createPassphraseService, NO_WAIT_FROM, noWaitPolicy, openDatabase, PENDING_DAYS } from "./passphrases.mjs";
 
 const DAY = 24 * 60 * 60 * 1000;
 const token = (sub) => `x.${Buffer.from(JSON.stringify({ sub })).toString("base64url")}.y`;
 
 // Bannergress stand-in: two users, one of them the verified author "Maker";
 // mission authors are only sent with a login, as on Bannergress.
-function setup({ verified = { alice: null, maker: "Maker" }, unlimitedAgents = [] } = {}) {
-  let clock = Date.UTC(2026, 9, 22);
+function setup({ verified = { alice: null, maker: "Maker" }, unlimitedAgents = [], start = Date.UTC(2026, 9, 22) } = {}) {
+  let clock = start;
   const banner = (auth) => ({
     id: "b1-aaaa",
     title: "Banner One",
@@ -31,9 +31,10 @@ function setup({ verified = { alice: null, maker: "Maker" }, unlimitedAgents = [
     }
     return { ok: false, status: 404 };
   };
-  const service = createPassphraseService({ db: openDatabase(":memory:"), fetchImpl, now: () => clock, unlimitedAgents });
+  const db = openDatabase(":memory:");
+  const service = createPassphraseService({ db, fetchImpl, now: () => clock, unlimitedAgents });
   const as = (sub) => ({ authorization: `Bearer ${token(sub)}` });
-  return { service, as, advance: (ms) => (clock += ms) };
+  return { service, as, db, advance: (ms) => (clock += ms), setClock: (ms) => (clock = ms) };
 }
 
 test("reading is public, writing needs a login", async () => {
@@ -319,4 +320,84 @@ test("review messages from before /approved get kind 'review'", () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+// Policy change 2027-01-01 00:00 Europe/Amsterdam: no author approval, no 30-day wait.
+const MINUTE = 60 * 1000;
+const LAST_OLD_MINUTE = Date.parse("2026-12-31T23:59:00+01:00");
+const typed = (missionId, stepIndex, text) => ({ answers: [{ missionId, stepIndex, kind: "text", text }] });
+
+test("the cutover is 2027-01-01 00:00 in Amsterdam", () => {
+  assert.equal(new Date(NO_WAIT_FROM).toISOString(), "2026-12-31T23:00:00.000Z");
+  assert.equal(noWaitPolicy(LAST_OLD_MINUTE), false);
+  assert.equal(noWaitPolicy(NO_WAIT_FROM - 1), false);
+  assert.equal(noWaitPolicy(NO_WAIT_FROM), true);
+});
+
+test("2026-12-31 23:59: an approved typed answer still waits its 30 days", async () => {
+  const { service, as } = setup({ start: LAST_OLD_MINUTE - DAY });
+  const { ids } = await service.handle("POST", "/banners/b1-aaaa/answers", as("alice"), typed("m2", 0, "Blue"));
+  const row = service.moderation.decide(ids[0], "approve");
+  assert.equal(row.status, "pending");
+  assert.equal(row.visible_at, LAST_OLD_MINUTE - DAY + PENDING_DAYS * DAY);
+  assert.equal((await service.handle("GET", "/banners/b1-aaaa", {}, null)).pendingDays, PENDING_DAYS);
+});
+
+test("from 2027-01-01 00:00 an approved typed answer is live at once, and pendingDays is 0", async () => {
+  const { service, as } = setup({ start: NO_WAIT_FROM });
+  const { ids } = await service.handle("POST", "/banners/b1-aaaa/answers", as("alice"), typed("m2", 0, "Blue"));
+  const listed = await service.handle("GET", "/banners/b1-aaaa", {}, null);
+  assert.equal(listed.answers[0].status, "pending", "still needs the review");
+  assert.equal(listed.answers[0].answer, null);
+  assert.equal(listed.pendingDays, 0);
+  const row = service.moderation.decide(ids[0], "approve");
+  assert.equal(row.status, "live");
+  assert.equal((await service.handle("GET", "/banners/b1-aaaa", {}, null)).answers[0].answer, "Blue");
+});
+
+test("answers waiting at the cutover go live at 00:00, unless the author opted out", async () => {
+  const { service, as, setClock } = setup({ start: NO_WAIT_FROM - 10 * DAY });
+  const waiting = await service.handle("POST", "/banners/b1-aaaa/answers", as("alice"), typed("m2", 0, "Blue"));
+  service.moderation.decide(waiting.ids[0], "approve");
+  const unreviewed = await service.handle("POST", "/banners/b1-aaaa/answers", as("alice"), typed("m1", 1, "Red"));
+  setClock(LAST_OLD_MINUTE);
+  assert.equal(service.promote(), 0);
+  assert.equal(service.moderation.get(waiting.ids[0]).status, "pending");
+  setClock(NO_WAIT_FROM);
+  assert.equal(service.promote(), 1);
+  const live = service.moderation.get(waiting.ids[0]);
+  assert.equal(live.status, "live");
+  assert.equal(live.visible_at, NO_WAIT_FROM, "went live at the cutover, so /live lists it");
+  assert.equal(service.moderation.get(unreviewed.ids[0]).status, "pending", "unreviewed answers still need a moderator");
+  assert.equal(service.moderation.decide(unreviewed.ids[0], "approve").status, "live");
+});
+
+test("after the cutover opt-outs still stop publishing (checked when publishing)", async () => {
+  const { service, as, setClock, db } = setup({ start: NO_WAIT_FROM - DAY });
+  // alice's login teaches the service that Maker is the banner's author.
+  const { ids } = await service.handle("POST", "/banners/b1-aaaa/answers", as("alice"), typed("m2", 0, "Blue"));
+  service.moderation.decide(ids[0], "approve");
+  // An author-wide opt-out whose answers weren't deleted (only the block row).
+  db.prepare("INSERT INTO blocks (scope, key, via, at) VALUES ('author', 'maker', 'test', 0)").run();
+  setClock(NO_WAIT_FROM + MINUTE);
+  assert.equal(service.promote(), 0);
+  assert.equal(service.moderation.decide(ids[0], "publish").status, "pending", "Publish now doesn't override an opt-out");
+  db.prepare("DELETE FROM blocks").run();
+  // Same for a per-banner opt-out.
+  db.prepare("INSERT INTO blocks (scope, key, via, at) VALUES ('banner', 'b1-aaaa', 'test', 0)").run();
+  assert.equal(service.promote(), 0);
+  db.prepare("DELETE FROM blocks").run();
+  assert.equal(service.promote(), 1);
+  // A normal objection deletes the answers and refuses new ones, after the cutover too.
+  service.moderation.block("banner", "b1-aaaa", "telegram");
+  assert.equal(service.moderation.get(ids[0]), null);
+  await assert.rejects(service.handle("POST", "/banners/b1-aaaa/answers", as("alice"), typed("m2", 0, "Green")), { code: "blocked" });
+});
+
+test("after the cutover authors get no notice any more", async () => {
+  const { service, as, setClock } = setup({ start: NO_WAIT_FROM - DAY });
+  await service.handle("POST", "/banners/b1-aaaa/answers", as("alice"), typed("m2", 0, "Blue"));
+  assert.equal((await service.handle("GET", "/me", as("maker"), null)).pending.length, 1);
+  setClock(NO_WAIT_FROM);
+  assert.deepEqual((await service.handle("GET", "/me", as("maker"), null)).pending, []);
 });

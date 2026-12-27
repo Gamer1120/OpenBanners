@@ -13,6 +13,9 @@
 // - Anyone else who writes to the bot (an author objecting via Telegram) gets
 //   told how to object, and the message is forwarded to the moderators.
 // Only Telegram user ids in OPENBANNERS_TELEGRAM_MODERATORS can moderate.
+// From NO_WAIT_FROM (2027-01-01 00:00 Amsterdam, moderation.noWait()) authors
+// aren't asked and there is no 30-day wait: Approve publishes at once, there is
+// no separate Publish now and no ✉️ Message to author.
 
 // Translation suggestions ride along: one message per language
 // (server/translations-telegram.mjs), callback data "tr:…".
@@ -122,7 +125,7 @@ export function renderLive(rows, siteUrl, days) {
 const DONE = { a: "Approved", p: "Published", r: "Rejected" };
 const ACTIONS = { a: "approve", p: "publish", r: "reject" };
 
-export function renderReview(review, rows, siteUrl) {
+export function renderReview(review, rows, siteUrl, noWait = false) {
   const byId = new Map(rows.filter(Boolean).map((row) => [row.id, row]));
   const first = rows.find(Boolean);
   const link = `${siteUrl}/banner/${encodeURIComponent(review.banner_id)}`;
@@ -147,7 +150,7 @@ export function renderReview(review, rows, siteUrl) {
     `${review.items.length} answer${review.items.length > 1 ? "s" : ""} (mission.waypoint)` +
       (counts.review ? ` · ${counts.review} to review` : "") +
       (counts.approved ? ` · ${counts.approved} approved` : ""),
-    "<i>Approve: mission numbers show at once, typed answers after their 30 days.</i>",
+    noWait ? "<i>Approve publishes them at once.</i>" : "<i>Approve: mission numbers show at once, typed answers after their 30 days.</i>",
     "",
   ];
   let text = head.join("\n");
@@ -165,7 +168,7 @@ export function renderReview(review, rows, siteUrl) {
   return { text: text.trimEnd(), counts };
 }
 
-export function keyboardFor(review, rows) {
+export function keyboardFor(review, rows, noWait = false) {
   const byId = new Map(rows.filter(Boolean).map((row) => [row.id, row]));
   const open = review.items
     .map((item) => ({ item, state: stateOf(byId.get(item.id)) }))
@@ -177,7 +180,8 @@ export function keyboardFor(review, rows) {
   if (review.mode === "items") {
     const perAnswer = open.slice(0, MAX_ITEM_ROWS).map(({ item, state }) => [
       ...(state === "review" ? [{ text: `${place(item)} ✅`, callback_data: `pp:i:${review.id}:${item.id}:a` }] : []),
-      { text: `${place(item)} 🚀`, callback_data: `pp:i:${review.id}:${item.id}:p` },
+      // Without the wait, approving publishes: no separate 🚀 (except for leftovers already approved).
+      ...(noWait && state === "review" ? [] : [{ text: `${place(item)} 🚀`, callback_data: `pp:i:${review.id}:${item.id}:p` }]),
       { text: `${place(item)} 🗑`, callback_data: `pp:i:${review.id}:${item.id}:r` },
       // A correction: the old live answer can go too.
       ...(item.alt && !item.altRemoved ? [{ text: `${place(item)} 🗑 old`, callback_data: `pp:i:${review.id}:${item.id}:o` }] : []),
@@ -185,6 +189,17 @@ export function keyboardFor(review, rows) {
     return { inline_keyboard: [...perAnswer, [{ text: "« All at once", callback_data: cb("back") }]] };
   }
   const toReview = open.some(({ state }) => state === "review");
+  if (noWait) {
+    return {
+      inline_keyboard: [
+        [
+          toReview ? { text: "✅ Approve all", callback_data: cb("a") } : { text: "🚀 Publish all now", callback_data: cb("p") },
+          { text: "🗑 Reject all", callback_data: cb("r") },
+        ],
+        [{ text: "✏️ Per answer", callback_data: cb("items") }],
+      ],
+    };
+  }
   return {
     inline_keyboard: [
       ...(toReview
@@ -212,7 +227,10 @@ export function keyboardFor(review, rows) {
 
 // ✉️ Message to author: while the message lists any answer that isn't rejected,
 // also once every answer is decided (then it is the only button).
-export function messageRow(review, rows) {
+export function messageRow(review, rows, noWait = false) {
+  if (noWait) {
+    return [];
+  }
   const byId = new Map(rows.filter(Boolean).map((row) => [row.id, row]));
   return review.items.some((item) => stateOf(byId.get(item.id)) !== "rejected")
     ? [[{ text: "✉️ Message to author", callback_data: `pp:m:${review.id}` }]]
@@ -282,11 +300,11 @@ export function authorMessageBlocks({ intro, answers }, limit = MAX_TEXT) {
   return blocks.map((block) => block.trimEnd());
 }
 
-const HELP = [
+const helpText = (noWait) => [
   "<b>OpenBanners passphrase moderation</b>",
   "Answers come in as one message per banner, once nobody has added any for a while.",
   "/pending: a fresh message for every banner with answers still to decide on, and for every language with translation suggestions",
-  "/approved: approved answers still waiting out their 30 days, per banner with the date they become visible; tap a banner to publish now",
+  ...(noWait ? [] : ["/approved: approved answers still waiting out their 30 days, per banner with the date they become visible; tap a banner to publish now"]),
   `/live [days]: answers that went live in the last ${LIVE_DAYS} days (or the number of days you give)`,
   "/blocks: banners and authors that objected",
   "/block banner &lt;banner-id&gt; or /block author &lt;agent&gt;: delete their answers and block new ones",
@@ -331,6 +349,7 @@ export function createModerationBot({
     api("sendMessage", { chat_id: chatId, text, parse_mode: "HTML", disable_web_page_preview: true, ...extra });
 
   const rowsOf = (review) => review.items.map((item) => moderation.get(item.id));
+  const noWait = () => Boolean(moderation.noWait?.());
   const translationReviews = translations
     ? createTranslationReviewer({ api, send, moderators, translations, quietMs, now, log })
     : null;
@@ -338,11 +357,11 @@ export function createModerationBot({
   async function redraw(reviewId, chatId, messageId) {
     const review = moderation.reviews.get(reviewId);
     const rows = rowsOf(review);
-    const { text } = renderReview(review, rows, siteUrl);
-    let keyboard = keyboardFor(review, rows);
+    const { text } = renderReview(review, rows, siteUrl, noWait());
+    let keyboard = keyboardFor(review, rows, noWait());
     if (!keyboard) {
       moderation.reviews.close(review.id);
-      const row = messageRow(review, rows);
+      const row = messageRow(review, rows, noWait());
       keyboard = row.length ? { inline_keyboard: row } : undefined;
     }
     await api("editMessageText", {
@@ -387,8 +406,8 @@ export function createModerationBot({
       }
       const id = moderation.reviews.create(bannerId, chatId, items, kind);
       const review = moderation.reviews.get(id);
-      const { text } = renderReview(review, rows, siteUrl);
-      const message = await send(chatId, text, { reply_markup: keyboardFor(review, rows) });
+      const { text } = renderReview(review, rows, siteUrl, noWait());
+      const message = await send(chatId, text, { reply_markup: keyboardFor(review, rows, noWait()) });
       moderation.reviews.setMessage(id, message.message_id);
     }
     for (const row of rows) {
@@ -445,6 +464,9 @@ export function createModerationBot({
     // ✉️ Message to author: read-only, so it works on decided (closed) messages too.
     const message = /^pp:m:(\d+)$/.exec(query.data ?? "");
     if (message) {
+      if (noWait()) {
+        return reply("Authors aren't asked any more since 1 January 2027: answers are published once approved.");
+      }
       const review = moderation.reviews.get(Number(message[1]));
       const rows = review ? moderation.allForBanner(review.banner_id) : [];
       if (!rows.length) {
@@ -555,7 +577,7 @@ export function createModerationBot({
       moderation.logContact(args[0], args[1], null, args.slice(2).join(" ") || null);
       return send(chatId, `Logged: contacted ${escapeHtml(args[0])} via ${escapeHtml(args[1])}.`);
     }
-    return send(chatId, HELP);
+    return send(chatId, helpText(noWait()));
   }
 
   async function onMessage(message) {

@@ -608,3 +608,22 @@ describe("a verified author verifies the answers", () => {
     __setCatalogForTests("en", {});
   });
 });
+
+describe("passphrase policy cutover (2027-01-01 00:00 Amsterdam)", () => {
+  const typed = { id: 9, missionId: "m2", missionIndex: 1, stepIndex: 0, kind: "text", status: "pending", answer: null, reviewed: false, visibleAt: "2027-01-20T10:00:00.000Z" };
+  afterEach(() => vi.restoreAllMocks());
+
+  it("2026-12-31 23:59: a typed answer in review still shows its earliest date", () => {
+    vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-12-31T23:59:00+01:00"));
+    render(<WaypointAnswer d={d({ data: { answers: [typed] } })} missionId="m2" missionIndex={1} stepIndex={0} />);
+    expect(screen.getByText(/in review, visible from/)).toBeInTheDocument();
+  });
+
+  it("2027-01-01 00:00: a typed answer in review says only that, no date", () => {
+    vi.spyOn(Date, "now").mockReturnValue(Date.parse("2027-01-01T00:00:00+01:00"));
+    render(<WaypointAnswer d={d({ data: { answers: [typed, { ...typed, id: 10, missionId: "m1", missionIndex: 0, stepIndex: 1, reviewed: true }] } })} missionId="m2" missionIndex={1} stepIndex={0} />);
+    expect(screen.getByText(/in review/)).toBeInTheDocument();
+    expect(screen.queryByText(/visible from|unless the author objects/)).toBeNull();
+  });
+});
+

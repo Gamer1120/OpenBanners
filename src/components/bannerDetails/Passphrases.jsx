@@ -13,6 +13,7 @@ import {
 } from "../../passphraseApi";
 import ObModal from "../ObModal";
 import { getFormatLanguage, t, tn } from "../../i18n";
+import { passphraseNoWait } from "../../passphrasePolicy";
 
 // Flow: answers live at their own waypoint (see, confirm, add one, save as you
 // go). The Missions tab card only says how many are known and asks the one
@@ -448,6 +449,8 @@ export function WaypointAnswer({ d, missionId, missionIndex, stepIndex, deleted 
             ? t("waiting for you to publish it")
             : answer.kind === "number"
               ? t("mission number, in review")
+              : passphraseNoWait()
+              ? t("in review")
               : answer.reviewed
               ? t("visible from {date}, unless the author objects", { date: longDate(answer.visibleAt) })
               : t("in review, visible from {date} at the earliest", { date: longDate(answer.visibleAt) })}
@@ -502,7 +505,10 @@ function AuthorTools({ d }) {
                 <span className="small muted">{where(answer)}</span>
                 <br />
                 {answer.answer}
-                <span className="small muted"> · {t("shows on {date}", { date: longDate(answer.visibleAt) })}</span>
+                <span className="small muted">
+                  {" · "}
+                  {passphraseNoWait() ? t("in review") : t("shows on {date}", { date: longDate(answer.visibleAt) })}
+                </span>
               </span>
               <button type="button" className="btn tonal sl" onClick={() => act({ action: "approve", answerId: answer.id })}>
                 {t("Publish")}

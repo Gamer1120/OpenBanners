@@ -1187,5 +1187,7 @@
   "{title} – Mission Day plan (view only)": "{title} – rencana Mission Day (hanya lihat)",
   "© {osm} contributors": "© Kontributor {osm}",
   "“{title}” was deleted.": "“{title}” sudah dihapus.",
-  "↓ {length} to the next start": "↓ {length} ke titik awal berikutnya"
+  "↓ {length} to the next start": "↓ {length} ke titik awal berikutnya",
+  "in review": "sedang ditinjau",
+  "Passphrase answers become visible to everyone once a moderator has reviewed them. Typed answers are shown to the moderators in a Telegram chat for review. Banner authors can remove the answers for their banners.": "Jawaban passphrase bisa dilihat semua orang setelah ditinjau moderator. Jawaban yang diketik ditunjukkan ke moderator di obrolan Telegram untuk diperiksa. Pembuat banner bisa menghapus jawaban untuk banner mereka."
 }

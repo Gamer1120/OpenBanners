@@ -1187,5 +1187,7 @@
   "{title} – Mission Day plan (view only)": "{title} – ミッションデイ・プラン (閲覧のみ)",
   "© {osm} contributors": "© {osm} の貢献者",
   "“{title}” was deleted.": "「{title}」を削除しました。",
-  "↓ {length} to the next start": "↓ 次のスタートまで {length}"
+  "↓ {length} to the next start": "↓ 次のスタートまで {length}",
+  "in review": "審査中",
+  "Passphrase answers become visible to everyone once a moderator has reviewed them. Typed answers are shown to the moderators in a Telegram chat for review. Banner authors can remove the answers for their banners.": "パスフレーズの回答は、モデレーターが確認した時点で全員に公開されます。入力された回答は確認のため Telegram のチャットでモデレーターに表示されます。バナーの作者は自分のバナーの回答を削除できます。"
 }

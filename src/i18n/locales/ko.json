@@ -1187,5 +1187,7 @@
   "{title} – Mission Day plan (view only)": "{title} – Mission Day 계획(보기 전용)",
   "© {osm} contributors": "© {osm} 기여자",
   "“{title}” was deleted.": "“{title}”이(가) 삭제되었습니다.",
-  "↓ {length} to the next start": "↓ 다음 시작점까지 {length}"
+  "↓ {length} to the next start": "↓ 다음 시작점까지 {length}",
+  "in review": "검토 중",
+  "Passphrase answers become visible to everyone once a moderator has reviewed them. Typed answers are shown to the moderators in a Telegram chat for review. Banner authors can remove the answers for their banners.": "패스프레이즈 답변은 모더레이터가 검토하면 바로 모두에게 공개됩니다. 입력한 답변은 검토를 위해 Telegram 채팅에서 모더레이터에게 표시됩니다. 배너 작성자는 자기 배너의 답변을 삭제할 수 있습니다."
 }

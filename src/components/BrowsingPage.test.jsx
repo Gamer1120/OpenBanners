@@ -14,12 +14,6 @@ import {
   saveBrowseState,
 } from "../browseState";
 import { clearHistoryEntryState } from "../scrollRestoration";
-import {
-  createMemoryEfficiencyCacheBackend,
-  setEfficiencyCacheBackend,
-} from "../efficiencyCache";
-
-let efficiencyCache;
 
 const theme = createTheme({
   palette: {
@@ -50,8 +44,6 @@ beforeEach(() => {
 
   global.fetch = vi.fn();
   window.localStorage.clear();
-  efficiencyCache = createMemoryEfficiencyCacheBackend();
-  setEfficiencyCacheBackend(efficiencyCache);
   Object.defineProperty(window, "scrollY", {
     configurable: true,
     get: () => scrollY,
@@ -270,114 +262,40 @@ test("search place links reset the target browse filters", async () => {
   expect(readBrowseState(placeScope).banners).toEqual([]);
 });
 
-test("Efficiency shows how many banners are fetched while it loads them all", async () => {
-  const makeBanners = (offset, count) =>
+function mockEfficiencyPlace(placeId) {
+  const makeBanners = (prefix, offset, count) =>
     Array.from({ length: count }, (_, index) => ({
-      id: `eff-${offset + index}`,
-      title: `Efficiency Banner ${offset + index}`,
+      id: `${prefix}-${offset + index}`,
+      title: `${prefix} Banner ${offset + index}`,
       picture: "/images/eff.jpg",
-      numberOfMissions: 6 + ((offset + index) % 30),
+      // Deliberately not in missions-per-km order: the list must keep
+      // Bannergress's order instead of sorting again.
+      numberOfMissions: 6 + ((offset + index) % 7),
       lengthMeters: 1000 + offset + index,
       formattedAddress: "Utrecht, NL",
       numberOfDisabledMissions: 0,
     }));
-  const pending = {};
   global.fetch.mockImplementation((url) => {
-    if (url.includes("/places/efficiency-place")) {
-      return jsonResponse({ id: "efficiency-place", formattedAddress: "Efficiency Place", numberOfBanners: 612 });
+    if (url.includes(`/places/${placeId}`)) {
+      return jsonResponse({ id: placeId, formattedAddress: "Efficiency Place", numberOfBanners: 14215 });
     }
 
-    if (url.includes("/places?used=true&parentPlaceId=efficiency-place")) {
+    if (url.includes(`/places?used=true&parentPlaceId=${placeId}`)) {
       return jsonResponse([]);
     }
 
     if (url.includes("/bnrs?") && url.includes("orderBy=created")) {
-      return jsonResponse(makeBanners(0, 1));
+      return jsonResponse(makeBanners("Created", 0, 1));
     }
 
-    if (url.includes("/bnrs?") && url.includes("limit=100")) {
-      const offset = Number(new URL(url).searchParams.get("offset"));
-      return new Promise((resolve) => {
-        pending[offset] = () => resolve({ json: () => Promise.resolve(makeBanners(offset, offset < 500 ? 100 : offset === 500 ? 12 : 0)) });
-      });
-    }
-
-    throw new Error(`Unhandled fetch: ${url}`);
-  });
-
-  const user = userEvent.setup();
-  renderWithProviders(<BrowsingPage placeId="efficiency-place" />, { route: "/browse/efficiency-place" });
-
-  expect(await screen.findByText("Efficiency Banner 0")).toBeInTheDocument();
-  await screen.findByText(/612 banners/);
-  await user.click(screen.getByRole("button", { name: /^sort:/i }));
-  await user.click(screen.getByRole("menuitem", { name: /^efficiency$/i }));
-
-  expect(await screen.findByText("Fetched 0 of up to 612 banners")).toHaveAttribute("role", "status");
-  await waitFor(() => expect(pending[0]).toBeTypeOf("function"));
-  pending[0]();
-  expect(await screen.findByText("Fetched 100 of up to 612 banners")).toBeInTheDocument();
-  await waitFor(() => expect(pending[100]).toBeTypeOf("function"));
-  pending[100]();
-  expect(await screen.findByText("Fetched 200 of up to 612 banners")).toBeInTheDocument();
-
-  for (const offset of [200, 300, 400, 500, 600]) {
-    await waitFor(() => expect(pending[offset]).toBeTypeOf("function"));
-    pending[offset]();
-  }
-
-  expect(await screen.findByText("Efficiency Banner 29")).toBeInTheDocument();
-  await waitFor(() => expect(screen.queryByText(/^Fetched /)).not.toBeInTheDocument());
-});
-
-function mockEfficiencyPlace() {
-  const makeBanners = (offset, count) =>
-    Array.from({ length: count }, (_, index) => ({
-      id: `cache-${offset + index}`,
-      title: `Cache Banner ${offset + index}`,
-      picture: "/images/eff.jpg",
-      numberOfMissions: 6 + ((offset + index) % 30),
-      lengthMeters: 1000 + offset + index,
-      formattedAddress: "Utrecht, NL",
-      numberOfDisabledMissions: 0,
-    }));
-  const pending = {};
-  let holdPages = false;
-  global.fetch.mockImplementation((url) => {
-    if (url.includes("/places/cache-place")) {
-      return jsonResponse({ id: "cache-place", formattedAddress: "Cache Place", numberOfBanners: 150 });
-    }
-
-    if (url.includes("/places?used=true&parentPlaceId=cache-place")) {
-      return jsonResponse([]);
-    }
-
-    if (url.includes("/bnrs?") && url.includes("orderBy=created")) {
-      return jsonResponse(makeBanners(0, 1));
-    }
-
-    if (url.includes("/bnrs?") && url.includes("limit=100")) {
-      const offset = Number(new URL(url).searchParams.get("offset"));
-      const page = makeBanners(offset, offset === 0 ? 100 : offset === 100 ? 50 : 0);
-      if (!holdPages) {
-        return jsonResponse(page);
-      }
-      return new Promise((resolve) => {
-        pending[offset] = () => resolve({ json: () => Promise.resolve(page) });
-      });
+    if (url.includes("/bnrs?") && url.includes("orderBy=efficiency")) {
+      const params = new URL(url).searchParams;
+      const prefix = params.get("orderDirection") === "ASC" ? "Fewest" : "Most";
+      return jsonResponse(makeBanners(prefix, Number(params.get("offset")), Number(params.get("limit"))));
     }
 
     throw new Error(`Unhandled fetch: ${url}`);
   });
-
-  return {
-    pending,
-    holdPages: (value) => {
-      holdPages = value;
-    },
-    efficiencyFetches: () =>
-      global.fetch.mock.calls.filter(([url]) => url.includes("/bnrs?") && url.includes("limit=100")).length,
-  };
 }
 
 async function chooseEfficiency(user) {
@@ -385,68 +303,43 @@ async function chooseEfficiency(user) {
   await user.click(screen.getByRole("menuitem", { name: /^efficiency$/i }));
 }
 
-test("Efficiency keeps its banners for an hour and says when they come from the cache", async () => {
-  const api = mockEfficiencyPlace();
+test("Efficiency pages through Bannergress's own efficiency order", async () => {
+  mockEfficiencyPlace("efficiency-place");
   const user = userEvent.setup();
-  const first = renderWithProviders(<BrowsingPage placeId="cache-place" />, { route: "/browse/cache-place" });
+  renderWithProviders(<BrowsingPage placeId="efficiency-place" />, { route: "/browse/efficiency-place" });
 
-  expect(await screen.findByText("Cache Banner 0")).toBeInTheDocument();
+  expect(await screen.findByText("Created Banner 0")).toBeInTheDocument();
   await chooseEfficiency(user);
-  expect(await screen.findByText("Cache Banner 149")).toBeInTheDocument();
-  // Fresh fetch: no note. offsets 0, 100, 200 (empty page ends it).
-  expect(api.efficiencyFetches()).toBe(3);
-  expect(screen.queryByText(/^Cached results/)).not.toBeInTheDocument();
-  await waitFor(() => expect(efficiencyCache.entries.size).toBe(1));
-  const [entry] = efficiencyCache.entries.values();
-  expect(entry.banners).toHaveLength(150);
 
-  // The other direction sorts the same set: no new requests.
-  await user.click(screen.getByRole("button", { name: /^sort:/i }));
-  await user.click(screen.getByRole("menuitem", { name: /^efficiency$/i }));
-  expect(await screen.findByRole("button", { name: /fewest missions per km/i })).toBeInTheDocument();
-  expect(api.efficiencyFetches()).toBe(3);
+  expect(await screen.findByText("Most Banner 0")).toBeInTheDocument();
+  const efficiencyUrls = () =>
+    getBannerFetchCalls()
+      .map(([url]) => new URL(url))
+      .filter((url) => url.searchParams.get("orderBy") === "efficiency");
+  expect(efficiencyUrls()).toHaveLength(1);
+  expect(efficiencyUrls()[0].searchParams.get("orderDirection")).toBe("DESC");
+  expect(efficiencyUrls()[0].searchParams.get("limit")).toBe("24");
+  expect(efficiencyUrls()[0].searchParams.get("offset")).toBe("0");
+  expect(efficiencyUrls()[0].searchParams.get("placeId")).toBe("efficiency-place");
+  // One normal page of 24, not the whole place.
+  expect(screen.getAllByText(/^Most Banner \d+$/)).toHaveLength(24);
+  expect(screen.queryByText(/^Fetched /)).not.toBeInTheDocument();
 
-  // A reload (no in-memory history state): the list comes from the cache at
-  // once, with its age.
-  first.unmount();
-  clearHistoryEntryState();
-  entry.savedAt = Date.now() - 12 * 60 * 1000 - 5000;
-  renderWithProviders(<BrowsingPage placeId="cache-place" />, { route: "/browse/cache-place" });
-  expect(await screen.findByText("Cached results from 12 minutes ago")).toBeInTheDocument();
-  expect(screen.getByText("Cache Banner 149")).toBeInTheDocument();
-  expect(api.efficiencyFetches()).toBe(3);
-
-  // Refresh drops the entry and fetches again, with the progress line.
-  api.holdPages(true);
-  await user.click(screen.getByRole("button", { name: "Refresh" }));
-  expect(await screen.findByText("Fetched 0 of up to 150 banners")).toBeInTheDocument();
-  expect(screen.queryByText(/^Cached results/)).not.toBeInTheDocument();
-  for (const offset of [0, 100, 200]) {
-    await waitFor(() => expect(api.pending[offset]).toBeTypeOf("function"));
-    api.pending[offset]();
-  }
-  await waitFor(() => expect(screen.queryByText(/^Fetched /)).not.toBeInTheDocument());
-  expect(api.efficiencyFetches()).toBe(6);
-  expect(screen.queryByText(/^Cached results/)).not.toBeInTheDocument();
-  await waitFor(() => expect([...efficiencyCache.entries.values()][0].savedAt).toBeGreaterThan(Date.now() - 60 * 1000));
+  // The other direction is a new request, not the same set sorted again.
+  await chooseEfficiency(user);
+  expect(await screen.findByText("Fewest Banner 0")).toBeInTheDocument();
+  expect(efficiencyUrls().at(-1).searchParams.get("orderDirection")).toBe("ASC");
+  expect(screen.getByRole("button", { name: /fewest missions per km/i })).toBeInTheDocument();
 });
 
-test("Efficiency fetches again once the cached banners are an hour old", async () => {
-  const api = mockEfficiencyPlace();
+test("Efficiency is offered for the biggest countries too", async () => {
+  mockEfficiencyPlace("united-states-3d4e");
   const user = userEvent.setup();
-  const first = renderWithProviders(<BrowsingPage placeId="cache-place" />, { route: "/browse/cache-place" });
+  renderWithProviders(<BrowsingPage placeId="united-states-3d4e" />, { route: "/browse/united-states-3d4e" });
 
+  expect(await screen.findByText("Created Banner 0")).toBeInTheDocument();
   await chooseEfficiency(user);
-  expect(await screen.findByText("Cache Banner 149")).toBeInTheDocument();
-  await waitFor(() => expect(efficiencyCache.entries.size).toBe(1));
-  first.unmount();
-  clearHistoryEntryState();
-
-  [...efficiencyCache.entries.values()][0].savedAt = Date.now() - 61 * 60 * 1000;
-  renderWithProviders(<BrowsingPage placeId="cache-place" />, { route: "/browse/cache-place" });
-  expect(await screen.findByText("Cache Banner 149")).toBeInTheDocument();
-  await waitFor(() => expect(api.efficiencyFetches()).toBe(6));
-  expect(screen.queryByText(/^Cached results/)).not.toBeInTheDocument();
+  expect(await screen.findByText("Most Banner 0")).toBeInTheDocument();
 });
 
 function distanceBanners(offset, kms) {

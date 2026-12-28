@@ -155,7 +155,6 @@ export function getDefaultBrowseState(scope) {
     banners: [],
     hasMore: true,
     requestedOffset: 0,
-    bannersFetchedForEfficiency: false,
     isPlacesListExpanded: false,
     scrollY: 0,
     queryKey: "",
@@ -181,10 +180,6 @@ function normalizeBrowseState(state, scope) {
         ? state.hasMore
         : defaultState.hasMore,
     requestedOffset,
-    bannersFetchedForEfficiency:
-      typeof state?.bannersFetchedForEfficiency === "boolean"
-        ? state.bannersFetchedForEfficiency
-        : defaultState.bannersFetchedForEfficiency,
     isPlacesListExpanded:
       typeof state?.isPlacesListExpanded === "boolean"
         ? state.isPlacesListExpanded

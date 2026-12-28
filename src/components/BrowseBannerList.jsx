@@ -17,15 +17,8 @@ import SortingButtons from "./SortingButtons";
 import {
   fetchBannergress,
   forgetTemporarilyVisibleHiddenBanners,
-  getBannergressAccountId,
   useBannergressSync,
 } from "../bannergressSync";
-import {
-  deleteEfficiencyCache,
-  getEfficiencyCacheKey,
-  readEfficiencyCache,
-  writeEfficiencyCache,
-} from "../efficiencyCache";
 import {
   applyBannerFilters,
   bannerMatchesKilometerFilter,
@@ -34,25 +27,12 @@ import {
   getMissionCountBounds,
   isPastKilometerFilter,
 } from "../bannerFilters";
-import { getFormatLanguage, t, tn } from "../i18n";
+import { t } from "../i18n";
 import {
   getBrowseStateScope,
   readBrowseState,
   saveBrowseState,
 } from "../browseState";
-
-function sortJsonByMissionsPerLength(data, sortOrder) {
-  return [...data].sort((a, b) => {
-    const missionsPerLengthA = a.numberOfMissions / a.lengthMeters;
-    const missionsPerLengthB = b.numberOfMissions / b.lengthMeters;
-
-    if (sortOrder === "ASC") {
-      return missionsPerLengthA - missionsPerLengthB;
-    }
-
-    return missionsPerLengthB - missionsPerLengthA;
-  });
-}
 
 // Bannergress matches whole words; a trailing * makes the last word a
 // prefix, so "Amst" finds Amsterdam while you type. Only for plain English
@@ -108,12 +88,13 @@ const sortOptionsMap = {
   "A-Z": "title",
   Distance: "lengthMeters",
   "Nr. of Missions": "numberOfMissions",
+  // Missions per km, sorted by Bannergress (bannergress/backend#498). A
+  // length of 0 counts as infinitely efficient; banners without a length
+  // come last in both directions.
+  Efficiency: "efficiency",
 };
 const BROWSE_PAGE_SIZE = 24;
 const FILTERED_BROWSE_PREFETCH_TARGET = BROWSE_PAGE_SIZE * 2;
-const EFFICIENCY_PAGE_SIZE = 100;
-// A search can match a lot; Efficiency sorts at most this many of them.
-const SEARCH_EFFICIENCY_MAX_BANNERS = 1000;
 
 // The banner list of Browse, an agent and search results: sort, filters,
 // Wall/List, infinite scroll, and the state Back restores.
@@ -126,9 +107,6 @@ export default function BrowseBannerList({
   heading = null,
   label = t("Banners"),
   onStatusChange,
-  // The place's banner count (Bannergress counts offline ones too), for the
-  // Efficiency progress line.
-  placeBannerCount = null,
   // Search while typing: a new query keeps the sort and shows the current
   // banners until the new ones are in (no skeleton flash between letters).
   liveQuery = false,
@@ -154,20 +132,8 @@ export default function BrowseBannerList({
     initialBrowseState.sortOption
   );
   const [sortOrder, setSortOrder] = useState(initialBrowseState.sortOrder);
-  const [bannersFetchedForEfficiency, setBannersFetchedForEfficiency] =
-    useState(initialBrowseState.bannersFetchedForEfficiency);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
-  // Banners fetched so far while Efficiency loads all of them (null otherwise).
-  const [efficiencyFetchedCount, setEfficiencyFetchedCount] = useState(null);
-  // When the Efficiency banners came from the browser cache: when they were
-  // fetched (ms). null for a fresh fetch.
-  const [efficiencyCachedAt, setEfficiencyCachedAt] = useState(
-    initialBrowseState.efficiencyCachedAt ?? null
-  );
-  // Refresh: the next Efficiency load skips (and replaces) the cache.
-  const efficiencyRefreshRef = useRef(false);
-  const [cacheAgeNow, setCacheAgeNow] = useState(() => Date.now());
   const [hasMore, setHasMore] = useState(initialBrowseState.hasMore);
   const [requestedOffset, setRequestedOffset] = useState(
     initialBrowseState.requestedOffset
@@ -205,20 +171,12 @@ export default function BrowseBannerList({
         setSortOrder(sortOrder === "ASC" ? "DESC" : "ASC");
       }
     } else {
-      setBannersFetchedForEfficiency(false);
-      setEfficiencyCachedAt(null);
       setSortOption(option);
       setSortOrder("DESC");
     }
   };
 
   const handleRetry = () => {
-    setReloadToken((currentValue) => currentValue + 1);
-  };
-
-  const handleEfficiencyRefresh = () => {
-    efficiencyRefreshRef.current = true;
-    setEfficiencyCachedAt(null);
     setReloadToken((currentValue) => currentValue + 1);
   };
 
@@ -233,8 +191,6 @@ export default function BrowseBannerList({
       shouldSkipRestoredLoadRef.current = false;
       setPlaceholderBanners(displayedBannersRef.current);
       setBanners([]);
-      setBannersFetchedForEfficiency(false);
-      setEfficiencyCachedAt(null);
       setHasMore(true);
       setRequestedOffset(0);
       setActiveBrowseQueryKey(null);
@@ -253,8 +209,6 @@ export default function BrowseBannerList({
     setSortOption(nextState.sortOption);
     setSortOrder(nextState.sortOrder);
     setBanners(nextState.banners);
-    setBannersFetchedForEfficiency(nextState.bannersFetchedForEfficiency);
-    setEfficiencyCachedAt(nextState.efficiencyCachedAt ?? null);
     setHasMore(nextState.hasMore);
     setRequestedOffset(nextState.requestedOffset);
     setIsPlacesListExpanded(nextState.isPlacesListExpanded);
@@ -293,8 +247,6 @@ export default function BrowseBannerList({
     }
 
     setBanners([]);
-    setBannersFetchedForEfficiency(false);
-    setEfficiencyCachedAt(null);
     setHasLoaded(false);
     setLoading(false);
     setLoadingMore(false);
@@ -330,121 +282,6 @@ export default function BrowseBannerList({
       setError("");
 
       try {
-        if (sortOption === "Efficiency") {
-          if (bannersFetchedForEfficiency) {
-            setBanners((currentBanners) =>
-              sortJsonByMissionsPerLength(currentBanners, sortOrder)
-            );
-            setLoading(false);
-            setLoadingMore(false);
-            return;
-          }
-
-          if (!placeId && !query) {
-            setBanners([]);
-            setLoading(false);
-            setLoadingMore(false);
-            setHasMore(false);
-            setHasLoaded(true);
-            return;
-          }
-
-          // Same set for both directions and for the filters applied here.
-          const cacheKey = getEfficiencyCacheKey({
-            placeId,
-            authorName,
-            query,
-            showOfflineBanners: bannerFilters.showOfflineBanners,
-            showHiddenBanners: bannerFilters.showHiddenBanners,
-            accountId: getBannergressAccountId(),
-          });
-
-          if (efficiencyRefreshRef.current) {
-            efficiencyRefreshRef.current = false;
-            await deleteEfficiencyCache(cacheKey);
-          } else {
-            const cached = await readEfficiencyCache(cacheKey);
-
-            if (ignore) {
-              return;
-            }
-
-            if (cached) {
-              setBanners(sortJsonByMissionsPerLength(cached.banners, sortOrder));
-              setEfficiencyCachedAt(cached.savedAt);
-              setCacheAgeNow(Date.now());
-              setBannersFetchedForEfficiency(true);
-              setHasMore(false);
-              setHasLoaded(true);
-              return;
-            }
-          }
-
-          if (ignore) {
-            return;
-          }
-
-          let offset = 0;
-          let allBanners = [];
-          let complete = true;
-
-          setEfficiencyCachedAt(null);
-          setEfficiencyFetchedCount(0);
-
-          while (!ignore) {
-            const response = await fetchBannergress(
-              buildBannersUrl({
-                placeId,
-                authorName,
-                query,
-                sortOption: query ? "relevance" : null,
-                sortOrder: "DESC",
-                showOfflineBanners: bannerFilters.showOfflineBanners,
-                offset,
-                limit: EFFICIENCY_PAGE_SIZE,
-              }),
-              {
-                authenticate: !bannerFilters.showHiddenBanners,
-                signal: controller.signal,
-              }
-            );
-            const data = await response.json();
-
-            if (!Array.isArray(data)) {
-              console.error("Invalid response data:", data);
-              setError(t("Couldn't load banners for this place."));
-              complete = false;
-              break;
-            }
-
-            allBanners = [...allBanners, ...data];
-            setEfficiencyFetchedCount(allBanners.length);
-
-            if (
-              data.length === 0 ||
-              (query &&
-                (data.length < EFFICIENCY_PAGE_SIZE ||
-                  allBanners.length >= SEARCH_EFFICIENCY_MAX_BANNERS))
-            ) {
-              break;
-            }
-
-            offset += EFFICIENCY_PAGE_SIZE;
-          }
-
-          if (!ignore) {
-            if (complete) {
-              writeEfficiencyCache(cacheKey, allBanners);
-            }
-            setBanners(sortJsonByMissionsPerLength(allBanners, sortOrder));
-            setBannersFetchedForEfficiency(true);
-            setHasMore(false);
-            setHasLoaded(true);
-          }
-
-          return;
-        }
-
         const response = await fetchBannergress(
           buildBannersUrl({
             placeId,
@@ -490,7 +327,6 @@ export default function BrowseBannerList({
         }
       } finally {
         if (!ignore) {
-          setEfficiencyFetchedCount(null);
           if (requestedOffset === 0) {
             setLoading(false);
           } else {
@@ -505,7 +341,6 @@ export default function BrowseBannerList({
     return () => {
       ignore = true;
       controller.abort();
-      setEfficiencyFetchedCount(null);
     };
   }, [
     activeBrowseQueryKey,
@@ -519,7 +354,6 @@ export default function BrowseBannerList({
     bannerFilters.showOfflineBanners,
     bannerFilters.showHiddenBanners,
     bannerFilters.hideDoneBanners,
-    bannersFetchedForEfficiency,
     browseStateScope,
     stateScope,
   ]);
@@ -568,8 +402,6 @@ export default function BrowseBannerList({
     banners,
     hasMore,
     requestedOffset,
-    bannersFetchedForEfficiency,
-    efficiencyCachedAt,
     isPlacesListExpanded,
     scrollY: 0,
     queryKey: browseQueryKey,
@@ -589,26 +421,20 @@ export default function BrowseBannerList({
       return;
     }
 
-    // Efficiency's full set lives in its own cache (efficiencyCache.js), so
-    // after a reload it comes from there, with its age and an expiry.
-    const efficiency = sortOption === "Efficiency";
-
     saveBrowseState(browseStateScope, {
       filters: bannerFilters,
       sortOption,
       sortOrder,
-      banners: efficiency ? [] : banners,
+      banners,
       hasMore,
       requestedOffset,
-      bannersFetchedForEfficiency: efficiency ? false : bannersFetchedForEfficiency,
       isPlacesListExpanded,
       queryKey: browseQueryKey,
-      hasLoaded: efficiency ? false : hasLoaded,
+      hasLoaded,
     });
   }, [
     bannerFilters,
     banners,
-    bannersFetchedForEfficiency,
     browseQueryKey,
     browseStateScope,
     hasLoaded,
@@ -619,61 +445,6 @@ export default function BrowseBannerList({
     sortOrder,
     stateScope,
   ]);
-
-  // Search: Efficiency sorts at most SEARCH_EFFICIENCY_MAX_BANNERS. Place:
-  // its count is exact only with offline and hidden banners shown.
-  const efficiencyTotal = query
-    ? SEARCH_EFFICIENCY_MAX_BANNERS
-    : Number.isFinite(placeBannerCount)
-      ? placeBannerCount
-      : null;
-  const efficiencyTotalIsExact =
-    !query && bannerFilters.showOfflineBanners && bannerFilters.showHiddenBanners;
-  const efficiencyProgress =
-    efficiencyFetchedCount !== null && efficiencyTotal !== null
-      ? (() => {
-          const total = Math.max(efficiencyTotal, efficiencyFetchedCount);
-          const vars = {
-            fetched: efficiencyFetchedCount.toLocaleString(getFormatLanguage()),
-            count: total.toLocaleString(getFormatLanguage()),
-          };
-
-          return efficiencyTotalIsExact
-            ? tn("Fetched {fetched} of {count} banner", "Fetched {fetched} of {count} banners", total, vars)
-            : tn("Fetched {fetched} of up to {count} banner", "Fetched {fetched} of up to {count} banners", total, vars);
-        })()
-      : null;
-
-  const showEfficiencyCacheNote =
-    sortOption === "Efficiency" &&
-    efficiencyCachedAt !== null &&
-    !loading &&
-    !efficiencyProgress;
-
-  // Keeps the age current while the note is up.
-  useEffect(() => {
-    if (!showEfficiencyCacheNote) {
-      return undefined;
-    }
-
-    setCacheAgeNow(Date.now());
-    const timer = setInterval(() => setCacheAgeNow(Date.now()), 30 * 1000);
-    return () => clearInterval(timer);
-  }, [showEfficiencyCacheNote]);
-
-  const efficiencyCacheAgeMinutes = showEfficiencyCacheNote
-    ? Math.max(0, Math.floor((cacheAgeNow - efficiencyCachedAt) / 60000))
-    : 0;
-  const efficiencyCacheNote = !showEfficiencyCacheNote
-    ? null
-    : efficiencyCacheAgeMinutes < 1
-      ? t("Cached results from less than a minute ago")
-      : tn(
-          "Cached results from {count} minute ago",
-          "Cached results from {count} minutes ago",
-          efficiencyCacheAgeMinutes,
-          { count: efficiencyCacheAgeMinutes.toLocaleString(getFormatLanguage()) }
-        );
 
   const listReady = stateScope === browseStateScope && hasLoaded && !loading;
   const listCount = banners.length;
@@ -705,7 +476,6 @@ export default function BrowseBannerList({
 
   useEffect(() => {
     if (
-      sortOption === "Efficiency" ||
       !canLoadMore ||
       loading ||
       loadingMore ||
@@ -727,7 +497,6 @@ export default function BrowseBannerList({
     needsFilteredBackfill,
     nextOffset,
     requestedOffset,
-    sortOption,
   ]);
 
   const requestNextPage = useCallback(() => {
@@ -737,7 +506,7 @@ export default function BrowseBannerList({
   }, [nextOffset]);
 
   useInfiniteScroll(loadMoreRef, {
-    enabled: sortOption !== "Efficiency" && canLoadMore && !loading && !loadingMore,
+    enabled: canLoadMore && !loading && !loadingMore,
     onLoadMore: requestNextPage,
     itemCount: displayedBanners.length,
   });
@@ -774,32 +543,6 @@ export default function BrowseBannerList({
             {t("Retry")}
           </button>
         </div>
-      ) : null}
-      {efficiencyProgress ? (
-        <p className="small muted" role="status" style={{ margin: 0 }}>
-          {efficiencyProgress}
-        </p>
-      ) : null}
-      {efficiencyCacheNote ? (
-        <p className="small muted" style={{ margin: 0 }}>
-          <span>{efficiencyCacheNote}</span>
-          {" · "}
-          <button
-            type="button"
-            onClick={handleEfficiencyRefresh}
-            style={{
-              background: "none",
-              border: 0,
-              padding: 0,
-              font: "inherit",
-              color: "var(--primary)",
-              textDecoration: "underline",
-              cursor: "pointer",
-            }}
-          >
-            {t("Refresh")}
-          </button>
-        </p>
       ) : null}
       {showPlaceholder ? (
         <div aria-busy="true" className="list-refreshing">

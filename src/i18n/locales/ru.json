@@ -149,13 +149,6 @@
   "Browse: {place}": "Обзор: {place}",
   "Build rerouted banners from imported UMM data.": "Строй баннеры с новым маршрутом из импортированных данных UMM.",
   "Built-in browsers in apps like Telegram often can’t open other apps. Try the button; if nothing happens, open this page in your browser and start from there.": "Встроенные браузеры в приложениях вроде Telegram часто не могут открывать другие приложения. Попробуйте кнопку; если ничего не произойдёт, откройте эту страницу в своём браузере и начните оттуда.",
-  "Cached results from less than a minute ago": "Результаты из кэша, полученные меньше минуты назад",
-  "Cached results from {count} minutes ago": {
-    "one": "Результаты из кэша, полученные {count} минуту назад",
-    "few": "Результаты из кэша, полученные {count} минуты назад",
-    "many": "Результаты из кэша, полученные {count} минут назад",
-    "other": "Результаты из кэша, полученные {count} минуты назад"
-  },
   "Can't be combined with Show hidden banners or Show done banners.": "Нельзя сочетать с «Показать скрытые баннеры» или «Показать пройденные баннеры».",
   "Can't be combined with Show hidden banners.": "Нельзя сочетать с «Показать скрытые баннеры».",
   "Cancel": "Отмена",
@@ -215,7 +208,6 @@
   "Couldn't determine your location. Please check your browser location settings and try again.": "Не удалось определить твоё местоположение. Проверь настройки геолокации в браузере и попробуй ещё раз.",
   "Couldn't download your data. Try again later.": "Не удалось скачать данные. Попробуй позже.",
   "Couldn't get your location. Zoom in on the map to see banners.": "Не удалось определить твоё местоположение. Приблизь карту, чтобы увидеть баннеры.",
-  "Couldn't load banners for this place.": "Не удалось загрузить баннеры для этого места.",
   "Couldn't load banners in this area. Please try again.": "Не удалось загрузить баннеры в этой области. Попробуй ещё раз.",
   "Couldn't load banners near you.": "Не удалось загрузить баннеры рядом с тобой.",
   "Couldn't load banners.": "Не удалось загрузить баннеры.",
@@ -306,18 +298,6 @@
   "Export": "Экспорт",
   "Export current UMM": "Экспорт текущего в UMM",
   "Festive theme": "Праздничная тема",
-  "Fetched {fetched} of up to {count} banners": {
-    "one": "Загружено {fetched} из максимум {count} баннера",
-    "few": "Загружено {fetched} из максимум {count} баннеров",
-    "many": "Загружено {fetched} из максимум {count} баннеров",
-    "other": "Загружено {fetched} из максимум {count} баннера"
-  },
-  "Fetched {fetched} of {count} banners": {
-    "one": "Загружено {fetched} из {count} баннера",
-    "few": "Загружено {fetched} из {count} баннеров",
-    "many": "Загружено {fetched} из {count} баннеров",
-    "other": "Загружено {fetched} из {count} баннера"
-  },
   "Fewest missions": "Меньше всего миссий",
   "Fewest missions per km": "Меньше всего миссий на км",
   "Fill in the rest": "Заполнить остальные",
@@ -716,7 +696,6 @@
   "Recent searches": "Недавние запросы",
   "Recently added": "Недавно добавленные",
   "Recommended": "Рекомендуется",
-  "Refresh": "Обновить",
   "Refresh lists": "Обновить списки",
   "Refresh my to-do list": "Обновить мой список «В планах»",
   "Regions and cities": "Регионы и города",

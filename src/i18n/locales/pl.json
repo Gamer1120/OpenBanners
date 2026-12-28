@@ -149,13 +149,6 @@
   "Browse: {place}": "Przeglądaj: {place}",
   "Build rerouted banners from imported UMM data.": "Twórz banery z nową trasą z zaimportowanych danych UMM.",
   "Built-in browsers in apps like Telegram often can’t open other apps. Try the button; if nothing happens, open this page in your browser and start from there.": "Wbudowane przeglądarki w aplikacjach takich jak Telegram często nie potrafią otwierać innych aplikacji. Spróbuj przycisku; jeśli nic się nie stanie, otwórz tę stronę w przeglądarce i zacznij stamtąd.",
-  "Cached results from less than a minute ago": "Wyniki z pamięci podręcznej sprzed niecałej minuty",
-  "Cached results from {count} minutes ago": {
-    "one": "Wyniki z pamięci podręcznej sprzed {count} minuty",
-    "few": "Wyniki z pamięci podręcznej sprzed {count} minut",
-    "many": "Wyniki z pamięci podręcznej sprzed {count} minut",
-    "other": "Wyniki z pamięci podręcznej sprzed {count} minuty"
-  },
   "Can't be combined with Show hidden banners or Show done banners.": "Nie można łączyć z opcją Pokaż ukryte banery ani Pokaż zrobione banery.",
   "Can't be combined with Show hidden banners.": "Nie można łączyć z opcją Pokaż ukryte banery.",
   "Cancel": "Anuluj",
@@ -215,7 +208,6 @@
   "Couldn't determine your location. Please check your browser location settings and try again.": "Nie udało się ustalić twojej lokalizacji. Sprawdź ustawienia lokalizacji w przeglądarce i spróbuj ponownie.",
   "Couldn't download your data. Try again later.": "Nie udało się pobrać twoich danych. Spróbuj później.",
   "Couldn't get your location. Zoom in on the map to see banners.": "Nie udało się ustalić twojej lokalizacji. Przybliż mapę, żeby zobaczyć banery.",
-  "Couldn't load banners for this place.": "Nie udało się wczytać banerów dla tego miejsca.",
   "Couldn't load banners in this area. Please try again.": "Nie udało się wczytać banerów w tym obszarze. Spróbuj ponownie.",
   "Couldn't load banners near you.": "Nie udało się wczytać banerów w pobliżu.",
   "Couldn't load banners.": "Nie udało się wczytać banerów.",
@@ -306,18 +298,6 @@
   "Export": "Eksportuj",
   "Export current UMM": "Eksportuj bieżący UMM",
   "Festive theme": "Motyw świąteczny",
-  "Fetched {fetched} of up to {count} banners": {
-    "one": "Pobrano {fetched} z maksymalnie {count} banera",
-    "few": "Pobrano {fetched} z maksymalnie {count} banerów",
-    "many": "Pobrano {fetched} z maksymalnie {count} banerów",
-    "other": "Pobrano {fetched} z maksymalnie {count} banera"
-  },
-  "Fetched {fetched} of {count} banners": {
-    "one": "Pobrano {fetched} z {count} banera",
-    "few": "Pobrano {fetched} z {count} banerów",
-    "many": "Pobrano {fetched} z {count} banerów",
-    "other": "Pobrano {fetched} z {count} banera"
-  },
   "Fewest missions": "Najmniej misji",
   "Fewest missions per km": "Najmniej misji na km",
   "Fill in the rest": "Uzupełnij resztę",
@@ -716,7 +696,6 @@
   "Recent searches": "Ostatnie wyszukiwania",
   "Recently added": "Ostatnio dodane",
   "Recommended": "Polecane",
-  "Refresh": "Odśwież",
   "Refresh lists": "Odśwież listy",
   "Refresh my to-do list": "Odśwież moją listę do zrobienia",
   "Regions and cities": "Regiony i miasta",

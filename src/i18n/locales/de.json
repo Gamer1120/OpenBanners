@@ -141,11 +141,6 @@
   "Browse: {place}": "Durchsuchen: {place}",
   "Build rerouted banners from imported UMM data.": "Erstelle neu geroutete Banner aus importierten UMM-Daten.",
   "Built-in browsers in apps like Telegram often can’t open other apps. Try the button; if nothing happens, open this page in your browser and start from there.": "Eingebaute Browser in Apps wie Telegram können oft keine anderen Apps öffnen. Probier den Button; wenn nichts passiert, öffne diese Seite in deinem Browser und starte von dort.",
-  "Cached results from less than a minute ago": "Zwischengespeicherte Ergebnisse von vor weniger als einer Minute",
-  "Cached results from {count} minutes ago": {
-    "one": "Zwischengespeicherte Ergebnisse von vor {count} Minute",
-    "other": "Zwischengespeicherte Ergebnisse von vor {count} Minuten"
-  },
   "Can't be combined with Show hidden banners or Show done banners.": "Nicht kombinierbar mit „Ausgeblendete Banner anzeigen“ oder „Erledigte Banner anzeigen“.",
   "Can't be combined with Show hidden banners.": "Nicht kombinierbar mit „Ausgeblendete Banner anzeigen“.",
   "Cancel": "Abbrechen",
@@ -201,7 +196,6 @@
   "Couldn't determine your location. Please check your browser location settings and try again.": "Dein Standort konnte nicht ermittelt werden. Prüfe bitte die Standorteinstellungen deines Browsers und versuch es noch einmal.",
   "Couldn't download your data. Try again later.": "Deine Daten konnten nicht heruntergeladen werden. Versuch es später noch einmal.",
   "Couldn't get your location. Zoom in on the map to see banners.": "Dein Standort ließ sich nicht ermitteln. Zoome in die Karte hinein, um Banner zu sehen.",
-  "Couldn't load banners for this place.": "Banner für diesen Ort konnten nicht geladen werden.",
   "Couldn't load banners in this area. Please try again.": "Banner in diesem Gebiet konnten nicht geladen werden. Versuch es bitte noch einmal.",
   "Couldn't load banners near you.": "Banner in deiner Nähe konnten nicht geladen werden.",
   "Couldn't load banners.": "Banner konnten nicht geladen werden.",
@@ -292,14 +286,6 @@
   "Export": "Exportieren",
   "Export current UMM": "Aktuelles UMM exportieren",
   "Festive theme": "Festliches Design",
-  "Fetched {fetched} of up to {count} banners": {
-    "one": "{fetched} von bis zu {count} Banner geladen",
-    "other": "{fetched} von bis zu {count} Bannern geladen"
-  },
-  "Fetched {fetched} of {count} banners": {
-    "one": "{fetched} von {count} Banner geladen",
-    "other": "{fetched} von {count} Bannern geladen"
-  },
   "Fewest missions": "Wenigste Missionen",
   "Fewest missions per km": "Wenigste Missionen pro km",
   "Fill in the rest": "Rest ausfüllen",
@@ -678,7 +664,6 @@
   "Recent searches": "Letzte Suchen",
   "Recently added": "Zuletzt hinzugefügt",
   "Recommended": "Empfohlen",
-  "Refresh": "Aktualisieren",
   "Refresh lists": "Listen aktualisieren",
   "Refresh my to-do list": "Meine To-do-Liste aktualisieren",
   "Regions and cities": "Regionen und Städte",

@@ -149,13 +149,6 @@
   "Browse: {place}": "Огляд: {place}",
   "Build rerouted banners from imported UMM data.": "Створюй банери з новими маршрутами з імпортованих даних UMM.",
   "Built-in browsers in apps like Telegram often can’t open other apps. Try the button; if nothing happens, open this page in your browser and start from there.": "Вбудовані браузери в застосунках на кшталт Telegram часто не можуть відкривати інші застосунки. Спробуйте кнопку; якщо нічого не станеться, відкрийте цю сторінку у своєму браузері й почніть звідти.",
-  "Cached results from less than a minute ago": "Результати з кешу, отримані менш ніж хвилину тому",
-  "Cached results from {count} minutes ago": {
-    "one": "Результати з кешу, отримані {count} хвилину тому",
-    "few": "Результати з кешу, отримані {count} хвилини тому",
-    "many": "Результати з кешу, отримані {count} хвилин тому",
-    "other": "Результати з кешу, отримані {count} хвилини тому"
-  },
   "Can't be combined with Show hidden banners or Show done banners.": "Не можна поєднувати з «Показати приховані банери» або «Показати пройдені банери».",
   "Can't be combined with Show hidden banners.": "Не можна поєднувати з «Показати приховані банери».",
   "Cancel": "Скасувати",
@@ -215,7 +208,6 @@
   "Couldn't determine your location. Please check your browser location settings and try again.": "Не вдалося визначити твоє місцезнаходження. Перевір налаштування геолокації в браузері й спробуй ще раз.",
   "Couldn't download your data. Try again later.": "Не вдалося завантажити дані. Спробуй пізніше.",
   "Couldn't get your location. Zoom in on the map to see banners.": "Не вдалося визначити твоє місцеперебування. Наблизь мапу, щоб побачити банери.",
-  "Couldn't load banners for this place.": "Не вдалося завантажити банери для цього місця.",
   "Couldn't load banners in this area. Please try again.": "Не вдалося завантажити банери в цій області. Спробуй ще раз.",
   "Couldn't load banners near you.": "Не вдалося завантажити банери поруч з тобою.",
   "Couldn't load banners.": "Не вдалося завантажити банери.",
@@ -306,18 +298,6 @@
   "Export": "Експорт",
   "Export current UMM": "Експортувати поточний UMM",
   "Festive theme": "Святкова тема",
-  "Fetched {fetched} of up to {count} banners": {
-    "one": "Завантажено {fetched} з максимум {count} банера",
-    "few": "Завантажено {fetched} з максимум {count} банерів",
-    "many": "Завантажено {fetched} з максимум {count} банерів",
-    "other": "Завантажено {fetched} з максимум {count} банера"
-  },
-  "Fetched {fetched} of {count} banners": {
-    "one": "Завантажено {fetched} з {count} банера",
-    "few": "Завантажено {fetched} з {count} банерів",
-    "many": "Завантажено {fetched} з {count} банерів",
-    "other": "Завантажено {fetched} з {count} банера"
-  },
   "Fewest missions": "Найменше місій",
   "Fewest missions per km": "Найменше місій на км",
   "Fill in the rest": "Заповнити решту",
@@ -716,7 +696,6 @@
   "Recent searches": "Нещодавні пошуки",
   "Recently added": "Нещодавно додані",
   "Recommended": "Рекомендовано",
-  "Refresh": "Оновити",
   "Refresh lists": "Оновити списки",
   "Refresh my to-do list": "Оновити мій список запланованого",
   "Regions and cities": "Регіони та міста",

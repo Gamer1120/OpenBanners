@@ -137,10 +137,6 @@
   "Browse: {place}": "둘러보기: {place}",
   "Build rerouted banners from imported UMM data.": "가져온 UMM 데이터로 경로를 다시 짠 배너를 만듭니다.",
   "Built-in browsers in apps like Telegram often can’t open other apps. Try the button; if nothing happens, open this page in your browser and start from there.": "Telegram 같은 앱의 내장 브라우저는 다른 앱을 열지 못하는 경우가 많습니다. 버튼을 눌러 보고, 아무 일도 일어나지 않으면 이 페이지를 브라우저에서 열어 거기서 시작하세요.",
-  "Cached results from less than a minute ago": "캐시된 결과(1분 이내)",
-  "Cached results from {count} minutes ago": {
-    "other": "캐시된 결과({count}분 전)"
-  },
   "Can't be combined with Show hidden banners or Show done banners.": "숨긴 배너 표시 또는 완료한 배너 표시와 함께 사용할 수 없습니다.",
   "Can't be combined with Show hidden banners.": "숨긴 배너 표시와 함께 사용할 수 없습니다.",
   "Cancel": "취소",
@@ -194,7 +190,6 @@
   "Couldn't determine your location. Please check your browser location settings and try again.": "위치를 확인할 수 없습니다. 브라우저 위치 설정을 확인한 후 다시 시도하세요.",
   "Couldn't download your data. Try again later.": "데이터를 다운로드할 수 없습니다. 나중에 다시 시도하세요.",
   "Couldn't get your location. Zoom in on the map to see banners.": "위치를 가져오지 못했습니다. 배너를 보려면 지도를 확대하세요.",
-  "Couldn't load banners for this place.": "이 장소의 배너를 불러올 수 없습니다.",
   "Couldn't load banners in this area. Please try again.": "이 지역의 배너를 불러올 수 없습니다. 다시 시도하세요.",
   "Couldn't load banners near you.": "내 주변 배너를 불러올 수 없습니다.",
   "Couldn't load banners.": "배너를 불러올 수 없습니다.",
@@ -285,12 +280,6 @@
   "Export": "내보내기",
   "Export current UMM": "현재 UMM 내보내기",
   "Festive theme": "연말 테마",
-  "Fetched {fetched} of up to {count} banners": {
-    "other": "배너 최대 {count}개 중 {fetched}개 불러옴"
-  },
-  "Fetched {fetched} of {count} banners": {
-    "other": "배너 {count}개 중 {fetched}개 불러옴"
-  },
   "Fewest missions": "미션 적은 순",
   "Fewest missions per km": "km당 미션 적은 순",
   "Fill in the rest": "나머지 채우기",
@@ -659,7 +648,6 @@
   "Recent searches": "최근 검색",
   "Recently added": "최근 추가순",
   "Recommended": "추천",
-  "Refresh": "새로고침",
   "Refresh lists": "목록 새로고침",
   "Refresh my to-do list": "내 할 일 목록 새로고침",
   "Regions and cities": "지역 및 도시",

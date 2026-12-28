@@ -141,11 +141,6 @@
   "Browse: {place}": "Explorar: {place}",
   "Build rerouted banners from imported UMM data.": "Crea banners con nuevas rutas a partir de datos UMM importados.",
   "Built-in browsers in apps like Telegram often can’t open other apps. Try the button; if nothing happens, open this page in your browser and start from there.": "Los navegadores integrados en apps como Telegram a menudo no pueden abrir otras apps. Prueba el botón; si no pasa nada, abre esta página en tu navegador y empieza desde ahí.",
-  "Cached results from less than a minute ago": "Resultados en caché de hace menos de un minuto",
-  "Cached results from {count} minutes ago": {
-    "one": "Resultados en caché de hace {count} minuto",
-    "other": "Resultados en caché de hace {count} minutos"
-  },
   "Can't be combined with Show hidden banners or Show done banners.": "No se puede combinar con Mostrar banners ocultos ni con Mostrar banners hechos.",
   "Can't be combined with Show hidden banners.": "No se puede combinar con Mostrar banners ocultos.",
   "Cancel": "Cancelar",
@@ -201,7 +196,6 @@
   "Couldn't determine your location. Please check your browser location settings and try again.": "No se pudo determinar tu ubicación. Revisa los ajustes de ubicación del navegador e inténtalo de nuevo.",
   "Couldn't download your data. Try again later.": "No se pudieron descargar tus datos. Inténtalo más tarde.",
   "Couldn't get your location. Zoom in on the map to see banners.": "No se pudo obtener tu ubicación. Acerca el mapa para ver banners.",
-  "Couldn't load banners for this place.": "No se pudieron cargar los banners de este lugar.",
   "Couldn't load banners in this area. Please try again.": "No se pudieron cargar los banners de esta zona. Inténtalo de nuevo.",
   "Couldn't load banners near you.": "No se pudieron cargar los banners cerca de ti.",
   "Couldn't load banners.": "No se pudieron cargar los banners.",
@@ -292,14 +286,6 @@
   "Export": "Exportar",
   "Export current UMM": "Exportar UMM actual",
   "Festive theme": "Tema festivo",
-  "Fetched {fetched} of up to {count} banners": {
-    "one": "Cargados {fetched} de hasta {count} banner",
-    "other": "Cargados {fetched} de hasta {count} banners"
-  },
-  "Fetched {fetched} of {count} banners": {
-    "one": "Cargados {fetched} de {count} banner",
-    "other": "Cargados {fetched} de {count} banners"
-  },
   "Fewest missions": "Menos misiones",
   "Fewest missions per km": "Menos misiones por km",
   "Fill in the rest": "Rellenar el resto",
@@ -678,7 +664,6 @@
   "Recent searches": "Búsquedas recientes",
   "Recently added": "Añadidos recientemente",
   "Recommended": "Recomendado",
-  "Refresh": "Actualizar",
   "Refresh lists": "Actualizar listas",
   "Refresh my to-do list": "Actualizar mi lista de pendientes",
   "Regions and cities": "Regiones y ciudades",

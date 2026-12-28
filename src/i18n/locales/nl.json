@@ -141,11 +141,6 @@
   "Browse: {place}": "Bekijken: {place}",
   "Build rerouted banners from imported UMM data.": "Maak banners met een nieuwe route uit geïmporteerde UMM-gegevens.",
   "Built-in browsers in apps like Telegram often can’t open other apps. Try the button; if nothing happens, open this page in your browser and start from there.": "De ingebouwde browser van apps zoals Telegram kan vaak geen andere apps openen. Probeer de knop; gebeurt er niets, open deze pagina dan in je browser en start daar.",
-  "Cached results from less than a minute ago": "Resultaten uit cache van minder dan een minuut geleden",
-  "Cached results from {count} minutes ago": {
-    "one": "Resultaten uit cache van {count} minuut geleden",
-    "other": "Resultaten uit cache van {count} minuten geleden"
-  },
   "Can't be combined with Show hidden banners or Show done banners.": "Kan niet samen met Verborgen banners tonen of Gedane banners tonen.",
   "Can't be combined with Show hidden banners.": "Kan niet samen met Verborgen banners tonen.",
   "Cancel": "Annuleren",
@@ -201,7 +196,6 @@
   "Couldn't determine your location. Please check your browser location settings and try again.": "Je locatie kon niet worden bepaald. Controleer de locatie-instellingen van je browser en probeer het opnieuw.",
   "Couldn't download your data. Try again later.": "Je gegevens konden niet worden gedownload. Probeer het later opnieuw.",
   "Couldn't get your location. Zoom in on the map to see banners.": "Je locatie kon niet worden bepaald. Zoom in op de kaart om banners te zien.",
-  "Couldn't load banners for this place.": "Banners voor deze plaats konden niet worden geladen.",
   "Couldn't load banners in this area. Please try again.": "Banners in dit gebied konden niet worden geladen. Probeer het opnieuw.",
   "Couldn't load banners near you.": "Kon geen banners bij jou in de buurt laden.",
   "Couldn't load banners.": "Banners konden niet worden geladen.",
@@ -292,14 +286,6 @@
   "Export": "Exporteren",
   "Export current UMM": "Huidige UMM exporteren",
   "Festive theme": "Feestthema",
-  "Fetched {fetched} of up to {count} banners": {
-    "one": "{fetched} van maximaal {count} banner opgehaald",
-    "other": "{fetched} van maximaal {count} banners opgehaald"
-  },
-  "Fetched {fetched} of {count} banners": {
-    "one": "{fetched} van {count} banner opgehaald",
-    "other": "{fetched} van {count} banners opgehaald"
-  },
   "Fewest missions": "Minste missies",
   "Fewest missions per km": "Minste missies per km",
   "Fill in the rest": "Rest invullen",
@@ -678,7 +664,6 @@
   "Recent searches": "Recente zoekopdrachten",
   "Recently added": "Laatst toegevoegd",
   "Recommended": "Aanbevolen",
-  "Refresh": "Verversen",
   "Refresh lists": "Lijsten verversen",
   "Refresh my to-do list": "Mijn te-doenlijst verversen",
   "Regions and cities": "Regio's en steden",

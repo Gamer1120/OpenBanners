@@ -16,6 +16,14 @@ import { startSettingsSync } from "./settingsSync";
 
 registerServiceWorker();
 
+// Efficiency used to keep whole lists in this IndexedDB database; Bannergress
+// sorts by efficiency itself now (2026-12-28), so free that space.
+try {
+  globalThis.indexedDB?.deleteDatabase("openbanners-efficiency-cache");
+} catch {
+  // No IndexedDB (private mode, old browser): nothing to free.
+}
+
 function ThemedApp() {
   const { resolvedMode } = useThemeMode();
   const theme = React.useMemo(() => buildAppTheme(resolvedMode), [resolvedMode]);

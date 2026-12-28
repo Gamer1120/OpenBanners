@@ -137,10 +137,6 @@
   "Browse: {place}": "閲覧: {place}",
   "Build rerouted banners from imported UMM data.": "インポートした UMM データからリルートしたバナーを作成します。",
   "Built-in browsers in apps like Telegram often can’t open other apps. Try the button; if nothing happens, open this page in your browser and start from there.": "Telegram などのアプリ内ブラウザーは、他のアプリを開けないことがよくあります。ボタンを試して、何も起きなければこのページをブラウザーで開いてそこから始めてください。",
-  "Cached results from less than a minute ago": "キャッシュ済みの結果（1 分以内に取得）",
-  "Cached results from {count} minutes ago": {
-    "other": "キャッシュ済みの結果（{count} 分前に取得）"
-  },
   "Can't be combined with Show hidden banners or Show done banners.": "「非表示のバナーを表示」または「完了したバナーを表示」とは併用できません。",
   "Can't be combined with Show hidden banners.": "「非表示のバナーを表示」とは併用できません。",
   "Cancel": "キャンセル",
@@ -194,7 +190,6 @@
   "Couldn't determine your location. Please check your browser location settings and try again.": "現在地を特定できませんでした。ブラウザーの位置情報の設定を確認して、もう一度お試しください。",
   "Couldn't download your data. Try again later.": "データをダウンロードできませんでした。あとでもう一度お試しください。",
   "Couldn't get your location. Zoom in on the map to see banners.": "現在地を取得できませんでした。地図をズームインするとバナーが表示されます。",
-  "Couldn't load banners for this place.": "この場所のバナーを読み込めませんでした。",
   "Couldn't load banners in this area. Please try again.": "このエリアのバナーを読み込めませんでした。もう一度お試しください。",
   "Couldn't load banners near you.": "近くのバナーを読み込めませんでした。",
   "Couldn't load banners.": "バナーを読み込めませんでした。",
@@ -285,12 +280,6 @@
   "Export": "エクスポート",
   "Export current UMM": "現在の UMM をエクスポート",
   "Festive theme": "ホリデーテーマ",
-  "Fetched {fetched} of up to {count} banners": {
-    "other": "バナーを最大 {count} 件中 {fetched} 件取得済み"
-  },
-  "Fetched {fetched} of {count} banners": {
-    "other": "バナーを {count} 件中 {fetched} 件取得済み"
-  },
   "Fewest missions": "ミッション数が少ない順",
   "Fewest missions per km": "1 km あたりのミッション数が少ない順",
   "Fill in the rest": "残りを入力",
@@ -659,7 +648,6 @@
   "Recent searches": "最近の検索",
   "Recently added": "最近追加した順",
   "Recommended": "おすすめ",
-  "Refresh": "更新",
   "Refresh lists": "リストを更新",
   "Refresh my to-do list": "やることリストを更新",
   "Regions and cities": "地域と都市",

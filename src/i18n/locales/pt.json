@@ -141,11 +141,6 @@
   "Browse: {place}": "Explorar: {place}",
   "Build rerouted banners from imported UMM data.": "Crie banners com nova rota a partir de dados UMM importados.",
   "Built-in browsers in apps like Telegram often can’t open other apps. Try the button; if nothing happens, open this page in your browser and start from there.": "Os navegadores integrados em apps como o Telegram muitas vezes não conseguem abrir outras apps. Experimente o botão; se nada acontecer, abra esta página no seu navegador e comece por lá.",
-  "Cached results from less than a minute ago": "Resultados em cache de menos de um minuto atrás",
-  "Cached results from {count} minutes ago": {
-    "one": "Resultados em cache de {count} minuto atrás",
-    "other": "Resultados em cache de {count} minutos atrás"
-  },
   "Can't be combined with Show hidden banners or Show done banners.": "Não pode ser combinado com Mostrar banners ocultos ou Mostrar banners concluídos.",
   "Can't be combined with Show hidden banners.": "Não pode ser combinado com Mostrar banners ocultos.",
   "Cancel": "Cancelar",
@@ -201,7 +196,6 @@
   "Couldn't determine your location. Please check your browser location settings and try again.": "Não foi possível determinar sua localização. Verifique as configurações de localização do navegador e tente novamente.",
   "Couldn't download your data. Try again later.": "Não foi possível baixar seus dados. Tente de novo mais tarde.",
   "Couldn't get your location. Zoom in on the map to see banners.": "Não foi possível obter sua localização. Aproxime o mapa para ver banners.",
-  "Couldn't load banners for this place.": "Não foi possível carregar banners deste lugar.",
   "Couldn't load banners in this area. Please try again.": "Não foi possível carregar banners nesta área. Tente novamente.",
   "Couldn't load banners near you.": "Não foi possível carregar banners perto de você.",
   "Couldn't load banners.": "Não foi possível carregar banners.",
@@ -292,14 +286,6 @@
   "Export": "Exportar",
   "Export current UMM": "Exportar UMM atual",
   "Festive theme": "Tema festivo",
-  "Fetched {fetched} of up to {count} banners": {
-    "one": "Carregados {fetched} de até {count} banner",
-    "other": "Carregados {fetched} de até {count} banners"
-  },
-  "Fetched {fetched} of {count} banners": {
-    "one": "Carregados {fetched} de {count} banner",
-    "other": "Carregados {fetched} de {count} banners"
-  },
   "Fewest missions": "Menos missões",
   "Fewest missions per km": "Menos missões por km",
   "Fill in the rest": "Preencher o restante",
@@ -678,7 +664,6 @@
   "Recent searches": "Pesquisas recentes",
   "Recently added": "Adicionados recentemente",
   "Recommended": "Recomendado",
-  "Refresh": "Atualizar",
   "Refresh lists": "Atualizar listas",
   "Refresh my to-do list": "Atualizar minha lista de tarefas",
   "Regions and cities": "Regiões e cidades",

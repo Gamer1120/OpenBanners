@@ -21,12 +21,6 @@ const OPTION_LABELS = {
   "Nr. of Missions": tk("Nr. of Missions"),
   Efficiency: tk("Efficiency"),
 };
-// Efficiency fetches every banner of the place, so it's off for the biggest countries.
-const EFFICIENCY_EXCLUDED_PLACES = new Set([
-  "united-states-3d4e",
-  "japan-8068",
-  "germany-ea85",
-]);
 
 export default function SortingButtons({
   handleSort,
@@ -47,7 +41,7 @@ export default function SortingButtons({
     options.unshift("Relevance");
   }
 
-  if (!sortOptions && (searchQuery || (placeId && !EFFICIENCY_EXCLUDED_PLACES.has(placeId)))) {
+  if (!sortOptions && (searchQuery || placeId)) {
     options.push("Efficiency");
   }
 

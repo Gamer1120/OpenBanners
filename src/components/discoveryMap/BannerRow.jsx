@@ -548,6 +548,7 @@ export function BannerSideList({
   inGroup,
   onExitGroup,
   routeStatus,
+  emptyText,
 }) {
   const [itemRefs, refFor] = useItemRefs();
   const { items, hasMore, scrollerRef: listRef, setScroller, sentinelRef } = useIncrementalRow({
@@ -616,6 +617,7 @@ export function BannerSideList({
         ))}
         <RowEnd sentinelRef={sentinelRef} loading={!hasMore && loadingMore} />
       </ul>
+      {emptyText ? <p className="mv-side-empty">{emptyText}</p> : null}
     </section>
   );
 }

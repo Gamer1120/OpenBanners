@@ -80,15 +80,6 @@ function CustomDistance({ filters, onChange }) {
 }
 // Room the filter chips take at the top when fitting the map.
 const FILTERBAR_SPACE = 56;
-// Room the desktop list takes on the right (.mv-side: 340-440 px wide, 12 px
-// from the edge); measured when it is on screen, this is the fallback.
-const SIDE_LIST_SPACE = 352;
-const SIDE_LIST_MARGIN = 12;
-
-function sideListSpace() {
-  const width = document.querySelector(".mv-side")?.offsetWidth;
-  return width ? width + SIDE_LIST_MARGIN : SIDE_LIST_SPACE;
-}
 // The row sits this far above the bottom edge (clear of the OSM attribution).
 const ROW_BOTTOM = 18;
 const ROW_FOLDED_STORAGE_KEY = MAP_ROW_FOLDED_STORAGE_KEY;
@@ -451,8 +442,7 @@ export default function DiscoveryMap() {
 
     const bounds = L.latLngBounds(members.map((banner) => [banner._latitude, banner._longitude]));
     const padTopLeft = L.point(40, FILTERBAR_SPACE + 30);
-    // On desktop the list covers the right of the map: fit the group beside it.
-    const padBottomRight = L.point(40 + (isWide && rowList.length ? sideListSpace() : 0), controlsBottom + 40);
+    const padBottomRight = L.point(40, controlsBottom + 40);
     const maxZoom = map.getMaxZoom?.() ?? 18;
     const fitZoom = Math.min(map.getBoundsZoom(bounds, false, padTopLeft.add(padBottomRight)), maxZoom);
     const splitsAt = (zoomLevel) =>
@@ -529,6 +519,7 @@ export default function DiscoveryMap() {
     [clusters, isWide, toggleBanner]
   );
   const hovered = isWide && hoverId && hoverId !== selectedId ? byId.get(hoverId) : null;
+  const emptyText = t("No matching banners here – zoom out or move the map");
   const rowProps = {
     sorted: rowList,
     resetKey: rowResetKey,
@@ -544,96 +535,106 @@ export default function DiscoveryMap() {
 
   return (
     <div className={`mv-root${isWide ? " wide" : ""}${L.Browser.mobile ? "" : " zoomctl"}`}>
-      <DiscoveryBaseMap
-        vm={vm}
-        onMapClick={() => setFocusId(null)}
-      >
-        {markers}
-        {hovered ? (
-          <Marker
-            key={`h:${hovered.id}`}
-            position={[hovered._latitude, hovered._longitude]}
-            icon={statusDotIcon(hovered._status, { hover: true })}
-            zIndexOffset={900}
-            interactive={false}
-          />
-        ) : null}
-        {selected && !route ? (
-          <Marker
-            key={`s:${selected.id}`}
-            position={[selected._latitude, selected._longitude]}
-            icon={statusDotIcon(selected._status, { selected: true })}
-            zIndexOffset={1000}
-            interactive={false}
-          />
-        ) : null}
-        {route ? <RouteLayer route={route} /> : null}
-      </DiscoveryBaseMap>
-
-      <div className="mv-filterbar" role="toolbar" aria-label={t("Filters")}>
-        <button
-          type="button"
-          className={`mv-fchip${activeCount ? " on" : ""}`}
-          aria-label={activeCount ? t("Filters ({count} on)", { count: activeCount }) : t("Filters")}
-          onClick={() => setSheet("status")}
+      {/* The map and its floating controls; on desktop the list is a sidebar beside it. */}
+      <div className="mv-map">
+        <DiscoveryBaseMap
+          vm={vm}
+          onMapClick={() => setFocusId(null)}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z" />
-          </svg>
-          {activeCount ? activeCount : t("Filters")}
-        </button>
-        {GROUPS.map((group) => {
-          const active =
-            group.key === "status"
-              ? filters.status !== "all"
-              : group.key === "distance"
-                ? summary.distance !== "Any distance"
-                : filters[group.key] !== "any";
+          {markers}
+          {hovered ? (
+            <Marker
+              key={`h:${hovered.id}`}
+              position={[hovered._latitude, hovered._longitude]}
+              icon={statusDotIcon(hovered._status, { hover: true })}
+              zIndexOffset={900}
+              interactive={false}
+            />
+          ) : null}
+          {selected && !route ? (
+            <Marker
+              key={`s:${selected.id}`}
+              position={[selected._latitude, selected._longitude]}
+              icon={statusDotIcon(selected._status, { selected: true })}
+              zIndexOffset={1000}
+              interactive={false}
+            />
+          ) : null}
+          {route ? <RouteLayer route={route} /> : null}
+        </DiscoveryBaseMap>
 
-          return (
-            <button
-              type="button"
-              key={group.key}
-              className={`mv-fchip${active ? " on" : ""}`}
-              onClick={() => setSheet(group.key)}
-            >
-              {t(summary[group.key])}
-              <span aria-hidden="true">▾</span>
-            </button>
-          );
-        })}
-      </div>
-      {vm.loading && vm.banners.length ? (
-        <div className="mv-count" style={{ top: FILTERBAR_SPACE }} role="status">
-          {t("Loading…")}
+        <div className="mv-filterbar" role="toolbar" aria-label={t("Filters")}>
+          <button
+            type="button"
+            className={`mv-fchip${activeCount ? " on" : ""}`}
+            aria-label={activeCount ? t("Filters ({count} on)", { count: activeCount }) : t("Filters")}
+            onClick={() => setSheet("status")}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z" />
+            </svg>
+            {activeCount ? activeCount : t("Filters")}
+          </button>
+          {GROUPS.map((group) => {
+            const active =
+              group.key === "status"
+                ? filters.status !== "all"
+                : group.key === "distance"
+                  ? summary.distance !== "Any distance"
+                  : filters[group.key] !== "any";
+
+            return (
+              <button
+                type="button"
+                key={group.key}
+                className={`mv-fchip${active ? " on" : ""}`}
+                onClick={() => setSheet(group.key)}
+              >
+                {t(summary[group.key])}
+                <span aria-hidden="true">▾</span>
+              </button>
+            );
+          })}
         </div>
-      ) : null}
-      <LayersButton style={{ bottom: controlsBottom + 24 + 52 }} />
-      <LocateButton vm={vm} style={{ bottom: controlsBottom + 24 }} />
-      <MapStatusPill
-        vm={vm}
-        count={matchingInView.length}
-        emptyText={t("No matching banners here – zoom out or move the map")}
-        bottom={controlsBottom + 16}
-      />
-
-      {rowVisible ? (
-        <BannerCarousel
-          {...rowProps}
-          folded={folded}
-          onFold={() => setFolded(true)}
-          onUnfold={() => setFolded(false)}
-          rowRef={rowRef}
+        {vm.loading && vm.banners.length ? (
+          <div className="mv-count" style={{ top: FILTERBAR_SPACE }} role="status">
+            {t("Loading…")}
+          </div>
+        ) : null}
+        <LayersButton style={{ bottom: controlsBottom + 24 + 52 }} />
+        <LocateButton vm={vm} style={{ bottom: controlsBottom + 24 }} />
+        <MapStatusPill
+          vm={vm}
+          count={matchingInView.length}
+          // Desktop: the sidebar says it instead.
+          emptyText={isWide ? "" : emptyText}
+          bottom={controlsBottom + 16}
         />
-      ) : null}
-      {isWide && rowList.length ? <BannerSideList {...rowProps} onHover={setHoverId} /> : null}
-      {sheet ? (
-        <FilterSheet
-          filters={filters}
-          onChange={setFilters}
-          onClose={() => setSheet(null)}
-          focusKey={sheet}
-          matchCount={matchingInView.length}
+
+        {rowVisible ? (
+          <BannerCarousel
+            {...rowProps}
+            folded={folded}
+            onFold={() => setFolded(true)}
+            onUnfold={() => setFolded(false)}
+            rowRef={rowRef}
+          />
+        ) : null}
+        {sheet ? (
+          <FilterSheet
+            filters={filters}
+            onChange={setFilters}
+            onClose={() => setSheet(null)}
+            focusKey={sheet}
+            matchCount={matchingInView.length}
+          />
+        ) : null}
+      </div>
+      {isWide ? (
+        <BannerSideList
+          {...rowProps}
+          onHover={setHoverId}
+          emptyText={!rowList.length && vm.searchArea && !vm.error && !vm.tooFarOut && !vm.loading ? emptyText : null}
         />
       ) : null}
     </div>

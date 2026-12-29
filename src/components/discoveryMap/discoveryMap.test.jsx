@@ -722,6 +722,15 @@ describe("banners in view row (phone)", () => {
       delete window.matchMedia;
     });
 
+    test("the sidebar stays docked and says so when nothing matches in view", () => {
+      setVm([], area(52, 6));
+      render(ui());
+
+      expect(document.querySelector(".mv-root.wide > .mv-side")).not.toBeNull();
+      expect(document.querySelector(".mv-map .mv-side")).toBeNull();
+      expect(screen.getAllByText("No matching banners here – zoom out or move the map")).toHaveLength(1);
+    });
+
     test("click toggles the selection; arrow keys only move focus", () => {
       setVm([mapBanner("a", 52.001, 6), mapBanner("b", 52.004, 6)], area(52, 6));
       render(ui());

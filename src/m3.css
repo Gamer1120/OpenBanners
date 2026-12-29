@@ -2063,15 +2063,22 @@ body {
   --ls-line: var(--ls-blacklist-line);
 }
 
+/* The stripe is a real 4px left border, outside the padding box: an inset
+   box-shadow stripe sits inside the padding, right against the picture, and
+   made its left edge look cut off. The 1px outline becomes a border too (5px
+   padding keeps the outer size); the picture just gets 3px narrower. */
 .art[class*="ls-"] .art-a {
+  padding: 5px 5px 5px 6px;
+  border: 1px solid var(--ls-line);
+  border-left: 4px solid var(--ls-strong);
   background: var(--ls-bg);
-  box-shadow: inset 4px 0 0 var(--ls-strong), inset 0 0 0 1px var(--ls-line);
+  box-shadow: none;
 }
 
 .art[class*="ls-"] .art-a:hover,
 .art[class*="ls-"] .art-a:focus-visible {
   background: var(--ls-bg-hover);
-  box-shadow: inset 4px 0 0 var(--ls-strong), inset 0 0 0 1px var(--ls-line), var(--shadow-3);
+  box-shadow: var(--shadow-3);
 }
 
 .brow[class*="ls-"] {
@@ -2088,25 +2095,29 @@ body {
 }
 
 /* Map sidebar / bottom sheet cards: same tint + stripe */
+/* Map sidebar / bottom sheet cards: same tint; the stripe is the card's left
+   border widened to 4px, so it never covers or crowds the picture. */
 .mv-rc-item[class*="ls-"] .mv-rc,
 .mv-side .mv-rc-item[class*="ls-"] .mv-rc {
   background: var(--ls-bg);
   border-color: var(--ls-line);
-  box-shadow: inset 4px 0 0 var(--ls-strong);
+  border-left: 4px solid var(--ls-strong);
 }
 
-.mv-row-scroll .mv-rc-item[class*="ls-"] .mv-rc {
-  box-shadow: inset 4px 0 0 var(--ls-strong), 0 2px 12px rgba(0, 0, 0, 0.5);
+.mv-side .mv-rc-item[class*="ls-"] .mv-rc {
+  box-shadow: none;
 }
 
 .mv-side .mv-rc-item[class*="ls-"]:hover .mv-rc:not(.on) {
+  border-color: rgba(255, 255, 255, 0.3);
+  border-left-color: var(--ls-strong);
   background: var(--ls-bg-hover);
 }
 
 .mv-rc-item[class*="ls-"] .mv-rc.on,
 .mv-side .mv-rc-item[class*="ls-"] .mv-rc.on {
   border-color: var(--mv-accent);
-  box-shadow: inset 4px 0 0 var(--ls-strong), inset 0 0 0 1px var(--mv-accent);
+  border-left-color: var(--ls-strong);
 }
 
 /* Active list button: filled in the strong colour, everywhere */
@@ -2762,8 +2773,10 @@ body {
   -webkit-user-select: all;
 }
 
+/* A border, not an inset shadow: the hero has its own background and would
+   paint over an inset stripe. */
 .bp-pane[class*="ls-"] {
-  box-shadow: inset 4px 0 0 var(--ls-strong);
+  border-left: 4px solid var(--ls-strong);
 }
 
 /* Mission Day planner: picked/search banner rows and the banners in a plan */

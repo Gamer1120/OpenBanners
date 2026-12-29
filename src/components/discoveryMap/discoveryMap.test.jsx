@@ -265,6 +265,19 @@ describe("banners in view row (phone)", () => {
   beforeEach(() => {
     window.localStorage.setItem(MAP_FILTERS_STORAGE_KEY, JSON.stringify({ status: "all" }));
     useBannerRoute.mockClear();
+    // jsdom 31 implements matchMedia against its 1024px window, which is past
+    // the 840px breakpoint: pin a phone-width screen (the desktop block below
+    // overrides this with a wide one).
+    window.matchMedia = (query) => ({
+      matches: false,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    });
+  });
+
+  afterEach(() => {
+    delete window.matchMedia;
   });
 
   test("lists the banners in view nearest first; nothing is selected and no route is shown", () => {

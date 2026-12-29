@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Add, ArrowDownward, DeleteOutlined, ArrowUpward, Close, DragIndicator, EventNote, Layers, MyLocation, OpenInNew, Search, Share, SwapVert } from "@mui/icons-material";
-import { BANNERGRESS_AUTH_REQUEST_EVENT, useBannergressAuth } from "../bannergressSync";
+import { BANNERGRESS_AUTH_REQUEST_EVENT, getBannerListType, useBannergressAuth, useBannergressSync } from "../bannergressSync";
+import { ListBadge } from "./BannerWall";
+import { listStatusClass } from "../listStatus";
 import { buildIngressMissionUrl, formatLength, getDistanceMeters } from "../bannerDisplay";
 import BannerImage from "./BannerImage";
 import {
@@ -43,9 +45,10 @@ export default function MissionDayPlanner({ planId }) {
 }
 
 function BannerPickRow({ banner, onPick, busy }) {
+  const listType = getBannerListType(useBannergressSync(), banner.id, banner.listType);
   return (
     <li>
-      <button type="button" className="li sl mdp-banner" onClick={() => onPick(banner)} disabled={busy}>
+      <button type="button" className={`li sl mdp-banner${listStatusClass(listType)}`} onClick={() => onPick(banner)} disabled={busy}>
         <span className="mdp-thumb"><BannerImage banner={banner} mode="natural" /></span>
         <span className="txt">
           <span className="t">{(banner.title || t("Untitled")).trim()}</span>
@@ -54,6 +57,7 @@ function BannerPickRow({ banner, onPick, busy }) {
             {banner.formattedAddress ? ` · ${banner.formattedAddress}` : ""}
           </span>
         </span>
+        {listStatusClass(listType) ? <ListBadge listType={listType} /> : null}
       </button>
     </li>
   );
@@ -482,6 +486,7 @@ function PlanEditor({ planId }) {
   const { status, plan, error, apply } = usePlan(planId);
   const navigate = useNavigate();
   const auth = useBannergressAuth();
+  const syncState = useBannergressSync();
   const loggedIn = Boolean(auth?.accessToken || auth?.refreshToken);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -790,10 +795,12 @@ function PlanEditor({ planId }) {
         const shown = location.here
           ? [...missions].sort((a, b) => (distanceTo(a) ?? Infinity) - (distanceTo(b) ?? Infinity))
           : missions;
+        const listType = getBannerListType(syncState, bannerId, entry?.banner?.listType);
         return (
-          <section key={bannerId} className="mdp-source" aria-label={entry?.banner?.title ?? bannerId}>
+          <section key={bannerId} className={`mdp-source${listStatusClass(listType)}`} aria-label={entry?.banner?.title ?? bannerId}>
             <div className="ob-sec-head">
               <h2 className="ob-h2">
+                {listStatusClass(listType) ? <ListBadge listType={listType} /> : null}
                 <Link to={`/banner/${encodeURIComponent(bannerId)}`}>{entry?.banner?.title ?? t("Loading…")}</Link>
               </h2>
               {ro ? null : (

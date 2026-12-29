@@ -1,5 +1,6 @@
 import "../../leafletSetup";
 import L from "leaflet";
+import { useEffect } from "react";
 import { MapContainer, Marker, useMapEvents } from "react-leaflet";
 import { MapLayerButton, MapTileLayer } from "../MapLayers";
 import { Link } from "react-router-dom";
@@ -74,10 +75,22 @@ const locationIcon = L.divIcon({
 });
 
 function DiscoveryMapEvents({ onViewportChange, onMapClick }) {
-  useMapEvents({
+  const map = useMapEvents({
     moveend: (event) => onViewportChange(event.target),
     click: (event) => onMapClick?.(event),
   });
+
+  // Leaflet only notices window resizes; the map box also changes size when the
+  // desktop sidebar comes or goes, so watch the container itself.
+  useEffect(() => {
+    if (!map || typeof ResizeObserver === "undefined") {
+      return undefined;
+    }
+
+    const observer = new ResizeObserver(() => map.invalidateSize({ pan: false }));
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
+  }, [map]);
 
   return null;
 }

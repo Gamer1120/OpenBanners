@@ -127,6 +127,17 @@ function RowListActions({ banner, listType }) {
   );
 }
 
+// Small filled To do / Done / Hidden badge for cards without list buttons.
+export function ListBadge({ listType }) {
+  const action = ROW_ACTIONS.find((item) => item.listType === listType);
+  const Icon = action?.activeIcon;
+  return Icon ? (
+    <span className={`art-ls ${listType}`} aria-hidden="true">
+      <Icon />
+    </span>
+  ) : null;
+}
+
 function OfflineFlag({ banner }) {
   const disabled = getDisabledMissionCount(banner);
 
@@ -192,6 +203,7 @@ export function BannerTile({ banner, here, showAddress = true, listType }) {
       >
         <BannerImage banner={banner} className="art-pic" minAspect={MIN_TILE_ASPECT}>
           <span className="art-flags">
+            {LIST_META[listType] ? <ListBadge listType={listType} /> : null}
             <OfflineFlag banner={banner} />
           </span>
         </BannerImage>

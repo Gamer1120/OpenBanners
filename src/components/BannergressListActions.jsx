@@ -24,11 +24,11 @@ const bannerListActions = [
     listType: "todo",
     label: tk("To do"),
     activeSx: {
-      color: "#2f2200",
-      bgcolor: "#f2b63d",
-      borderColor: "rgba(255, 214, 122, 0.5)",
+      color: "#241703",
+      bgcolor: "#e4aa3a",
+      borderColor: "#e4aa3a",
       "&:hover": {
-        bgcolor: "#f7c24f",
+        bgcolor: "#ecb954",
       },
     },
     idleSx: {
@@ -45,11 +45,11 @@ const bannerListActions = [
     listType: "done",
     label: tk("Done"),
     activeSx: {
-      color: "#efffe7",
-      bgcolor: "#2f6a38",
-      borderColor: "rgba(167, 255, 170, 0.4)",
+      color: "#0b2414",
+      bgcolor: "#69b77b",
+      borderColor: "#69b77b",
       "&:hover": {
-        bgcolor: "#3b8447",
+        bgcolor: "#7cc58d",
       },
     },
     idleSx: {
@@ -66,11 +66,11 @@ const bannerListActions = [
     listType: "blacklist",
     label: tk("Hide"),
     activeSx: {
-      color: "#fff1f1",
-      bgcolor: "#7a2b2b",
-      borderColor: "rgba(255, 170, 170, 0.42)",
+      color: "#2a0c0c",
+      bgcolor: "#d47777",
+      borderColor: "#d47777",
       "&:hover": {
-        bgcolor: "#903535",
+        bgcolor: "#dd8a8a",
       },
     },
     idleSx: {

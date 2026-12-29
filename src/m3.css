@@ -59,6 +59,9 @@
   --ls-blacklist: #431e1e;
   --ls-blacklist-hover: #522424;
   --ls-blacklist-line: rgba(245, 168, 168, 0.24);
+  --ls-todo-strong: #e4aa3a;
+  --ls-done-strong: #69b77b;
+  --ls-blacklist-strong: #d47777;
   --shadow-3: 0 1px 3px rgba(0, 0, 0, 0.5), 0 4px 8px 3px rgba(0, 0, 0, 0.3);
   color-scheme: dark;
 }
@@ -2036,26 +2039,25 @@ body {
   margin-bottom: 0;
 }
 
-/* List status tint (To do / Done / Hidden) on wall tiles, rows and the banner page */
-.art.ls-todo,
-.brow.ls-todo,
-.bp-pane.ls-todo {
+/* List status (To do / Done / Hidden): any element with ls-<type> gets the
+   colours; the rules below paint wall tiles, rows, map cards, the banner
+   page and the planner with a tint, a 4px left stripe and filled buttons. */
+.ls-todo {
+  --ls-strong: var(--ls-todo-strong);
   --ls-bg: var(--ls-todo);
   --ls-bg-hover: var(--ls-todo-hover);
   --ls-line: var(--ls-todo-line);
 }
 
-.art.ls-done,
-.brow.ls-done,
-.bp-pane.ls-done {
+.ls-done {
+  --ls-strong: var(--ls-done-strong);
   --ls-bg: var(--ls-done);
   --ls-bg-hover: var(--ls-done-hover);
   --ls-line: var(--ls-done-line);
 }
 
-.art.ls-blacklist,
-.brow.ls-blacklist,
-.bp-pane.ls-blacklist {
+.ls-blacklist {
+  --ls-strong: var(--ls-blacklist-strong);
   --ls-bg: var(--ls-blacklist);
   --ls-bg-hover: var(--ls-blacklist-hover);
   --ls-line: var(--ls-blacklist-line);
@@ -2063,18 +2065,91 @@ body {
 
 .art[class*="ls-"] .art-a {
   background: var(--ls-bg);
-  box-shadow: inset 0 0 0 1px var(--ls-line);
+  box-shadow: inset 4px 0 0 var(--ls-strong), inset 0 0 0 1px var(--ls-line);
 }
 
 .art[class*="ls-"] .art-a:hover,
 .art[class*="ls-"] .art-a:focus-visible {
   background: var(--ls-bg-hover);
-  box-shadow: inset 0 0 0 1px var(--ls-line), var(--shadow-3);
+  box-shadow: inset 4px 0 0 var(--ls-strong), inset 0 0 0 1px var(--ls-line), var(--shadow-3);
 }
 
 .brow[class*="ls-"] {
   background: var(--ls-bg);
+  box-shadow: inset 4px 0 0 var(--ls-strong);
 }
+
+.brow[class*="ls-"] + .brow {
+  box-shadow: inset 0 1px 0 var(--outline-variant);
+}
+
+.brow + .brow[class*="ls-"] {
+  box-shadow: inset 4px 0 0 var(--ls-strong), inset 0 1px 0 var(--outline-variant);
+}
+
+/* Map sidebar / bottom sheet cards: same tint + stripe */
+.mv-rc-item[class*="ls-"] .mv-rc,
+.mv-side .mv-rc-item[class*="ls-"] .mv-rc {
+  background: var(--ls-bg);
+  border-color: var(--ls-line);
+  box-shadow: inset 4px 0 0 var(--ls-strong);
+}
+
+.mv-row-scroll .mv-rc-item[class*="ls-"] .mv-rc {
+  box-shadow: inset 4px 0 0 var(--ls-strong), 0 2px 12px rgba(0, 0, 0, 0.5);
+}
+
+.mv-side .mv-rc-item[class*="ls-"]:hover .mv-rc:not(.on) {
+  background: var(--ls-bg-hover);
+}
+
+.mv-rc-item[class*="ls-"] .mv-rc.on,
+.mv-side .mv-rc-item[class*="ls-"] .mv-rc.on {
+  border-color: var(--mv-accent);
+  box-shadow: inset 4px 0 0 var(--ls-strong), inset 0 0 0 1px var(--mv-accent);
+}
+
+/* Active list button: filled in the strong colour, everywhere */
+.mv-rc-item .mv-rc-act.todo.on,
+.brow-act.todo.on {
+  border-color: var(--ls-todo-strong);
+  background: var(--ls-todo-strong);
+  color: #241703;
+}
+
+.mv-rc-item .mv-rc-act.done.on,
+.brow-act.done.on {
+  border-color: var(--ls-done-strong);
+  background: var(--ls-done-strong);
+  color: #0b2414;
+}
+
+.mv-rc-item .mv-rc-act.blacklist.on,
+.brow-act.blacklist.on {
+  border-color: var(--ls-blacklist-strong);
+  background: var(--ls-blacklist-strong);
+  color: #2a0c0c;
+}
+
+/* Wall tiles have no buttons: a small filled status badge instead */
+.art-ls {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.art-ls svg {
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+}
+
+.art-ls.todo { background: var(--ls-todo-strong); color: #241703; }
+.art-ls.done { background: var(--ls-done-strong); color: #0b2414; }
+.art-ls.blacklist { background: var(--ls-blacklist-strong); color: #2a0c0c; }
 
 .brow[class*="ls-"]:hover {
   background: var(--ls-bg-hover);
@@ -2687,3 +2762,36 @@ body {
   -webkit-user-select: all;
 }
 
+.bp-pane[class*="ls-"] {
+  box-shadow: inset 4px 0 0 var(--ls-strong);
+}
+
+/* Mission Day planner: picked/search banner rows and the banners in a plan */
+.mdp-banner[class*="ls-"] {
+  background: var(--ls-bg);
+  box-shadow: inset 4px 0 0 var(--ls-strong);
+}
+
+.mdp-banner[class*="ls-"]:hover {
+  background: var(--ls-bg-hover);
+}
+
+.mdp-banner .art-ls {
+  flex: none;
+  margin-left: auto;
+}
+
+.mdp-source[class*="ls-"] {
+  background: var(--ls-bg);
+  box-shadow: inset 4px 0 0 var(--ls-strong), inset 0 0 0 1px var(--ls-line);
+  border-radius: 16px;
+  padding: 12px 12px 12px 18px;
+}
+
+.mdp-source h2 .art-ls {
+  display: inline-grid;
+  vertical-align: -5px;
+  margin-right: 8px;
+  width: 24px;
+  height: 24px;
+}

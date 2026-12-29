@@ -18,6 +18,7 @@ import {
 import { t, tk, tn } from "../../i18n";
 import { formatMinutes, walkingMinutes } from "./mapMath";
 import { StatusChip } from "./shared";
+import { listStatusClass } from "../../listStatus";
 import useIncrementalRow from "./useIncrementalRow";
 
 // Card thumbnail: 100 wide (84 on cards under 280 px), at most 100 × 74;
@@ -202,7 +203,7 @@ const RowCard = memo(function RowCard({ banner, selected, onToggle, onHover, onK
     : null;
 
   return (
-    <li className="mv-rc-item" ref={itemRef} data-banner-id={banner.id} {...hover}>
+    <li className={`mv-rc-item${listStatusClass(banner._listType)}`} ref={itemRef} data-banner-id={banner.id} {...hover}>
       <button
         type="button"
         className={`mv-rc${stacked ? " stack" : ""}${selected ? " on" : ""}`}
@@ -231,7 +232,7 @@ const RowCard = memo(function RowCard({ banner, selected, onToggle, onHover, onK
               {stats}
             </span>
             <span className="mv-rc-foot">
-              <StatusChip status={banner._status} />
+              <StatusChip status={banner._listType === "blacklist" ? "hidden" : banner._status} />
               {detailsSpace}
             </span>
           </span>

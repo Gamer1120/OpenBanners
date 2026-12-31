@@ -1748,7 +1748,7 @@ test("top menu on desktop offers Get the app with store badges and QR codes", as
   }
 });
 
-test("top menu on Android offers Get the app with the web app as a fallback", async () => {
+test("top menu on Android offers Get the app with only the store badges", async () => {
   const user = userEvent.setup();
   const spy = renderTopMenuWithUserAgent(
     "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36"
@@ -1760,7 +1760,9 @@ test("top menu on Android offers Get the app with the web app as a fallback", as
     const dialog = await screen.findByRole("dialog", { name: /get the app/i });
     expect(within(dialog).getByRole("link", { name: /get it on google play/i })).toBeInTheDocument();
     expect(within(dialog).queryByRole("img", { name: /qr code/i })).toBeNull();
-    expect(within(dialog).getByRole("heading", { name: /or install the web app/i })).toBeInTheDocument();
+    expect(within(dialog).getByRole("link", { name: /get it on f-droid/i })).toBeInTheDocument();
+    expect(within(dialog).queryByText(/web app/i)).toBeNull();
+    expect(within(dialog).queryByRole("button", { name: /install/i })).toBeNull();
     expect(within(dialog).queryByText(/no longer updated/i)).toBeNull();
   } finally {
     spy?.mockRestore();

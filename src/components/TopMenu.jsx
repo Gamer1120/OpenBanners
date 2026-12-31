@@ -30,6 +30,8 @@ import TelegramJoinDialog from "./TelegramJoinDialog";
 import InAppBrowserDialog from "./InAppBrowserDialog";
 import { detectInAppBrowser } from "../inAppBrowser";
 import { promptInstall, useInstallMode } from "../pwaInstall";
+import { getAppPlatform } from "../nativeApp";
+import { STORE_BADGES } from "./AppStoreBadges";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   BANNERGRESS_AUTH_COMPLETE_MESSAGE,
@@ -70,6 +72,8 @@ export default function TopMenu({
 }) {
   const authSupportedOrigin = isBannergressAuthSupportedOrigin();
   const installMode = useInstallMode();
+  // Android and desktop: "Get the app" (native Android app); iOS: the web app.
+  const appPlatform = getAppPlatform();
   const [feedback, setFeedback] = useState(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [installHelpMode, setInstallHelpMode] = useState(null);
@@ -583,7 +587,19 @@ export default function TopMenu({
               </ListItemIcon>
               <ListItemText>{t("Mission Day planner")}</ListItemText>
             </MenuItem>
-            {installMode !== "installed" ? (
+            {appPlatform !== "ios" ? (
+              <MenuItem
+                onClick={() => {
+                  closeMoreMenu();
+                  setInstallHelpMode(appPlatform);
+                }}
+              >
+                <ListItemIcon>
+                  <InstallMobile fontSize="small" />
+                </ListItemIcon>
+                <ListItemText>{t("Get the app")}</ListItemText>
+              </MenuItem>
+            ) : installMode !== "installed" ? (
               <MenuItem onClick={handleInstallClick}>
                 <ListItemIcon>
                   <InstallMobile fontSize="small" />
@@ -648,6 +664,20 @@ export default function TopMenu({
               </ListItemIcon>
               <ListItemText>{t("Source code")}</ListItemText>
             </MenuItem>
+            {/* The store badges side by side (two menu items, so arrow keys reach them). */}
+            {STORE_BADGES.map((badge) => (
+              <MenuItem
+                key={badge.key}
+                component="a"
+                href={badge.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ob-menu-badge"
+                onClick={closeMoreMenu}
+              >
+                <img src={badge.src} alt={badge.alt()} width={114} height={44} />
+              </MenuItem>
+            ))}
             <MenuItem
               onClick={() => {
                 closeMoreMenu();

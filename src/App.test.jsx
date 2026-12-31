@@ -1694,8 +1694,8 @@ test("top menu shows a labelled Sign in button when bannergress auth has no vali
   ).toHaveTextContent("Sign in");
 });
 
-test("top menu offers Install web app instead of the old APK download", async () => {
-  const user = userEvent.setup();
+function renderTopMenuWithUserAgent(userAgent) {
+  const spy = userAgent ? vi.spyOn(window.navigator, "userAgent", "get").mockReturnValue(userAgent) : null;
   renderWithProviders(
     <Routes>
       <Route
@@ -1710,14 +1710,77 @@ test("top menu offers Install web app instead of the old APK download", async ()
       />
     </Routes>
   );
+  return spy;
+}
 
-  await user.click(screen.getByRole("button", { name: /more options/i }));
-  expect(screen.queryByText(/download app/i)).not.toBeInTheDocument();
-  expect(document.querySelector('a[href="/OpenBanners.apk"]')).toBeNull();
-  await user.click(await screen.findByRole("menuitem", { name: /install web app/i }));
-  expect(
-    await screen.findByRole("dialog", { name: /install openbanners/i })
-  ).toBeInTheDocument();
+test("top menu on desktop offers Get the app with store badges and QR codes", async () => {
+  const user = userEvent.setup();
+  const spy = renderTopMenuWithUserAgent(
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+  );
+  try {
+    await user.click(screen.getByRole("button", { name: /more options/i }));
+    expect(document.querySelector('a[href="/OpenBanners.apk"]')).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: /install web app/i })).toBeNull();
+    // Badges next to Source code.
+    expect(screen.getByRole("menuitem", { name: /get it on google play/i })).toHaveAttribute(
+      "href",
+      "https://play.google.com/store/apps/details?id=org.openbanners.app"
+    );
+    expect(screen.getByRole("menuitem", { name: /get it on f-droid/i })).toHaveAttribute(
+      "href",
+      "https://f-droid.org/packages/org.openbanners.app/"
+    );
+    await user.click(await screen.findByRole("menuitem", { name: /get the app/i }));
+    const dialog = await screen.findByRole("dialog", { name: /get the app/i });
+    expect(within(dialog).getByRole("link", { name: /get it on google play/i })).toBeInTheDocument();
+    expect(within(dialog).getByRole("link", { name: /get it on f-droid/i })).toBeInTheDocument();
+    expect(within(dialog).getByRole("img", { name: /qr code for google play/i })).toHaveAttribute(
+      "data-qr-value",
+      "https://play.google.com/store/apps/details?id=org.openbanners.app"
+    );
+    expect(within(dialog).getByRole("img", { name: /qr code for f-droid/i })).toHaveAttribute(
+      "data-qr-value",
+      "https://f-droid.org/packages/org.openbanners.app/"
+    );
+  } finally {
+    spy?.mockRestore();
+  }
+});
+
+test("top menu on Android offers Get the app with the web app as a fallback", async () => {
+  const user = userEvent.setup();
+  const spy = renderTopMenuWithUserAgent(
+    "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36"
+  );
+  try {
+    await user.click(screen.getByRole("button", { name: /more options/i }));
+    expect(screen.queryByRole("menuitem", { name: /install web app/i })).toBeNull();
+    await user.click(await screen.findByRole("menuitem", { name: /get the app/i }));
+    const dialog = await screen.findByRole("dialog", { name: /get the app/i });
+    expect(within(dialog).getByRole("link", { name: /get it on google play/i })).toBeInTheDocument();
+    expect(within(dialog).queryByRole("img", { name: /qr code/i })).toBeNull();
+    expect(within(dialog).getByRole("heading", { name: /or install the web app/i })).toBeInTheDocument();
+    expect(within(dialog).queryByText(/no longer updated/i)).toBeNull();
+  } finally {
+    spy?.mockRestore();
+  }
+});
+
+test("top menu on iOS keeps Install web app", async () => {
+  const user = userEvent.setup();
+  const spy = renderTopMenuWithUserAgent(
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1"
+  );
+  try {
+    await user.click(screen.getByRole("button", { name: /more options/i }));
+    expect(screen.queryByRole("menuitem", { name: /get the app/i })).toBeNull();
+    await user.click(await screen.findByRole("menuitem", { name: /install web app/i }));
+    const dialog = await screen.findByRole("dialog", { name: /install openbanners/i });
+    expect(within(dialog).getByText(/add to home screen/i)).toBeInTheDocument();
+  } finally {
+    spy?.mockRestore();
+  }
 });
 
 test("top menu opens Join on Telegram, which says when it isn't set up yet", async () => {

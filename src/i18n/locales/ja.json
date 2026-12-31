@@ -871,7 +871,6 @@
   "There’s no page at this address. The link may be mistyped or out of date.": "このアドレスにはページがありません。リンクの入力ミスか、古いリンクかもしれません。",
   "These settings belong to your Bannergress account.": "これらの設定は Bannergress アカウントに保存されます。",
   "They show after 30 days unless you object. Open the banner’s Missions tab to publish or stop them.": "異議がなければ30日後に表示されます。公開または停止するにはバナーの「ミッション」タブを開いてください。",
-  "This Android app is no longer updated. Open openbanners.org in Chrome and choose “Install app” from its menu.": "この Android アプリは今後更新されません。Chrome で openbanners.org を開き、メニューから「アプリをインストール」を選んでください。",
   "This Banner Together invite is not valid.": "この Banner Together の招待は無効です。",
   "This Bannergress place could not be loaded.": "この Bannergress の場所を読み込めませんでした。",
   "This banner does not contain enough unique portals to build a reroute with 6 missions.": "このバナーには、6ミッションのリルートを作るのに十分な数のユニークポータルがありません。",
@@ -1172,5 +1171,12 @@
   "“{title}” was deleted.": "「{title}」を削除しました。",
   "↓ {length} to the next start": "↓ 次のスタートまで {length}",
   "in review": "審査中",
-  "Passphrase answers become visible to everyone once a moderator has reviewed them. Typed answers are shown to the moderators in a Telegram chat for review. Banner authors can remove the answers for their banners.": "パスフレーズの回答は、モデレーターが確認した時点で全員に公開されます。入力された回答は確認のため Telegram のチャットでモデレーターに表示されます。バナーの作者は自分のバナーの回答を削除できます。"
+  "Passphrase answers become visible to everyone once a moderator has reviewed them. Typed answers are shown to the moderators in a Telegram chat for review. Banner authors can remove the answers for their banners.": "パスフレーズの回答は、モデレーターが確認した時点で全員に公開されます。入力された回答は確認のため Telegram のチャットでモデレーターに表示されます。バナーの作者は自分のバナーの回答を削除できます。",
+  "Get the app": "アプリを入手",
+  "Install OpenBanners on your Android phone from Google Play or F-Droid.": "OpenBanners を Google Play または F-Droid から Android スマートフォンにインストールできます。",
+  "Get it on Google Play": "Google Play で手に入れよう",
+  "Get it on F-Droid": "F-Droid で手に入れよう",
+  "Or install the web app": "または Web アプリをインストール",
+  "OpenBanners is now an app. Get it on Google Play or F-Droid.": "OpenBanners がアプリになりました。Google Play または F-Droid で入手できます。",
+  "Google Play and the Google Play logo are trademarks of Google LLC.": "Google Play および Google Play ロゴは Google LLC の商標です。"
 }

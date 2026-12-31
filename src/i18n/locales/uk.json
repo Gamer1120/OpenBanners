@@ -946,7 +946,6 @@
   "There’s no page at this address. The link may be mistyped or out of date.": "За цією адресою немає сторінки. Можливо, у посиланні помилка або воно застаріло.",
   "These settings belong to your Bannergress account.": "Ці налаштування належать до твого облікового запису Bannergress.",
   "They show after 30 days unless you object. Open the banner’s Missions tab to publish or stop them.": "Вони з’являться через 30 днів, якщо ти не заперечиш. Відкрий вкладку «Місії» банера, щоб опублікувати їх або заборонити.",
-  "This Android app is no longer updated. Open openbanners.org in Chrome and choose “Install app” from its menu.": "Цей Android-застосунок більше не оновлюється. Відкрий openbanners.org у Chrome і вибери в меню «Установити застосунок».",
   "This Banner Together invite is not valid.": "Це запрошення Banner Together недійсне.",
   "This Bannergress place could not be loaded.": "Не вдалося завантажити це місце Bannergress.",
   "This banner does not contain enough unique portals to build a reroute with 6 missions.": "Цей банер не містить достатньо унікальних порталів, щоб побудувати маршрут з 6 місій.",
@@ -1358,5 +1357,12 @@
   "“{title}” was deleted.": "«{title}» видалено.",
   "↓ {length} to the next start": "↓ {length} до наступного старту",
   "in review": "на перевірці",
-  "Passphrase answers become visible to everyone once a moderator has reviewed them. Typed answers are shown to the moderators in a Telegram chat for review. Banner authors can remove the answers for their banners.": "Відповіді на кодові фрази стають видимими для всіх, щойно їх перевірить модератор. Введені відповіді показуються модераторам у чаті Telegram для перевірки. Автори банерів можуть видаляти відповіді до своїх банерів."
+  "Passphrase answers become visible to everyone once a moderator has reviewed them. Typed answers are shown to the moderators in a Telegram chat for review. Banner authors can remove the answers for their banners.": "Відповіді на кодові фрази стають видимими для всіх, щойно їх перевірить модератор. Введені відповіді показуються модераторам у чаті Telegram для перевірки. Автори банерів можуть видаляти відповіді до своїх банерів.",
+  "Get the app": "Завантажити застосунок",
+  "Install OpenBanners on your Android phone from Google Play or F-Droid.": "Встановіть OpenBanners на телефон з Android із Google Play або F-Droid.",
+  "Get it on Google Play": "Завантажити з Google Play",
+  "Get it on F-Droid": "Завантажити з F-Droid",
+  "Or install the web app": "Або встановіть вебзастосунок",
+  "OpenBanners is now an app. Get it on Google Play or F-Droid.": "OpenBanners тепер застосунок. Завантажте його з Google Play або F-Droid.",
+  "Google Play and the Google Play logo are trademarks of Google LLC.": "Google Play і логотип Google Play є торговельними марками Google LLC."
 }

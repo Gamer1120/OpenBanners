@@ -896,7 +896,6 @@
   "There’s no page at this address. The link may be mistyped or out of date.": "Op dit adres steet gin pagina. De link is meschien verkeerd etypt of verolderd.",
   "These settings belong to your Bannergress account.": "Disse instellingn heurt bie oew Bannergress-account.",
   "They show after 30 days unless you object. Open the banner’s Missions tab to publish or stop them.": "Zee koomt noa 30 daag in beeld, behalve as iej bezwaar maakt. Maak t tabblad Missies van de banner open um ze te publiceern of tegen te holdn.",
-  "This Android app is no longer updated. Open openbanners.org in Chrome and choose “Install app” from its menu.": "Disse Android-app wördt nich mear biewerkt. Maak openbanners.org open in Chrome en kies doar “App installeren” in t menu.",
   "This Banner Together invite is not valid.": "Disse Banner Together-oetnödiging is ongeldig.",
   "This Bannergress place could not be loaded.": "Kon disse Bannergress-plaatse nich loadn.",
   "This banner does not contain enough unique portals to build a reroute with 6 missions.": "Disse banner hef nich genog unieke portals um n neie route met 6 missies te maakn.",
@@ -1234,5 +1233,12 @@
   "“{title}” was deleted.": "“{title}” is votedaan.",
   "↓ {length} to the next start": "↓ {length} noar de volgende start",
   "in review": "wördt beoordeeld",
-  "Passphrase answers become visible to everyone once a moderator has reviewed them. Typed answers are shown to the moderators in a Telegram chat for review. Banner authors can remove the answers for their banners.": "Passphrase-antwoorden wördt veur iederene zichtboar zodra n moderator ze beoordeeld hef. De moderators kriegt etypte antwoorden ter controle te zeen in n Telegram-chat. Makers van n banner könt de antwoorden veur eer banners votdoon."
+  "Passphrase answers become visible to everyone once a moderator has reviewed them. Typed answers are shown to the moderators in a Telegram chat for review. Banner authors can remove the answers for their banners.": "Passphrase-antwoorden wördt veur iederene zichtboar zodra n moderator ze beoordeeld hef. De moderators kriegt etypte antwoorden ter controle te zeen in n Telegram-chat. Makers van n banner könt de antwoorden veur eer banners votdoon.",
+  "Get the app": "Haal de app",
+  "Install OpenBanners on your Android phone from Google Play or F-Droid.": "Installeer OpenBanners op oew Android-telefoon via Google Play of F-Droid.",
+  "Get it on Google Play": "Ontdek t op Google Play",
+  "Get it on F-Droid": "Ontdek t op F-Droid",
+  "Or install the web app": "Of installeer de web-app",
+  "OpenBanners is now an app. Get it on Google Play or F-Droid.": "OpenBanners is now n app. Haal m via Google Play of F-Droid.",
+  "Google Play and the Google Play logo are trademarks of Google LLC.": "Google Play en t Google Play-logo bint handelsmerken van Google LLC."
 }

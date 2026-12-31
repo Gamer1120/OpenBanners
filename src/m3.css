@@ -2845,10 +2845,6 @@ body {
   text-align: center;
 }
 
-.ob-webapp-fallback {
-  margin-top: 16px;
-}
-
 .ob-menu-badge.MuiMenuItem-root {
   display: inline-flex;
   justify-content: center;

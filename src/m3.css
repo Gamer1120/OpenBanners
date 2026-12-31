@@ -2808,3 +2808,99 @@ body {
   width: 24px;
   height: 24px;
 }
+
+/* Native app (src/nativeApp.js): official store badges in "Get the app" and the
+   More menu, and the one-time bar for Android browsers (AppPromoBar). */
+.ob-store-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 8px;
+  margin-top: 12px;
+}
+
+.ob-store-badge {
+  display: inline-flex;
+  border-radius: 8px;
+}
+
+.ob-store-badge img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.ob-store-option.has-qr {
+  align-items: center;
+}
+
+.ob-store-option.has-qr > .ob-qr {
+  grid-row: 1;
+}
+
+.ob-store-legal {
+  margin: 8px 0 0;
+  color: var(--on-surface-variant);
+  font: 400 11px/16px var(--font);
+  text-align: center;
+}
+
+.ob-webapp-fallback {
+  margin-top: 16px;
+}
+
+.ob-menu-badge.MuiMenuItem-root {
+  display: inline-flex;
+  justify-content: center;
+  width: 50%;
+  box-sizing: border-box;
+  padding: 4px 6px;
+}
+
+.ob-menu-badge img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.ob-appbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1050;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 4px 4px 4px 16px;
+  background: var(--sc-high);
+  color: var(--on-surface);
+  box-shadow: 0 -1px 0 var(--outline-variant);
+}
+
+.ob-appbar-text {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 400 14px/20px var(--font);
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.ob-appbar-close {
+  flex: none;
+}
+
+@media (max-width: 839.98px) {
+  /* Above the fixed bottom nav; in the flow, so /map gets shorter instead of covered. */
+  .ob-appbar {
+    bottom: calc(var(--nav-h) + var(--safe-b));
+  }
+}
+

@@ -896,7 +896,6 @@
   "There’s no page at this address. The link may be mistyped or out of date.": "Op dit adres staat geen pagina. De link is misschien verkeerd getypt of verouderd.",
   "These settings belong to your Bannergress account.": "Deze instellingen horen bij je Bannergress-account.",
   "They show after 30 days unless you object. Open the banner’s Missions tab to publish or stop them.": "Ze verschijnen na 30 dagen, tenzij je bezwaar maakt. Open het tabblad Missies van de banner om ze te publiceren of tegen te houden.",
-  "This Android app is no longer updated. Open openbanners.org in Chrome and choose “Install app” from its menu.": "Deze Android-app wordt niet meer bijgewerkt. Open openbanners.org in Chrome en kies daar “App installeren” in het menu.",
   "This Banner Together invite is not valid.": "Deze Banner Together-uitnodiging is ongeldig.",
   "This Bannergress place could not be loaded.": "Deze Bannergress-plaats kon niet worden geladen.",
   "This banner does not contain enough unique portals to build a reroute with 6 missions.": "Deze banner heeft niet genoeg unieke portals om een nieuwe route met 6 missies te maken.",
@@ -1234,5 +1233,12 @@
   "“{title}” was deleted.": "“{title}” is verwijderd.",
   "↓ {length} to the next start": "↓ {length} naar de volgende start",
   "in review": "wordt beoordeeld",
-  "Passphrase answers become visible to everyone once a moderator has reviewed them. Typed answers are shown to the moderators in a Telegram chat for review. Banner authors can remove the answers for their banners.": "Passphrase-antwoorden worden voor iedereen zichtbaar zodra een moderator ze heeft beoordeeld. Getypte antwoorden worden ter controle aan de moderators getoond in een Telegram-chat. Makers van een banner kunnen de antwoorden voor hun banners verwijderen."
+  "Passphrase answers become visible to everyone once a moderator has reviewed them. Typed answers are shown to the moderators in a Telegram chat for review. Banner authors can remove the answers for their banners.": "Passphrase-antwoorden worden voor iedereen zichtbaar zodra een moderator ze heeft beoordeeld. Getypte antwoorden worden ter controle aan de moderators getoond in een Telegram-chat. Makers van een banner kunnen de antwoorden voor hun banners verwijderen.",
+  "Get the app": "Download de app",
+  "Install OpenBanners on your Android phone from Google Play or F-Droid.": "Installeer OpenBanners op je Android-telefoon via Google Play of F-Droid.",
+  "Get it on Google Play": "Ontdek het op Google Play",
+  "Get it on F-Droid": "Ontdek het op F-Droid",
+  "Or install the web app": "Of installeer de web-app",
+  "OpenBanners is now an app. Get it on Google Play or F-Droid.": "OpenBanners is nu een app. Download hem via Google Play of F-Droid.",
+  "Google Play and the Google Play logo are trademarks of Google LLC.": "Google Play en het Google Play-logo zijn handelsmerken van Google LLC."
 }

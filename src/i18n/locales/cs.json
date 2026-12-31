@@ -946,7 +946,6 @@
   "There’s no page at this address. The link may be mistyped or out of date.": "Na této adrese žádná stránka není. Odkaz je možná překlepnutý nebo zastaralý.",
   "These settings belong to your Bannergress account.": "Tato nastavení patří k tvému účtu Bannergress.",
   "They show after 30 days unless you object. Open the banner’s Missions tab to publish or stop them.": "Zobrazí se po 30 dnech, pokud nevzneseš námitku. Pro zveřejnění nebo zastavení otevři u banneru kartu Mise.",
-  "This Android app is no longer updated. Open openbanners.org in Chrome and choose “Install app” from its menu.": "Tato aplikace pro Android se už neaktualizuje. Otevři openbanners.org v Chromu a v jeho nabídce zvol „Nainstalovat aplikaci“.",
   "This Banner Together invite is not valid.": "Tato pozvánka Banner Together není platná.",
   "This Bannergress place could not be loaded.": "Toto místo z Bannergressu se nepodařilo načíst.",
   "This banner does not contain enough unique portals to build a reroute with 6 missions.": "Tento banner nemá dost unikátních portálů na novou trasu se 6 misemi.",
@@ -1358,5 +1357,12 @@
   "“{title}” was deleted.": "„{title}“ byl smazán.",
   "↓ {length} to the next start": "↓ {length} k dalšímu startu",
   "in review": "v kontrole",
-  "Passphrase answers become visible to everyone once a moderator has reviewed them. Typed answers are shown to the moderators in a Telegram chat for review. Banner authors can remove the answers for their banners.": "Odpovědi k heslům jsou vidět pro všechny, jakmile je zkontroluje moderátor. Napsané odpovědi se ke kontrole ukazují moderátorům v chatu na Telegramu. Autoři bannerů můžou odpovědi ke svým bannerům odstranit."
+  "Passphrase answers become visible to everyone once a moderator has reviewed them. Typed answers are shown to the moderators in a Telegram chat for review. Banner authors can remove the answers for their banners.": "Odpovědi k heslům jsou vidět pro všechny, jakmile je zkontroluje moderátor. Napsané odpovědi se ke kontrole ukazují moderátorům v chatu na Telegramu. Autoři bannerů můžou odpovědi ke svým bannerům odstranit.",
+  "Get the app": "Získat aplikaci",
+  "Install OpenBanners on your Android phone from Google Play or F-Droid.": "Nainstalujte si OpenBanners do telefonu s Androidem z Google Play nebo F-Droid.",
+  "Get it on Google Play": "Nyní na Google Play",
+  "Get it on F-Droid": "Nyní na F-Droid",
+  "Or install the web app": "Nebo nainstalujte webovou aplikaci",
+  "OpenBanners is now an app. Get it on Google Play or F-Droid.": "OpenBanners je teď aplikace. Stáhněte si ji z Google Play nebo F-Droid.",
+  "Google Play and the Google Play logo are trademarks of Google LLC.": "Google Play a logo Google Play jsou ochranné známky společnosti Google LLC."
 }

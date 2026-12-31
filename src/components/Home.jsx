@@ -3,6 +3,7 @@ import { ThemeProvider } from "@mui/material/styles";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import TopMenu from "./TopMenu";
 import AppNav from "./AppNav";
+import AppPromoBar from "./AppPromoBar";
 import BannersNearMe from "./BannersNearMe";
 import BannersStartPage from "./BannersStartPage";
 import SearchPage from "./SearchPage";
@@ -404,6 +405,7 @@ export default function Home({ notFound = false }) {
           </Suspense>
           </ErrorBoundary>
         </main>
+        <AppPromoBar />
       </div>
     </div>
   );

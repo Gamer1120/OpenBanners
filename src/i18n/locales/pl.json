@@ -946,7 +946,6 @@
   "There’s no page at this address. The link may be mistyped or out of date.": "Pod tym adresem nie ma żadnej strony. Link może zawierać literówkę albo być nieaktualny.",
   "These settings belong to your Bannergress account.": "Te ustawienia należą do twojego konta Bannergress.",
   "They show after 30 days unless you object. Open the banner’s Missions tab to publish or stop them.": "Pojawią się po 30 dniach, chyba że się sprzeciwisz. Otwórz kartę Misje banera, żeby je opublikować lub zablokować.",
-  "This Android app is no longer updated. Open openbanners.org in Chrome and choose “Install app” from its menu.": "Ta aplikacja na Androida nie jest już aktualizowana. Otwórz openbanners.org w Chrome i wybierz w menu „Zainstaluj aplikację”.",
   "This Banner Together invite is not valid.": "To zaproszenie Banner Together jest nieprawidłowe.",
   "This Bannergress place could not be loaded.": "Nie udało się wczytać tego miejsca z Bannergress.",
   "This banner does not contain enough unique portals to build a reroute with 6 missions.": "Ten baner nie zawiera wystarczająco wielu unikalnych portali, żeby zbudować nową trasę z 6 misjami.",
@@ -1358,5 +1357,12 @@
   "“{title}” was deleted.": "„{title}” został usunięty.",
   "↓ {length} to the next start": "↓ {length} do następnego startu",
   "in review": "w trakcie sprawdzania",
-  "Passphrase answers become visible to everyone once a moderator has reviewed them. Typed answers are shown to the moderators in a Telegram chat for review. Banner authors can remove the answers for their banners.": "Odpowiedzi do haseł stają się widoczne dla wszystkich, gdy tylko sprawdzi je moderator. Wpisane odpowiedzi są pokazywane moderatorom do sprawdzenia na czacie Telegram. Autorzy banerów mogą usuwać odpowiedzi do swoich banerów."
+  "Passphrase answers become visible to everyone once a moderator has reviewed them. Typed answers are shown to the moderators in a Telegram chat for review. Banner authors can remove the answers for their banners.": "Odpowiedzi do haseł stają się widoczne dla wszystkich, gdy tylko sprawdzi je moderator. Wpisane odpowiedzi są pokazywane moderatorom do sprawdzenia na czacie Telegram. Autorzy banerów mogą usuwać odpowiedzi do swoich banerów.",
+  "Get the app": "Pobierz aplikację",
+  "Install OpenBanners on your Android phone from Google Play or F-Droid.": "Zainstaluj OpenBanners na telefonie z Androidem z Google Play lub F-Droid.",
+  "Get it on Google Play": "Pobierz z Google Play",
+  "Get it on F-Droid": "Pobierz z F-Droid",
+  "Or install the web app": "Albo zainstaluj aplikację webową",
+  "OpenBanners is now an app. Get it on Google Play or F-Droid.": "OpenBanners jest teraz aplikacją. Pobierz ją z Google Play lub F-Droid.",
+  "Google Play and the Google Play logo are trademarks of Google LLC.": "Google Play i logo Google Play są znakami towarowymi Google LLC."
 }

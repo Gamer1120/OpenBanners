@@ -871,7 +871,6 @@
   "There’s no page at this address. The link may be mistyped or out of date.": "Tidak ada halaman di alamat ini. Mungkin tautannya salah ketik atau sudah usang.",
   "These settings belong to your Bannergress account.": "Pengaturan ini milik akun Bannergress-mu.",
   "They show after 30 days unless you object. Open the banner’s Missions tab to publish or stop them.": "Jawaban muncul setelah 30 hari kecuali kamu keberatan. Buka tab Misi pada banner untuk memublikasikan atau menghentikannya.",
-  "This Android app is no longer updated. Open openbanners.org in Chrome and choose “Install app” from its menu.": "Aplikasi Android ini tidak diperbarui lagi. Buka openbanners.org di Chrome lalu pilih “Instal aplikasi” dari menunya.",
   "This Banner Together invite is not valid.": "Undangan Banner Together ini tidak valid.",
   "This Bannergress place could not be loaded.": "Tempat Bannergress ini tidak bisa dimuat.",
   "This banner does not contain enough unique portals to build a reroute with 6 missions.": "Banner ini tidak punya cukup portal unik untuk membuat rute ulang dengan 6 misi.",
@@ -1172,5 +1171,12 @@
   "“{title}” was deleted.": "“{title}” sudah dihapus.",
   "↓ {length} to the next start": "↓ {length} ke titik awal berikutnya",
   "in review": "sedang ditinjau",
-  "Passphrase answers become visible to everyone once a moderator has reviewed them. Typed answers are shown to the moderators in a Telegram chat for review. Banner authors can remove the answers for their banners.": "Jawaban passphrase bisa dilihat semua orang setelah ditinjau moderator. Jawaban yang diketik ditunjukkan ke moderator di obrolan Telegram untuk diperiksa. Pembuat banner bisa menghapus jawaban untuk banner mereka."
+  "Passphrase answers become visible to everyone once a moderator has reviewed them. Typed answers are shown to the moderators in a Telegram chat for review. Banner authors can remove the answers for their banners.": "Jawaban passphrase bisa dilihat semua orang setelah ditinjau moderator. Jawaban yang diketik ditunjukkan ke moderator di obrolan Telegram untuk diperiksa. Pembuat banner bisa menghapus jawaban untuk banner mereka.",
+  "Get the app": "Dapatkan aplikasinya",
+  "Install OpenBanners on your Android phone from Google Play or F-Droid.": "Pasang OpenBanners di ponsel Android Anda dari Google Play atau F-Droid.",
+  "Get it on Google Play": "Temukan di Google Play",
+  "Get it on F-Droid": "Temukan di F-Droid",
+  "Or install the web app": "Atau instal aplikasi web",
+  "OpenBanners is now an app. Get it on Google Play or F-Droid.": "OpenBanners kini hadir sebagai aplikasi. Dapatkan di Google Play atau F-Droid.",
+  "Google Play and the Google Play logo are trademarks of Google LLC.": "Google Play dan logo Google Play adalah merek dagang Google LLC."
 }

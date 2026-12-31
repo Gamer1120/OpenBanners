@@ -896,7 +896,6 @@
   "There’s no page at this address. The link may be mistyped or out of date.": "Non c’è nessuna pagina a questo indirizzo. Il link potrebbe essere scritto male o non più valido.",
   "These settings belong to your Bannergress account.": "Queste impostazioni appartengono al tuo account Bannergress.",
   "They show after 30 days unless you object. Open the banner’s Missions tab to publish or stop them.": "Compaiono dopo 30 giorni, a meno che tu non ti opponga. Apri la scheda Missioni del banner per pubblicarle o bloccarle.",
-  "This Android app is no longer updated. Open openbanners.org in Chrome and choose “Install app” from its menu.": "Questa app Android non viene più aggiornata. Apri openbanners.org in Chrome e scegli “Installa app” dal suo menu.",
   "This Banner Together invite is not valid.": "Questo invito Banner Together non è valido.",
   "This Bannergress place could not be loaded.": "Impossibile caricare questo luogo di Bannergress.",
   "This banner does not contain enough unique portals to build a reroute with 6 missions.": "Questo banner non contiene abbastanza portali unici per costruire un nuovo percorso con 6 missioni.",
@@ -1234,5 +1233,12 @@
   "“{title}” was deleted.": "«{title}» è stato eliminato.",
   "↓ {length} to the next start": "↓ {length} alla prossima partenza",
   "in review": "in revisione",
-  "Passphrase answers become visible to everyone once a moderator has reviewed them. Typed answers are shown to the moderators in a Telegram chat for review. Banner authors can remove the answers for their banners.": "Le risposte delle passphrase diventano visibili a tutti appena un moderatore le ha verificate. Le risposte scritte vengono mostrate ai moderatori in una chat Telegram per la verifica. Gli autori dei banner possono rimuovere le risposte dei loro banner."
+  "Passphrase answers become visible to everyone once a moderator has reviewed them. Typed answers are shown to the moderators in a Telegram chat for review. Banner authors can remove the answers for their banners.": "Le risposte delle passphrase diventano visibili a tutti appena un moderatore le ha verificate. Le risposte scritte vengono mostrate ai moderatori in una chat Telegram per la verifica. Gli autori dei banner possono rimuovere le risposte dei loro banner.",
+  "Get the app": "Scarica l’app",
+  "Install OpenBanners on your Android phone from Google Play or F-Droid.": "Installa OpenBanners sul tuo telefono Android da Google Play o F-Droid.",
+  "Get it on Google Play": "Disponibile su Google Play",
+  "Get it on F-Droid": "Disponibile su F-Droid",
+  "Or install the web app": "Oppure installa la web app",
+  "OpenBanners is now an app. Get it on Google Play or F-Droid.": "OpenBanners ora è un’app. Scaricala da Google Play o F-Droid.",
+  "Google Play and the Google Play logo are trademarks of Google LLC.": "Google Play e il logo Google Play sono marchi di Google LLC."
 }

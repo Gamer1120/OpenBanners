@@ -871,7 +871,6 @@
   "There’s no page at this address. The link may be mistyped or out of date.": "這個網址沒有頁面。連結可能打錯了或已過期。",
   "These settings belong to your Bannergress account.": "這些設定屬於你的 Bannergress 帳號。",
   "They show after 30 days unless you object. Open the banner’s Missions tab to publish or stop them.": "除非你反對，否則它們會在 30 天後顯示。開啟拼圖的「任務」分頁即可公開或停止公開。",
-  "This Android app is no longer updated. Open openbanners.org in Chrome and choose “Install app” from its menu.": "這個 Android App 已不再更新。請在 Chrome 中開啟 openbanners.org，並從選單選擇「安裝應用程式」。",
   "This Banner Together invite is not valid.": "此 Banner Together 邀請無效。",
   "This Bannergress place could not be loaded.": "無法載入此 Bannergress 地點。",
   "This banner does not contain enough unique portals to build a reroute with 6 missions.": "此拼圖沒有足夠的不重複能量塔，無法建立 6 個任務的重排路線。",
@@ -1172,5 +1171,12 @@
   "“{title}” was deleted.": "「{title}」已刪除。",
   "↓ {length} to the next start": "↓ 距離下一個起點 {length}",
   "in review": "審核中",
-  "Passphrase answers become visible to everyone once a moderator has reviewed them. Typed answers are shown to the moderators in a Telegram chat for review. Banner authors can remove the answers for their banners.": "通關密語的答案在版主審核後即對所有人公開。輸入的答案會在 Telegram 聊天中顯示給版主審核。拼圖作者可以移除自己拼圖的答案。"
+  "Passphrase answers become visible to everyone once a moderator has reviewed them. Typed answers are shown to the moderators in a Telegram chat for review. Banner authors can remove the answers for their banners.": "通關密語的答案在版主審核後即對所有人公開。輸入的答案會在 Telegram 聊天中顯示給版主審核。拼圖作者可以移除自己拼圖的答案。",
+  "Get the app": "取得 App",
+  "Install OpenBanners on your Android phone from Google Play or F-Droid.": "從 Google Play 或 F-Droid 將 OpenBanners 安裝到你的 Android 手機上。",
+  "Get it on Google Play": "立即在 Google Play 取得",
+  "Get it on F-Droid": "立即在 F-Droid 取得",
+  "Or install the web app": "或安裝網頁 App",
+  "OpenBanners is now an app. Get it on Google Play or F-Droid.": "OpenBanners 現在有 App 了。可在 Google Play 或 F-Droid 取得。",
+  "Google Play and the Google Play logo are trademarks of Google LLC.": "Google Play 和 Google Play 標誌是 Google LLC 的商標。"
 }

@@ -1,47 +1,78 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { NearMe } from "@mui/icons-material";
+import { MapOutlined, NearMe, Public, Search as SearchIcon } from "@mui/icons-material";
+import { useRegisterUpTarget } from "../upNavigation";
 import { savePickedCity } from "../cityPlace";
 import AboutNotice from "./AboutNotice";
 import BrowseBannerList from "./BrowseBannerList";
 import PlaceCloud, { getChipName, usePlaces } from "./PlaceCloud";
+import { getCrumbLabels } from "./placeLabels";
 import { getFlagForPlace } from "./CountryFlags";
 import { DEFAULT_BANNER_FILTERS } from "../bannerFilters";
 import { getFormatLanguage, t, tn } from "../i18n";
 
-function useCurrentPlace(placeId) {
-  const [currentPlace, setCurrentPlace] = useState(null);
+// The place of a /browse/<id> page: loading, ready, notFound (Bannergress has
+// no such place) or error (offline, server trouble; Retry loads it again).
+export function useCurrentPlace(placeId, reloadToken = 0) {
+  const [state, setState] = useState({ place: null, status: placeId ? "loading" : "idle" });
 
   useEffect(() => {
     if (!placeId) {
-      setCurrentPlace(null);
+      setState({ place: null, status: "idle" });
       return undefined;
     }
 
     let ignore = false;
-    setCurrentPlace(null);
+    setState({ place: null, status: "loading" });
 
     fetch(`https://api.bannergress.com/places/${encodeURIComponent(placeId)}`)
-      .then((response) => response.json())
-      .then((data) => {
+      .then(async (response) => {
+        if (response.status === 404 || response.status === 400) {
+          return { place: null, status: "notFound" };
+        }
+        if (response.ok === false) {
+          throw new Error(`Request failed: ${response.status}`);
+        }
+        const data = await response.json().catch(() => null);
+        return data && typeof data === "object" && data.id
+          ? { place: data, status: "ready" }
+          : { place: null, status: "notFound" };
+      })
+      .then((next) => {
         if (!ignore) {
-          setCurrentPlace(data && typeof data === "object" && data.id ? data : null);
+          setState(next);
         }
       })
       .catch((fetchError) => {
         console.error(fetchError);
 
         if (!ignore) {
-          setCurrentPlace(null);
+          setState({ place: null, status: "error" });
         }
       });
 
     return () => {
       ignore = true;
     };
-  }, [placeId]);
+  }, [placeId, reloadToken]);
 
-  return currentPlace;
+  return state;
+}
+
+// /map fitted to a place: bbox = west,south,east,north (same in the Android app).
+export function getPlaceMapPath(place) {
+  const box = [
+    place?.boundaryMinLongitude,
+    place?.boundaryMinLatitude,
+    place?.boundaryMaxLongitude,
+    place?.boundaryMaxLatitude,
+  ].map(Number);
+
+  if (!place || box.some((value) => !Number.isFinite(value))) {
+    return null;
+  }
+
+  return `/map?bbox=${box.map((value) => Number(value.toFixed(5))).join(",")}`;
 }
 
 function getPlaceTrail(place) {
@@ -56,31 +87,8 @@ function getPlaceTrail(place) {
   return trail;
 }
 
-// Kinds of place for telling same-named levels apart (Groningen city › municipality › province).
-const PLACE_KIND_LABELS = {
-  country: () => t("Country"),
-  administrative_area_level_1: () => t("Province"),
-  administrative_area_level_2: () => t("Municipality"),
-  locality: () => t("City"),
-};
-
-function getPlaceKindLabel(place) {
-  return PLACE_KIND_LABELS[place?.type]?.() ?? "";
-}
-
-// Every level above the current place stays reachable (2027-01-02, Michael: "When I click on a
-// location I always want to be able to go to higher level locations"). Levels that share a name
-// with another level get their kind added instead of being dropped.
-export function getCrumbLabels(trail, currentPlace) {
-  const places = currentPlace ? [...trail, currentPlace] : trail;
-  const names = places.map((place) => getChipName(place, place.type === "country"));
-  return places.map((place, index) => {
-    const name = names[index];
-    const kind = getPlaceKindLabel(place);
-    const duplicate = names.some((other, otherIndex) => otherIndex !== index && other === name);
-    return duplicate && kind ? `${name} (${kind})` : name;
-  });
-}
+// Same-named levels get their kind (shared with the search place chips).
+export { getCrumbLabels };
 
 export default function BrowsingPage({
   placeId,
@@ -88,12 +96,26 @@ export default function BrowsingPage({
   bannerFilters = DEFAULT_BANNER_FILTERS,
   onBannerFiltersChange,
 }) {
-  const currentPlace = useCurrentPlace(placeId);
-  const placesState = usePlaces(placeId, !authorName);
+  const [reloadToken, setReloadToken] = useState(0);
+  const { place: currentPlace, status: placeStatus } = useCurrentPlace(placeId, reloadToken);
+  const placeMissing = Boolean(placeId) && (placeStatus === "notFound" || placeStatus === "error");
+  const placesState = usePlaces(placeId, !authorName && !placeMissing, reloadToken);
   const placeTrail = useMemo(() => getPlaceTrail(currentPlace), [currentPlace]);
   const crumbLabels = useMemo(
     () => getCrumbLabels(placeTrail, placeId ? currentPlace : null),
     [placeTrail, placeId, currentPlace]
+  );
+
+  // Up from a place = the place above it (All countries at the top).
+  const parentPlaceId = currentPlace?.parentPlace?.id;
+  useRegisterUpTarget(
+    authorName
+      ? "/"
+      : placeId
+        ? parentPlaceId
+          ? `/browse/${encodeURIComponent(parentPlaceId)}`
+          : "/browse/"
+        : null
   );
 
   // A city you browse to becomes the Banners tab's start page when location is off.
@@ -111,10 +133,18 @@ export default function BrowsingPage({
   const headerTitle = isAgentView
     ? authorName
     : placeId
-      ? placeName || t("Loading…")
+      ? placeStatus === "notFound"
+        ? t("Place not found")
+        : placeStatus === "error"
+          ? t("Couldn't load this place.")
+          : placeName || t("Loading…")
       : t("All countries");
   const headerDescription = isAgentView
     ? t("Banners created by {agent}.", { agent: authorName })
+    : placeStatus === "notFound"
+      ? t("Bannergress has no place at this address. The link may be mistyped or out of date.")
+      : placeStatus === "error"
+        ? t("Check your connection and try again.")
     : placeId
       ? currentPlace && Number.isFinite(currentPlace.numberOfBanners)
         ? `${tn("{count} banner", "{count} banners", currentPlace.numberOfBanners, {
@@ -132,6 +162,7 @@ export default function BrowsingPage({
               .reduce((total, place) => total + (Number(place.numberOfBanners) || 0), 0)
               .toLocaleString(getFormatLanguage()),
           });
+  const mapPath = placeId ? getPlaceMapPath(currentPlace) : null;
   const cloudHeading = !placeId
     ? t("Countries")
     : currentPlace?.type === "country"
@@ -143,16 +174,9 @@ export default function BrowsingPage({
       <header className="ob-sec-head" style={{ alignItems: "flex-start" }}>
         <div style={{ minWidth: 0 }}>
           {!isAgentView ? (
+            // The same path as the app: All countries › every level above this
+            // place (the place itself is the title below).
             <nav className="crumbs scope" aria-label={t("Scope")}>
-              {canUseLocation ? (
-                <>
-                  <Link className="scope-near" to="/near">
-                    <NearMe fontSize="inherit" />
-                    {t("Near you")}
-                  </Link>
-                  <span aria-hidden="true">·</span>
-                </>
-              ) : null}
               {placeId ? (
                 <Link to="/browse/">{t("All countries")}</Link>
               ) : (
@@ -166,14 +190,6 @@ export default function BrowsingPage({
                   </Link>
                 </React.Fragment>
               ))}
-              {placeId && currentPlace ? (
-                <>
-                  <span aria-hidden="true">›</span>
-                  <span aria-current="page">
-                    {crumbLabels[placeTrail.length]}
-                  </span>
-                </>
-              ) : null}
             </nav>
           ) : null}
           <h1 className="ob-h1">
@@ -183,10 +199,51 @@ export default function BrowsingPage({
             {headerTitle}
           </h1>
           {headerDescription ? <p className="small muted">{headerDescription}</p> : null}
+          {placeStatus === "notFound" ? (
+            <div className="place-acts">
+              <Link className="btn filled sl" to="/search">
+                <SearchIcon fontSize="small" />
+                {t("Search")}
+              </Link>
+              <Link className="btn tonal sl" to="/browse/">
+                <Public fontSize="small" />
+                {t("All countries")}
+              </Link>
+            </div>
+          ) : placeStatus === "error" ? (
+            <div className="place-acts">
+              <button
+                type="button"
+                className="btn filled sl"
+                onClick={() => setReloadToken((value) => value + 1)}
+              >
+                {t("Retry")}
+              </button>
+              <Link className="btn tonal sl" to="/browse/">
+                <Public fontSize="small" />
+                {t("All countries")}
+              </Link>
+            </div>
+          ) : !isAgentView && (mapPath || canUseLocation) ? (
+            <div className="place-acts">
+              {mapPath ? (
+                <Link className="btn tonal sl" to={mapPath}>
+                  <MapOutlined fontSize="small" />
+                  {t("Map")}
+                </Link>
+              ) : null}
+              {canUseLocation ? (
+                <Link className="btn text sl scope-near" to="/near">
+                  <NearMe fontSize="small" />
+                  {t("Near you")}
+                </Link>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       </header>
 
-      {isAgentView ? null : (
+      {placeMissing ? null : isAgentView ? null : (
         <PlaceCloud
           places={placesState.places}
           loading={placesState.loading}
@@ -197,12 +254,15 @@ export default function BrowsingPage({
         />
       )}
 
-      <BrowseBannerList
-        placeId={placeId}
-        authorName={authorName}
-        bannerFilters={bannerFilters}
-        onBannerFiltersChange={onBannerFiltersChange}
-      />
+      {placeMissing ? null : (
+        <BrowseBannerList
+          key={reloadToken}
+          placeId={placeId}
+          authorName={authorName}
+          bannerFilters={bannerFilters}
+          onBannerFiltersChange={onBannerFiltersChange}
+        />
+      )}
 
       <AboutNotice />
 

@@ -52,7 +52,7 @@ export function clearCachedCity() {
   noteSettingChanged("city");
 }
 
-function isInsidePlace(place, latitude, longitude, margin = 0.02) {
+export function isInsidePlace(place, latitude, longitude, margin = 0.02) {
   return (
     place &&
     Number.isFinite(place.boundaryMinLatitude) &&

@@ -56,8 +56,11 @@ function persistScrollPositions() {
 
 // Location keys repeat ("default") for entries opened by typing a URL, so the
 // path is part of the key.
+// /map keeps its bbox in the address bar with replaceState while the map
+// moves (the router doesn't see that), so its search never counts.
 export function getHistoryEntryKey(location) {
-  return `${location.key ?? "default"}|${location.pathname}${location.search ?? ""}`;
+  const search = location.pathname === "/map" ? "" : location.search ?? "";
+  return `${location.key ?? "default"}|${location.pathname}${search}`;
 }
 
 export function saveScrollPosition(entryKey, position) {

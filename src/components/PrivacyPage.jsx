@@ -101,7 +101,10 @@ export default function PrivacyPage() {
         {t(
           "Bannergress (banner data and sign-in), Google (mission pictures and sign-in) and OpenStreetMap (map tiles). They have their own privacy policies."
         )}{" "}
-        {t("If you pick the Streets or Satellite map layer, its map tiles come from Esri.")}
+        {t("If you pick the Streets or Satellite map layer, its map tiles come from Esri.")}{" "}
+        {t(
+          "When a search finds no place, OpenBanners looks up the search text at OpenStreetMap Nominatim to suggest one. Only the search text is sent, from our server, not your IP address."
+        )}
       </p>
 
       <h2 className="ob-h2">{t("On your device")}</h2>

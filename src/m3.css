@@ -1150,10 +1150,37 @@ body {
   color: var(--on-surface-variant);
 }
 
+/* 44-48 px tap targets (2027-01-02 UX audit: the links were ~36 px tall). */
+.crumbs {
+  column-gap: 0;
+  row-gap: 0;
+}
+
 .crumbs a {
   color: var(--primary);
   text-decoration: none;
-  padding: 6px 4px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+}
+
+/* The links' padding sits outside the text column, also on wrapped lines. */
+.crumbs.scope {
+  margin-left: -8px;
+}
+
+.crumbs > span[aria-hidden="true"] {
+  padding: 0 2px;
+}
+
+/* Place page actions: Map, Near you; Search / All countries / Retry when the
+   place can't be shown. */
+.place-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
 }
 
 .crumbs a:hover {
@@ -1262,6 +1289,12 @@ body {
     width: min(560px, 46%);
     flex: none;
     box-shadow: inset -1px 0 0 var(--outline-variant);
+  }
+
+  /* A banner that can't be shown has no map beside it. */
+  .bp-pane.bp-failed {
+    width: min(720px, 100%);
+    box-shadow: none;
   }
 }
 
@@ -2440,16 +2473,6 @@ body {
   width: 100%;
 }
 
-/* Phones: keep the buttons at thumb height even when there are no banners above them */
-@media (max-width: 839.98px) {
-  .start-page {
-    min-height: calc(100dvh - 64px - var(--nav-h) - var(--safe-b));
-  }
-
-  .start-page .start-acts {
-    margin-top: auto;
-  }
-}
 
 .start-btn .grow {
   flex: 1;

@@ -25,6 +25,7 @@ import {
   useBannerDetails,
 } from "./shared";
 import { t } from "../../i18n";
+import { useRegisterUpTarget } from "../../upNavigation";
 
 const LONG_DESCRIPTION = 240;
 
@@ -36,13 +37,18 @@ export default function DesignA() {
   const notes = useBannerNotes(d);
   const description = d.items.description || "";
   const isLong = description.length > LONG_DESCRIPTION;
+  // Up from a banner = its place.
+  useRegisterUpTarget(d.startPlaceId ? `/browse/${encodeURIComponent(d.startPlaceId)}` : "/");
+  // A banner that can't be shown has no sections or map to switch to: one
+  // message with its way out (2027-01-02 UX audit: dead tabs + enlarge button).
+  const failed = Boolean(d.error);
 
   return (
     <div className="bp bpa">
-      {d.showPane ? null : <DetailTabs d={d} />}
+      {d.showPane || failed ? null : <DetailTabs d={d} />}
       <section
-        className={`bp-pane${d.effectiveListType ? ` ls-${d.effectiveListType}` : ""}`}
-        hidden={!d.showPane}
+        className={`bp-pane${d.effectiveListType ? ` ls-${d.effectiveListType}` : ""}${failed ? " bp-failed" : ""}`}
+        hidden={!d.showPane && !failed}
         aria-label={t("Banner details")}
       >
         {/* New elements when the banner arrives instead of the loading ones
@@ -66,7 +72,7 @@ export default function DesignA() {
           </div>
         </header>
 
-        {d.showPane ? <DetailTabs d={d} /> : null}
+        {d.showPane && !failed ? <DetailTabs d={d} /> : null}
 
         {d.error ? (
           <div className="bp-view">
@@ -118,7 +124,7 @@ export default function DesignA() {
         </React.Fragment>
       </section>
 
-      <MapSection d={d} />
+      {failed ? null : <MapSection d={d} />}
       <MarkDoneNotice bannerId={d.bannerId} />
       <PassphraseDonePrompt d={d} />
     </div>

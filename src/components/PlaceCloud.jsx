@@ -44,7 +44,7 @@ export function getChipName(place, isCountryList) {
   return place?.longName || place?.shortName || place?.formattedAddress || "";
 }
 
-export function usePlaces(parentPlaceId, enabled = true) {
+export function usePlaces(parentPlaceId, enabled = true, reloadToken = 0) {
   const [places, setPlaces] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -113,7 +113,7 @@ export function usePlaces(parentPlaceId, enabled = true) {
     return () => {
       ignore = true;
     };
-  }, [enabled, parentPlaceId]);
+  }, [enabled, parentPlaceId, reloadToken]);
 
   return { places, loading, error };
 }

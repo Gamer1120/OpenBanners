@@ -148,7 +148,11 @@ export function filterSummary(filters) {
   const normalized = normalizeMapFilters(filters);
   return {
     missions: findOption(MISSION_OPTIONS, normalized.missions).label,
-    status: findOption(STATUS_OPTIONS, normalized.status).label,
+    // The chip alone must say what it filters: "All banners", not "All".
+    status:
+      normalized.status === "all"
+        ? tk("All banners")
+        : findOption(STATUS_OPTIONS, normalized.status).label,
     distance:
       normalized.distance === "custom"
         ? customDistanceLabel(normalized)

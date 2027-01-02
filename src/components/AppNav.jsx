@@ -14,6 +14,7 @@ import { getBrowseStateScope, resetBrowseState } from "../browseState";
 import { t, tk } from "../i18n";
 import AppLogo from "./AppLogo";
 
+// Same order as the Android app (2027-01-02): Banners · Map · Search · Lists.
 const NAV_ITEMS = [
   {
     key: "banners",
@@ -29,20 +30,20 @@ const NAV_ITEMS = [
       pathname.startsWith("/banner/"),
   },
   {
-    key: "search",
-    label: tk("Search"),
-    to: "/search",
-    icon: SearchOutlined,
-    activeIcon: SearchIcon,
-    match: (pathname) => pathname.startsWith("/search"),
-  },
-  {
     key: "map",
     label: tk("Map"),
     to: "/map",
     icon: MapOutlined,
     activeIcon: MapIcon,
     match: (pathname) => pathname.startsWith("/map"),
+  },
+  {
+    key: "search",
+    label: tk("Search"),
+    to: "/search",
+    icon: SearchOutlined,
+    activeIcon: SearchIcon,
+    match: (pathname) => pathname.startsWith("/search"),
   },
   {
     key: "lists",

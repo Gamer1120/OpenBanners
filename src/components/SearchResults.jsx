@@ -1,9 +1,12 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { LocationCity, Place } from "@mui/icons-material";
 import BrowseBannerList from "./BrowseBannerList";
 import { getFlagForPlace } from "./CountryFlags";
-import { rankPlacesForQuery } from "../cityPlace";
+import { getPlaceMatchRank, rankPlacesForQuery } from "../cityPlace";
+import { suggestPlace } from "../placeSuggest";
+import { getChipName } from "./PlaceCloud";
+import { getCrumbLabels } from "./placeLabels";
 import { t, tn } from "../i18n";
 import useRowFold from "./useRowFold";
 import {
@@ -49,11 +52,34 @@ function SearchBanners({ query, onStatusChange }) {
       label={t("Matching banners")}
       onStatusChange={onStatusChange}
       liveQuery
+      hideWhenEmpty
     />
   );
 }
 
 const PLACE_ROWS = 3;
+// Wait until typing pauses before asking the geocoder.
+const SUGGEST_DELAY_MS = 900;
+
+function DidYouMean({ place }) {
+  const name = getChipName(place, place.type === "country");
+  const [before, after = ""] = t("Did you mean {place}?").split("{place}");
+
+  return (
+    <div className="ob-alert did-you-mean" role="status">
+      <div className="grow">
+        {before}
+        <Link
+          to={`/browse/${encodeURIComponent(place.id)}`}
+          onClick={() => resetBrowseState(getBrowseStateScope({ placeId: place.id }))}
+        >
+          {name}
+        </Link>
+        {after}
+      </div>
+    </div>
+  );
+}
 
 // Places and banners for a query. The query changes while you type: the old
 // results stay until the new ones are in, and late answers are dropped.
@@ -78,6 +104,35 @@ export default function SearchResults({ query: queryProp }) {
   useEffect(() => {
     setPlacesExpanded(false);
   }, [results]);
+  // Same-named places (Den Haag: the city and the municipality) get their kind.
+  const chipLabels = useMemo(() => getCrumbLabels(results), [results]);
+  const [suggestion, setSuggestion] = useState(null);
+  const placesSettled = !placesLoading && !placesError && placesQuery === query;
+  // No place, or only names that merely contain the text ("nyc" ->
+  // Bakonycsernye): ask the geocoder what was meant.
+  const weakPlaces =
+    results.length === 0 || (getPlaceMatchRank(results[0], query) ?? 3) >= 2;
+
+  useEffect(() => {
+    setSuggestion(null);
+    if (!placesSettled || !weakPlaces || String(query).trim().length < 3) {
+      return undefined;
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      suggestPlace(query, { signal: controller.signal })
+        .then((place) => {
+          if (!controller.signal.aborted && place && !results.some((result) => result.id === place.id)) {
+            setSuggestion(place);
+          }
+        })
+        .catch(() => {});
+    }, SUGGEST_DELAY_MS);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [placesSettled, weakPlaces, query, results]);
   const handleBannersStatus = useCallback((status) => {
     setBannersStatus((current) =>
       current.ready === status.ready &&
@@ -156,9 +211,18 @@ export default function SearchResults({ query: queryProp }) {
     !bannersStatus.error &&
     bannersStatus.count === 0;
 
+  // One message when nothing matched (no "no places" + "no banners" + "no results").
+  const showPlaces =
+    Boolean(placesError) ||
+    results.length > 0 ||
+    (placesLoading && results.length === 0) ||
+    (bannersStatus.ready && bannersStatus.count > 0);
+
   return (
     <>
+      {suggestion ? <DidYouMean place={suggestion} /> : null}
 
+      {showPlaces ? (
       <section aria-labelledby="search-places">
         <div className="cloud-head">
           <h2 id="search-places">{t("Places")}</h2>
@@ -188,7 +252,7 @@ export default function SearchResults({ query: queryProp }) {
                   <Link
                     className="chip sl"
                     to={`/browse/${result.id}`}
-                    aria-label={`${result.shortName} (${result.type}) (${result.numberOfBanners})`}
+                    aria-label={`${chipLabels[index]} (${result.type}) (${result.numberOfBanners})`}
                     title={result.formattedAddress}
                     onClick={() => resetBrowseState(getBrowseStateScope({ placeId: result.id }))}
                   >
@@ -201,7 +265,7 @@ export default function SearchResults({ query: queryProp }) {
                     ) : (
                       <Place fontSize="small" />
                     )}
-                    {result.shortName}
+                    {chipLabels[index]}
                     <span className="count">{result.numberOfBanners}</span>
                   </Link>
                 </li>
@@ -241,6 +305,7 @@ export default function SearchResults({ query: queryProp }) {
           <p className="small muted">{t("No matching places found.")}</p>
         )}
       </section>
+      ) : null}
 
       <SearchBanners query={query} onStatusChange={handleBannersStatus} />
 

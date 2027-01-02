@@ -919,6 +919,10 @@ export function HeroArt({ d }) {
     return <Skeleton variant="rounded" height={120} sx={{ bgcolor: "rgba(255,255,255,0.15)" }} />;
   }
 
+  if (d.error && !d.missions?.length) {
+    return null;
+  }
+
   return (
     <EnlargeableArt banner={d.items} missions={d.missions} slots={d.missionSlots} colors={d.colors}>
       <HeroMosaic banner={d.items} missions={d.missions} slots={d.missionSlots} colors={d.colors} />

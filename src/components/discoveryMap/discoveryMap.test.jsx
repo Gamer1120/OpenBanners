@@ -8,7 +8,6 @@ import {
   MAP_FILTERS_STORAGE_KEY,
   applyMapFilters,
   countActiveMapFilters,
-  filterSummary,
   normalizeMapFilters,
 } from "./mapFilters";
 import { getBannerStatus, withStatus } from "./mapStatus";
@@ -134,9 +133,6 @@ describe("filters", () => {
     });
     expect(countActiveMapFilters({ missions: "12+", status: "all" })).toBe(1);
     expect(countActiveMapFilters({ status: "all" })).toBe(0);
-    expect(filterSummary({})).toEqual({ missions: "Any missions", status: "Hide Done", distance: "Any distance" });
-    expect(filterSummary({ distance: "lt10" }).distance).toBe("< 10 km");
-    expect(filterSummary({ distance: "custom", distMin: 3, distMax: 8 }).distance).toBe("3–8 km");
   });
 });
 
@@ -294,6 +290,36 @@ describe("banners in view row (phone)", () => {
     expect(useBannerRoute).toHaveBeenCalled();
     expect(useBannerRoute.mock.calls.every(([id]) => id === null)).toBe(true);
     expect(dotIcons("52.001,6")).toEqual(["mv-dot"]);
+  });
+
+  // 2027-01-02, Michael: the top chips only opened the filter sheet; one
+  // filter button bottom right replaces them, its badge keeps the active state.
+  test("filters open from one button bottom right with an active-filter badge; no top chips", () => {
+    setVm([mapBanner("a", 52.001, 6), mapBanner("b", 52.004, 6)], area(52, 6));
+    render(ui());
+
+    expect(screen.queryByRole("toolbar")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /any missions|any distance|all banners/i })).not.toBeInTheDocument();
+    const button = screen.getByRole("button", { name: "Filters" });
+    expect(button).toHaveClass("mv-fab", "mv-filter-fab");
+    expect(button).not.toHaveClass("on");
+    expect(button.querySelector(".mv-fab-badge")).toBeNull();
+    // The lowest of the right-hand buttons; My location sits above it.
+    expect(button.style.bottom).toBe(screen.getByRole("button", { name: "Go to my location" }).style.bottom.replace(/\d+/, (n) => String(n - 56)));
+    expect(button).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.click(button);
+    const sheet = screen.getByRole("dialog", { name: "Map filters" });
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    // The row makes way for the sheet.
+    expect(screen.queryByRole("region", { name: "Banners in view" })).not.toBeInTheDocument();
+    fireEvent.click(within(sheet).getByRole("radio", { name: "30+" }));
+    fireEvent.click(within(sheet).getByRole("button", { name: /^show 0 banners$/i }));
+
+    expect(screen.queryByRole("dialog", { name: "Map filters" })).not.toBeInTheDocument();
+    const active = screen.getByRole("button", { name: "Filters (1 on)" });
+    expect(active).toHaveClass("on");
+    expect(active.querySelector(".mv-fab-badge")).toHaveTextContent("1");
   });
 
   test("tapping a card selects it and loads its route at once; tapping it again deselects it", () => {

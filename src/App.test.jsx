@@ -4380,7 +4380,9 @@ test("discovery map filters banners and lists those in view, with the route of t
   expect(screen.queryByRole("radiogroup", { name: /map prototype/i })).not.toBeInTheDocument();
 
   expect(screen.queryByRole("button", { name: /any length/i })).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: /any missions/i }));
+  // No top filter chips any more: the filter button bottom right opens the sheet.
+  expect(screen.queryByRole("button", { name: /any missions/i })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /^filters$/i }));
   const sheet = screen.getByRole("dialog", { name: /map filters/i });
   expect(within(sheet).queryByText("Walking time")).not.toBeInTheDocument();
   expect(within(sheet).getAllByRole("radio").map((radio) => radio.textContent)).toEqual(

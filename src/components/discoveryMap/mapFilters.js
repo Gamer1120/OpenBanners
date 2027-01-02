@@ -127,35 +127,3 @@ export function applyMapFilters(banners, filters) {
     return true;
   });
 }
-
-function customDistanceLabel({ distMin, distMax }) {
-  if (distMin !== null && distMax !== null) {
-    return `${distMin}–${distMax} km`;
-  }
-
-  if (distMin !== null) {
-    return `≥ ${distMin} km`;
-  }
-
-  if (distMax !== null) {
-    return `< ${distMax} km`;
-  }
-
-  return tk("Any distance");
-}
-
-export function filterSummary(filters) {
-  const normalized = normalizeMapFilters(filters);
-  return {
-    missions: findOption(MISSION_OPTIONS, normalized.missions).label,
-    // The chip alone must say what it filters: "All banners", not "All".
-    status:
-      normalized.status === "all"
-        ? tk("All banners")
-        : findOption(STATUS_OPTIONS, normalized.status).label,
-    distance:
-      normalized.distance === "custom"
-        ? customDistanceLabel(normalized)
-        : findOption(distanceOptions(), normalized.distance).label,
-  };
-}

@@ -9,7 +9,6 @@ import { parseMapBbox, formatMapBbox } from "./discoveryMapState";
 import { setUpTarget } from "./upNavigation";
 import { clearSuggestCache, editDistance, suggestPlace } from "./placeSuggest";
 import { getPlaceMatchRank } from "./cityPlace";
-import { filterSummary } from "./components/discoveryMap/mapFilters";
 
 // Regression tests for the 2027-01-02 UX audit (website side).
 
@@ -156,10 +155,5 @@ describe("map", () => {
     expect(parseMapBbox("?bbox=a,b,c,d")).toBeNull();
     expect(parseMapBbox("")).toBeNull();
     expect(formatMapBbox({ west: 6.123456, south: 53, east: 6.7, north: 53.26 })).toBe("6.12346,53,6.7,53.26");
-  });
-
-  test("the status chip says what it filters", () => {
-    expect(filterSummary({ status: "all" }).status).toBe("All banners");
-    expect(filterSummary({ status: "todo" }).status).toBe("To do only");
   });
 });

@@ -21,7 +21,6 @@ import {
   distanceOptions,
   countActiveMapFilters,
   signedOutMapFilters,
-  filterSummary,
   normalizeMapFilters,
 } from "./mapFilters";
 import { useBannerRoute } from "./bannerRoute";
@@ -79,7 +78,10 @@ function CustomDistance({ filters, onChange }) {
   );
 }
 // Room the filter chips take at the top when fitting the map.
-const FILTERBAR_SPACE = 56;
+// Room kept free at the top when zooming to a group (the "Loading…" label).
+const TOP_SPACE = 40;
+// Distance between the stacked round buttons on the right (48 px + 8 px gap).
+const FAB_STEP = 56;
 // The row sits this far above the bottom edge (clear of the OSM attribution).
 const ROW_BOTTOM = 18;
 const ROW_FOLDED_STORAGE_KEY = MAP_ROW_FOLDED_STORAGE_KEY;
@@ -211,7 +213,33 @@ function RouteLayer({ route }) {
   );
 }
 
-function FilterSheet({ filters, onChange, onClose, focusKey, matchCount }) {
+// The map's filter button: bottom right, with the number of active filters as
+// a badge (2027-01-02, Michael: the top chips only opened this sheet).
+function FilterButton({ activeCount, open, onClick, style }) {
+  return (
+    <button
+      type="button"
+      className={`mv-fab mv-filter-fab${activeCount ? " on" : ""}`}
+      style={style}
+      aria-label={activeCount ? t("Filters ({count} on)", { count: activeCount }) : t("Filters")}
+      aria-haspopup="dialog"
+      aria-expanded={open}
+      title={t("Filters")}
+      onClick={onClick}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z" />
+      </svg>
+      {activeCount ? (
+        <span className="mv-fab-badge" aria-hidden="true">
+          {activeCount}
+        </span>
+      ) : null}
+    </button>
+  );
+}
+
+function FilterSheet({ filters, onChange, onClose, matchCount }) {
   return (
     <div className="mv-sheet mv-filter-sheet" role="dialog" aria-label={t("Map filters")}>
       <div className="mv-grip" aria-hidden="true" />
@@ -222,7 +250,7 @@ function FilterSheet({ filters, onChange, onClose, focusKey, matchCount }) {
         </button>
       </div>
       {GROUPS.map((group) => (
-        <section key={group.key} className={`mv-filter-group${focusKey === group.key ? " focus" : ""}`}>
+        <section key={group.key} className="mv-filter-group">
           <h3>{t(group.title)}</h3>
           <div className="mv-seg wrap" role="radiogroup" aria-label={t(group.title)}>
             {group.options.map((option) => (
@@ -273,7 +301,7 @@ export default function DiscoveryMap() {
   const auth = useBannergressAuth();
   const loggedIn = Boolean(auth?.accessToken || auth?.refreshToken);
   const filters = useMemo(() => signedOutMapFilters(storedFilters, loggedIn), [storedFilters, loggedIn]);
-  const [sheet, setSheet] = useState(null); // group key that opened the sheet
+  const [sheet, setSheet] = useState(false); // the filter sheet is open
   // Back from a banner reselects its card (the viewport itself is remembered
   // in useDiscoveryMap).
   const { entryKey, restored } = useRestoredEntry("map");
@@ -286,7 +314,6 @@ export default function DiscoveryMap() {
   const rowRef = useRef(null);
   const lastFocused = useRef(restored?.selected ?? null);
   const activeCount = countActiveMapFilters(filters);
-  const summary = filterSummary(filters);
 
   useEffect(() => {
     persistSetting(MAP_FILTERS_STORAGE_KEY, JSON.stringify(normalizeMapFilters(storedFilters)), "mapFilters");
@@ -441,7 +468,7 @@ export default function DiscoveryMap() {
     }
 
     const bounds = L.latLngBounds(members.map((banner) => [banner._latitude, banner._longitude]));
-    const padTopLeft = L.point(40, FILTERBAR_SPACE + 30);
+    const padTopLeft = L.point(40, TOP_SPACE + 30);
     const padBottomRight = L.point(40, controlsBottom + 40);
     const maxZoom = map.getMaxZoom?.() ?? 18;
     const fitZoom = Math.min(map.getBoundsZoom(bounds, false, padTopLeft.add(padBottomRight)), maxZoom);
@@ -563,46 +590,15 @@ export default function DiscoveryMap() {
           {route ? <RouteLayer route={route} /> : null}
         </DiscoveryBaseMap>
 
-        <div className="mv-filterbar" role="toolbar" aria-label={t("Filters")}>
-          <button
-            type="button"
-            className={`mv-fchip${activeCount ? " on" : ""}`}
-            aria-label={activeCount ? t("Filters ({count} on)", { count: activeCount }) : t("Filters")}
-            onClick={() => setSheet("status")}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z" />
-            </svg>
-            {activeCount ? activeCount : t("Filters")}
-          </button>
-          {GROUPS.map((group) => {
-            const active =
-              group.key === "status"
-                ? filters.status !== "all"
-                : group.key === "distance"
-                  ? summary.distance !== "Any distance"
-                  : filters[group.key] !== "any";
-
-            return (
-              <button
-                type="button"
-                key={group.key}
-                className={`mv-fchip${active ? " on" : ""}`}
-                onClick={() => setSheet(group.key)}
-              >
-                {t(summary[group.key])}
-                <span aria-hidden="true">▾</span>
-              </button>
-            );
-          })}
-        </div>
         {vm.loading && vm.banners.length ? (
-          <div className="mv-count" style={{ top: FILTERBAR_SPACE }} role="status">
+          <div className="mv-count" role="status">
             {t("Loading…")}
           </div>
         ) : null}
-        <LayersButton style={{ bottom: controlsBottom + 24 + 52 }} />
-        <LocateButton vm={vm} style={{ bottom: controlsBottom + 24 }} />
+        {/* Bottom right, from the bottom: Filters, My location, map layers. */}
+        <LayersButton style={{ bottom: controlsBottom + 24 + 2 * FAB_STEP }} />
+        <LocateButton vm={vm} style={{ bottom: controlsBottom + 24 + FAB_STEP }} />
+        <FilterButton activeCount={activeCount} open={Boolean(sheet)} onClick={() => setSheet(true)} style={{ bottom: controlsBottom + 24 }} />
         <MapStatusPill
           vm={vm}
           count={matchingInView.length}
@@ -624,8 +620,7 @@ export default function DiscoveryMap() {
           <FilterSheet
             filters={filters}
             onChange={setFilters}
-            onClose={() => setSheet(null)}
-            focusKey={sheet}
+            onClose={() => setSheet(false)}
             matchCount={matchingInView.length}
           />
         ) : null}

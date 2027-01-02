@@ -145,8 +145,8 @@
   right: 12px;
   bottom: 24px;
   z-index: 1000;
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   display: grid;
   place-items: center;
   border: 1px solid var(--mv-line);
@@ -168,6 +168,29 @@
 
 .mv-layers .mv-fab {
   position: static;
+}
+
+/* Filter button: lit while filters are on, with their number as a badge. */
+.mv-fab.mv-filter-fab.on {
+  border-color: transparent;
+  background: #cfe6f7;
+  color: #0a2a40;
+}
+
+.mv-fab-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  padding: 0 5px;
+  border: 2px solid var(--mv-bg2);
+  border-radius: 10px;
+  background: #1a73e8;
+  color: #fff;
+  font: 700 11px/16px var(--mv-font);
+  text-align: center;
 }
 
 .mv-fab svg {
@@ -963,79 +986,10 @@
   }
 }
 
-/* filter chips + sheet */
-.mv-filterbar {
-  position: absolute;
-  top: 8px;
-  left: 0;
-  right: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  /* Only the chips take the pointer: the empty rest of the strip is map
-     (wheel zoom, drag, click). */
-  pointer-events: none;
-}
-
-.mv-filterbar > * {
-  pointer-events: auto;
-}
-
-.mv-filterbar::-webkit-scrollbar {
-  display: none;
-}
-
-/* Clear of Leaflet's +/- buttons (shown off L.Browser.mobile, at any width). */
-.mv-root.zoomctl .mv-filterbar {
-  left: 50px;
-}
-
-@media (min-width: 900px) {
-  .mv-filterbar {
-    top: 10px;
-  }
-}
-
-.mv-fchip {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 32px;
-  padding: 0 12px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 16px;
-  background: rgba(20, 26, 31, 0.92);
-  color: var(--mv-text);
-  font: 500 13px/1 var(--mv-font);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.mv-fchip svg {
-  width: 16px;
-  height: 16px;
-  fill: currentColor;
-}
-
-.mv-fchip span {
-  font-size: 10px;
-  opacity: 0.7;
-}
-
-.mv-fchip.on {
-  border-color: transparent;
-  background: #cfe6f7;
-  color: #0a2a40;
-}
-
+/* filter sheet (opened by the filter button, .mv-filter-fab) */
 .mv-count {
   position: absolute;
+  top: 10px;
   left: 10px;
   z-index: 900;
   max-width: calc(100% - 20px);
@@ -1051,10 +1005,9 @@
   pointer-events: none;
 }
 
-@media (min-width: 900px) {
-  .mv-count {
-    left: 50px;
-  }
+/* Clear of Leaflet's +/- buttons (shown off L.Browser.mobile, at any width). */
+.mv-root.zoomctl .mv-count {
+  left: 50px;
 }
 
 .mv-filter-sheet {
@@ -1072,10 +1025,6 @@
   font: 600 12px/1 var(--mv-font);
   text-transform: uppercase;
   letter-spacing: 0.06em;
-}
-
-.mv-filter-group.focus h3 {
-  color: var(--mv-accent);
 }
 
 .mv-filter-group p {

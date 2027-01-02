@@ -197,7 +197,6 @@
   "Couldn't determine your location. Please check browser location access.": "Je locatie kon niet worden bepaald. Controleer de locatietoegang van je browser.",
   "Couldn't determine your location. Please check your browser location settings and try again.": "Je locatie kon niet worden bepaald. Controleer de locatie-instellingen van je browser en probeer het opnieuw.",
   "Couldn't download your data. Try again later.": "Je gegevens konden niet worden gedownload. Probeer het later opnieuw.",
-  "Couldn't get your location. Zoom in on the map to see banners.": "Je locatie kon niet worden bepaald. Zoom in op de kaart om banners te zien.",
   "Couldn't load banners in this area. Please try again.": "Banners in dit gebied konden niet worden geladen. Probeer het opnieuw.",
   "Couldn't load banners near you.": "Kon geen banners bij jou in de buurt laden.",
   "Couldn't load banners.": "Banners konden niet worden geladen.",
@@ -1050,7 +1049,6 @@
   "You’re an author of this banner": "Je bent een maker van deze banner",
   "You’re looking at a read-only link, so you can’t change this plan.": "Je bekijkt een alleen-lezenlink, dus je kunt dit plan niet wijzigen.",
   "Zoom in": "Inzoomen",
-  "Zoom in to see banners": "Zoom in om banners te zien",
   "Zoom out": "Uitzoomen",
   "Z–A": "Z–A",
   "about {length} including the walks between missions": "ongeveer {length} inclusief het lopen tussen missies",
@@ -1248,5 +1246,7 @@
   "Get it on F-Droid": "Ontdek het op F-Droid",
   "OpenBanners is now an app. Get it on Google Play or F-Droid.": "OpenBanners is nu een app. Download hem via Google Play of F-Droid.",
   "Google Play and the Google Play logo are trademarks of Google LLC.": "Google Play en het Google Play-logo zijn handelsmerken van Google LLC.",
-  "Municipality": "Gemeente"
+  "Municipality": "Gemeente",
+  "Only the biggest banners – zoom in to see all": "Alleen de grootste banners – zoom in voor alle",
+  "Couldn't get your location. Zoom in on the map to see all banners.": "Je locatie is niet gevonden. Zoom in op de kaart om alle banners te zien."
 }

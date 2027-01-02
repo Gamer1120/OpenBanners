@@ -191,7 +191,6 @@
   "Couldn't determine your location. Please check browser location access.": "無法判斷你的位置。請檢查瀏覽器的位置存取權限。",
   "Couldn't determine your location. Please check your browser location settings and try again.": "無法判斷你的位置。請檢查瀏覽器的位置設定，然後再試一次。",
   "Couldn't download your data. Try again later.": "無法下載你的資料。請稍後再試。",
-  "Couldn't get your location. Zoom in on the map to see banners.": "無法取得你的位置。放大地圖即可查看拼圖。",
   "Couldn't load banners in this area. Please try again.": "無法載入此區域的拼圖。請再試一次。",
   "Couldn't load banners near you.": "無法載入你附近的拼圖。",
   "Couldn't load banners.": "無法載入拼圖。",
@@ -1020,7 +1019,6 @@
   "You’re an author of this banner": "你是此拼圖的作者之一",
   "You’re looking at a read-only link, so you can’t change this plan.": "你正在查看唯讀連結，因此無法修改此計畫。",
   "Zoom in": "放大",
-  "Zoom in to see banners": "放大地圖即可查看拼圖",
   "Zoom out": "縮小",
   "Z–A": "Z–A",
   "about {length} including the walks between missions": "約 {length}，包含任務之間的步行距離",
@@ -1186,5 +1184,7 @@
   "Get it on F-Droid": "立即在 F-Droid 取得",
   "OpenBanners is now an app. Get it on Google Play or F-Droid.": "OpenBanners 現在有 App 了。可在 Google Play 或 F-Droid 取得。",
   "Google Play and the Google Play logo are trademarks of Google LLC.": "Google Play 和 Google Play 標誌是 Google LLC 的商標。",
-  "Municipality": "市鎮"
+  "Municipality": "市鎮",
+  "Only the biggest banners – zoom in to see all": "僅顯示最大的橫幅 – 放大查看全部",
+  "Couldn't get your location. Zoom in on the map to see all banners.": "無法取得你的位置。放大地圖以查看所有橫幅。"
 }

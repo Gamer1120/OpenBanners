@@ -197,7 +197,6 @@
   "Couldn't determine your location. Please check browser location access.": "Impossible de déterminer ta position. Vérifie l’accès à la localisation dans ton navigateur.",
   "Couldn't determine your location. Please check your browser location settings and try again.": "Impossible de déterminer ta position. Vérifie les paramètres de localisation de ton navigateur et réessaie.",
   "Couldn't download your data. Try again later.": "Impossible de télécharger tes données. Réessaie plus tard.",
-  "Couldn't get your location. Zoom in on the map to see banners.": "Impossible de trouver ta position. Zoome sur la carte pour voir les bannières.",
   "Couldn't load banners in this area. Please try again.": "Impossible de charger les bannières de cette zone. Réessaie.",
   "Couldn't load banners near you.": "Impossible de charger les bannières près de toi.",
   "Couldn't load banners.": "Impossible de charger les bannières.",
@@ -1050,7 +1049,6 @@
   "You’re an author of this banner": "Tu es un auteur de cette bannière",
   "You’re looking at a read-only link, so you can’t change this plan.": "Tu consultes un lien en lecture seule, tu ne peux donc pas modifier ce plan.",
   "Zoom in": "Zoom avant",
-  "Zoom in to see banners": "Zoome pour voir les bannières",
   "Zoom out": "Zoom arrière",
   "Z–A": "Z–A",
   "about {length} including the walks between missions": "environ {length}, marche entre les missions comprise",
@@ -1248,5 +1246,7 @@
   "Get it on F-Droid": "Disponible sur F-Droid",
   "OpenBanners is now an app. Get it on Google Play or F-Droid.": "OpenBanners est maintenant une app. Disponible sur Google Play ou F-Droid.",
   "Google Play and the Google Play logo are trademarks of Google LLC.": "Google Play et le logo Google Play sont des marques de Google LLC.",
-  "Municipality": "Commune"
+  "Municipality": "Commune",
+  "Only the biggest banners – zoom in to see all": "Seulement les plus grandes bannières – zoomez pour tout voir",
+  "Couldn't get your location. Zoom in on the map to see all banners.": "Impossible d'obtenir votre position. Zoomez sur la carte pour voir toutes les bannières."
 }

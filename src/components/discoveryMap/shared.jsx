@@ -149,14 +149,15 @@ export function MapStatusPill({ vm, count, emptyText, bottom = 16 }) {
   let text = "";
 
   if (!vm.error && vm.tooFarOut) {
-    // Zoomed out too far to load (discoveryMapData MIN_LOAD_TILE_LEVEL): offer
-    // to jump to the visitor's area, which zooms in far enough to load.
+    // Zoomed out too far to load everything (discoveryMapData
+    // MIN_LOAD_TILE_LEVEL): the map shows an overview of the biggest banners;
+    // offer to jump to the visitor's area, which zooms in far enough to load all.
     return (
       <div className="mv-pill mv-pill-action" style={{ bottom }} role="status">
         <span>
           {vm.locationFailed
-            ? t("Couldn't get your location. Zoom in on the map to see banners.")
-            : t("Zoom in to see banners")}
+            ? t("Couldn't get your location. Zoom in on the map to see all banners.")
+            : t("Only the biggest banners – zoom in to see all")}
         </span>
         {vm.locationFailed ? null : (
           <button

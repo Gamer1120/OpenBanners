@@ -197,7 +197,6 @@
   "Couldn't determine your location. Please check browser location access.": "Kon oew locatie nich bepaaln. Kiek de locatietoegang van oew browser noa.",
   "Couldn't determine your location. Please check your browser location settings and try again.": "Kon oew locatie nich bepaaln. Kiek de locatie-instellingn van oew browser noa en perbeer t nog n keer.",
   "Couldn't download your data. Try again later.": "Kon oew gegevens nich downloadn. Perbeer t loater nog n keer.",
-  "Couldn't get your location. Zoom in on the map to see banners.": "Kon oew locatie nich bepaaln. Zoom in op de kaart um banners te zeen.",
   "Couldn't load banners in this area. Please try again.": "Kon de banners in dit gebied nich loadn. Perbeer t nog n keer.",
   "Couldn't load banners near you.": "Kon gin banners dichtbie oe loadn.",
   "Couldn't load banners.": "Kon de banners nich loadn.",
@@ -1050,7 +1049,6 @@
   "You’re an author of this banner": "Iej bint n maker van disse banner",
   "You’re looking at a read-only link, so you can’t change this plan.": "Iej kiekt noar n alleen-leezn-link, dus iej könt dit plan nich wiezign.",
   "Zoom in": "Inzoomn",
-  "Zoom in to see banners": "Zoom in um banners te zeen",
   "Zoom out": "Oetzoomn",
   "Z–A": "Z–A",
   "about {length} including the walks between missions": "zowat {length}, met t loopn tussen de missies derbie",
@@ -1248,5 +1246,7 @@
   "Get it on F-Droid": "Ontdek t op F-Droid",
   "OpenBanners is now an app. Get it on Google Play or F-Droid.": "OpenBanners is now n app. Haal m via Google Play of F-Droid.",
   "Google Play and the Google Play logo are trademarks of Google LLC.": "Google Play en t Google Play-logo bint handelsmerken van Google LLC.",
-  "Municipality": "Gemeente"
+  "Municipality": "Gemeente",
+  "Only the biggest banners – zoom in to see all": "Allenig de grootste banners – zoom in veur alle",
+  "Couldn't get your location. Zoom in on the map to see all banners.": "Dien plekke is nich evonn'n. Zoom in op de kaart um alle banners te zeen."
 }

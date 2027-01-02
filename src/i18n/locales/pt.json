@@ -197,7 +197,6 @@
   "Couldn't determine your location. Please check browser location access.": "Não foi possível determinar sua localização. Verifique o acesso à localização no navegador.",
   "Couldn't determine your location. Please check your browser location settings and try again.": "Não foi possível determinar sua localização. Verifique as configurações de localização do navegador e tente novamente.",
   "Couldn't download your data. Try again later.": "Não foi possível baixar seus dados. Tente de novo mais tarde.",
-  "Couldn't get your location. Zoom in on the map to see banners.": "Não foi possível obter sua localização. Aproxime o mapa para ver banners.",
   "Couldn't load banners in this area. Please try again.": "Não foi possível carregar banners nesta área. Tente novamente.",
   "Couldn't load banners near you.": "Não foi possível carregar banners perto de você.",
   "Couldn't load banners.": "Não foi possível carregar banners.",
@@ -1050,7 +1049,6 @@
   "You’re an author of this banner": "Você é autor deste banner",
   "You’re looking at a read-only link, so you can’t change this plan.": "Você está vendo um link somente leitura, então não pode alterar este plano.",
   "Zoom in": "Aproximar",
-  "Zoom in to see banners": "Aproxime o mapa para ver banners",
   "Zoom out": "Afastar",
   "Z–A": "Z–A",
   "about {length} including the walks between missions": "cerca de {length} incluindo as caminhadas entre as missões",
@@ -1248,5 +1246,7 @@
   "Get it on F-Droid": "Disponível no F-Droid",
   "OpenBanners is now an app. Get it on Google Play or F-Droid.": "O OpenBanners agora é uma app. Obtenha-a no Google Play ou F-Droid.",
   "Google Play and the Google Play logo are trademarks of Google LLC.": "Google Play e o logótipo do Google Play são marcas comerciais da Google LLC.",
-  "Municipality": "Município"
+  "Municipality": "Município",
+  "Only the biggest banners – zoom in to see all": "Só os maiores banners – aproxime para ver todos",
+  "Couldn't get your location. Zoom in on the map to see all banners.": "Não foi possível obter a sua localização. Aproxime o mapa para ver todos os banners."
 }

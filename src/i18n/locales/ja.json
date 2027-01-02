@@ -191,7 +191,6 @@
   "Couldn't determine your location. Please check browser location access.": "現在地を特定できませんでした。ブラウザーの位置情報へのアクセスを確認してください。",
   "Couldn't determine your location. Please check your browser location settings and try again.": "現在地を特定できませんでした。ブラウザーの位置情報の設定を確認して、もう一度お試しください。",
   "Couldn't download your data. Try again later.": "データをダウンロードできませんでした。あとでもう一度お試しください。",
-  "Couldn't get your location. Zoom in on the map to see banners.": "現在地を取得できませんでした。地図をズームインするとバナーが表示されます。",
   "Couldn't load banners in this area. Please try again.": "このエリアのバナーを読み込めませんでした。もう一度お試しください。",
   "Couldn't load banners near you.": "近くのバナーを読み込めませんでした。",
   "Couldn't load banners.": "バナーを読み込めませんでした。",
@@ -1020,7 +1019,6 @@
   "You’re an author of this banner": "あなたはこのバナーの作者です",
   "You’re looking at a read-only link, so you can’t change this plan.": "閲覧専用リンクで表示しているため、このプランは変更できません。",
   "Zoom in": "拡大",
-  "Zoom in to see banners": "ズームインするとバナーが表示されます",
   "Zoom out": "縮小",
   "Z–A": "Z–A",
   "about {length} including the walks between missions": "ミッション間の移動を含めて約 {length}",
@@ -1186,5 +1184,7 @@
   "Get it on F-Droid": "F-Droid で手に入れよう",
   "OpenBanners is now an app. Get it on Google Play or F-Droid.": "OpenBanners がアプリになりました。Google Play または F-Droid で入手できます。",
   "Google Play and the Google Play logo are trademarks of Google LLC.": "Google Play および Google Play ロゴは Google LLC の商標です。",
-  "Municipality": "市区町村"
+  "Municipality": "市区町村",
+  "Only the biggest banners – zoom in to see all": "最大のバナーのみ表示中 – ズームインですべて表示",
+  "Couldn't get your location. Zoom in on the map to see all banners.": "現在地を取得できませんでした。地図をズームインするとすべてのバナーが表示されます。"
 }

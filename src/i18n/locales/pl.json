@@ -209,7 +209,6 @@
   "Couldn't determine your location. Please check browser location access.": "Nie udało się ustalić twojej lokalizacji. Sprawdź dostęp przeglądarki do lokalizacji.",
   "Couldn't determine your location. Please check your browser location settings and try again.": "Nie udało się ustalić twojej lokalizacji. Sprawdź ustawienia lokalizacji w przeglądarce i spróbuj ponownie.",
   "Couldn't download your data. Try again later.": "Nie udało się pobrać twoich danych. Spróbuj później.",
-  "Couldn't get your location. Zoom in on the map to see banners.": "Nie udało się ustalić twojej lokalizacji. Przybliż mapę, żeby zobaczyć banery.",
   "Couldn't load banners in this area. Please try again.": "Nie udało się wczytać banerów w tym obszarze. Spróbuj ponownie.",
   "Couldn't load banners near you.": "Nie udało się wczytać banerów w pobliżu.",
   "Couldn't load banners.": "Nie udało się wczytać banerów.",
@@ -1110,7 +1109,6 @@
   "You’re an author of this banner": "Jesteś autorem tego banera",
   "You’re looking at a read-only link, so you can’t change this plan.": "Oglądasz link tylko do odczytu, więc nie możesz zmienić tego planu.",
   "Zoom in": "Przybliż",
-  "Zoom in to see banners": "Przybliż mapę, żeby zobaczyć banery",
   "Zoom out": "Oddal",
   "Z–A": "Z–A",
   "about {length} including the walks between missions": "około {length} razem z dojściami między misjami",
@@ -1372,5 +1370,7 @@
   "Get it on F-Droid": "Pobierz z F-Droid",
   "OpenBanners is now an app. Get it on Google Play or F-Droid.": "OpenBanners jest teraz aplikacją. Pobierz ją z Google Play lub F-Droid.",
   "Google Play and the Google Play logo are trademarks of Google LLC.": "Google Play i logo Google Play są znakami towarowymi Google LLC.",
-  "Municipality": "Gmina"
+  "Municipality": "Gmina",
+  "Only the biggest banners – zoom in to see all": "Tylko największe banery – przybliż, aby zobaczyć wszystkie",
+  "Couldn't get your location. Zoom in on the map to see all banners.": "Nie udało się ustalić Twojej lokalizacji. Przybliż mapę, aby zobaczyć wszystkie banery."
 }

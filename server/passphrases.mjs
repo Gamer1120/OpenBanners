@@ -28,6 +28,7 @@ import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { isBannergressBannerId } from "./banner-id.mjs";
 import { createDataExport, DataExportError } from "./data-export.mjs";
+import { createGeocoder, GeocodeError } from "./geocode.mjs";
 import { createOverlayBackups, OverlayBackupError } from "./overlay-backup.mjs";
 import { createSyncedSettings, SyncedSettingsError } from "./synced-settings.mjs";
 import { createTranslationService, loadI18nSource, TranslationError } from "./translations.mjs";
@@ -243,7 +244,10 @@ export function createPassphraseService({
   onTranslationSubmitted = () => {},
   unlimitedAgents = [],
   i18nSource = null,
+  geocoder = null,
 } = {}) {
+  // Search suggestions (server/geocode.mjs); no DB, memory only.
+  const geocode = geocoder ?? createGeocoder({ fetchImpl });
   const unlimited = new Set(unlimitedAgents.map(agentKey).filter(Boolean));
   const translations = createTranslationService({
     db,
@@ -936,6 +940,21 @@ export function createPassphraseService({
   }
 
   async function handle(method, path, headers, body) {
+    // "Did you mean X?" for searches without a place: GET /geocode/<search text>.
+    const geocodeMatch = /^\/geocode\/([^/]+)$/.exec(path);
+    if (geocodeMatch && method === "GET") {
+      let query;
+      try {
+        query = decodeURIComponent(geocodeMatch[1]);
+      } catch {
+        throw new ApiError(400, "invalid_query", "Invalid search text.");
+      }
+      try {
+        return await geocode.lookup(query);
+      } catch (error) {
+        throw error instanceof GeocodeError ? new ApiError(error.status, error.code, error.message) : error;
+      }
+    }
     if (path.startsWith("/translations/")) {
       try {
         const result = await translations.handle(method, path, headers, body, identify);

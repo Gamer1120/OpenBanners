@@ -15,8 +15,11 @@ import BannerWall, { BannerRows, useInfiniteScroll } from "./BannerWall";
 import ViewModeToggle, { useBannerViewMode } from "./ViewModeToggle";
 import SortingButtons from "./SortingButtons";
 import {
+  BANNERGRESS_AUTH_REQUEST_EVENT,
   fetchBannergress,
   forgetTemporarilyVisibleHiddenBanners,
+  isSignedInToBannergress,
+  useBannergressAuth,
   useBannergressSync,
 } from "../bannergressSync";
 import {
@@ -110,6 +113,9 @@ export default function BrowseBannerList({
   // Search while typing: a new query keeps the sort and shows the current
   // banners until the new ones are in (no skeleton flash between letters).
   liveQuery = false,
+  // Search: a query without any banner shows nothing here (no sort or
+  // filters for an empty list); the page says "No results" once.
+  hideWhenEmpty = false,
 }) {
   const browseStateScope = useMemo(
     () => getBrowseStateScope({ placeId, authorName, query }),
@@ -142,6 +148,8 @@ export default function BrowseBannerList({
     initialBrowseState.isPlacesListExpanded
   );
   const [error, setError] = useState("");
+  // Bannergress answers an agent's banners (author=) only with a sign-in.
+  const [needsSignIn, setNeedsSignIn] = useState(false);
   const [reloadToken, setReloadToken] = useState(0);
   const [hasLoaded, setHasLoaded] = useState(initialBrowseState.hasLoaded);
   // The previous results, shown while a live query loads its first page.
@@ -179,6 +187,16 @@ export default function BrowseBannerList({
   const handleRetry = () => {
     setReloadToken((currentValue) => currentValue + 1);
   };
+
+  // Signing in from the "Sign in to see banners by this agent" notice loads the list.
+  const authState = useBannergressAuth();
+  const authKey = authState?.accessToken || authState?.refreshToken || "";
+  useEffect(() => {
+    if (needsSignIn && authKey) {
+      setReloadToken((currentValue) => currentValue + 1);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authKey]);
 
   useEffect(() => {
     if (stateScope === browseStateScope) {
@@ -280,6 +298,7 @@ export default function BrowseBannerList({
       }
 
       setError("");
+      setNeedsSignIn(false);
 
       try {
         const response = await fetchBannergress(
@@ -297,6 +316,21 @@ export default function BrowseBannerList({
             signal: controller.signal,
           }
         );
+        if ((response?.status === 401 || response?.status === 403) && !ignore) {
+          if (requestedOffset === 0) {
+            setBanners([]);
+          }
+          setNeedsSignIn(true);
+          setError(
+            authorName && !isSignedInToBannergress()
+              ? t("Sign in to see banners by this agent")
+              : t("Your Bannergress sign-in expired. Sign in again.")
+          );
+          setHasMore(false);
+          setHasLoaded(false);
+          return;
+        }
+
         const data = await response.json();
 
         if (!ignore) {
@@ -511,6 +545,10 @@ export default function BrowseBannerList({
     itemCount: displayedBanners.length,
   });
 
+  if (hideWhenEmpty && listReady && !error && banners.length === 0 && !hasMore) {
+    return null;
+  }
+
   return (
     <section
       aria-label={heading ? undefined : label}
@@ -522,6 +560,7 @@ export default function BrowseBannerList({
           {heading}
         </h2>
       ) : null}
+      {needsSignIn ? null : (
       <div className="toolbar">
         <SortingButtons
           handleSort={handleSort}
@@ -535,8 +574,20 @@ export default function BrowseBannerList({
         <span className="grow" />
         <ViewModeToggle viewMode={viewMode} onChange={handleViewModeChange} />
       </div>
+      )}
 
-      {error ? (
+      {error && needsSignIn ? (
+        <div className="ob-alert" role="alert">
+          <div className="grow">{error}</div>
+          <button
+            type="button"
+            className="btn filled sl"
+            onClick={() => window.dispatchEvent(new Event(BANNERGRESS_AUTH_REQUEST_EVENT))}
+          >
+            {t("Sign in")}
+          </button>
+        </div>
+      ) : error ? (
         <div className="ob-alert bad" role="alert">
           <div className="grow">{error}</div>
           <button type="button" className="btn text sl" onClick={handleRetry}>

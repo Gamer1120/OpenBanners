@@ -12,6 +12,7 @@ import {
 import {
   AccountCircleOutlined,
   AltRoute,
+  ArrowBack,
   Download,
   EventNote,
   InstallMobile,
@@ -50,6 +51,42 @@ import {
 import { t, tk, tn } from "../i18n";
 import AppLogo from "./AppLogo";
 import AccountButton from "./AccountButton";
+import {
+  getDefaultUpTarget,
+  hasInAppHistory,
+  showsBackButton,
+  useUpTarget,
+} from "../upNavigation";
+
+// Back arrow (banner, place, agent and plan pages): back in this app's history
+// when there is any, otherwise up to the page's parent (or home).
+export function BackButton() {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const upTarget = useUpTarget();
+
+  if (!showsBackButton(pathname)) {
+    return null;
+  }
+
+  return (
+    <button
+      type="button"
+      className="icon-btn sl ob-back"
+      aria-label={t("Back")}
+      title={t("Back")}
+      onClick={() => {
+        if (hasInAppHistory()) {
+          navigate(-1);
+        } else {
+          navigate(upTarget || getDefaultUpTarget(pathname), { replace: true });
+        }
+      }}
+    >
+      <ArrowBack />
+    </button>
+  );
+}
 
 const AUTH_POLL_INTERVAL_MS = 1500;
 const AUTH_POLL_TIMEOUT_MS = 120000;
@@ -485,6 +522,7 @@ export default function TopMenu({
   return (
     <>
       <header className="ob-bar">
+        <BackButton />
         <button
           type="button"
           className="ob-brand sl"

@@ -798,7 +798,10 @@ test("keeps every higher level reachable when places share a name", async () => 
     "href",
     "/browse/netherlands-2585"
   );
-  expect(within(scope).getByText("Groningen (City)")).toHaveAttribute("aria-current", "page");
+  // The place itself is the title, not a second time at the end of the path.
+  expect(within(scope).queryByText(/Groningen \(City\)/)).toBeNull();
+  expect(scope.textContent.startsWith("All countries")).toBe(true);
+  expect(screen.getByRole("heading", { level: 1, name: "Groningen" })).toBeInTheDocument();
 });
 
 test("links country browse pages back to all countries", async () => {

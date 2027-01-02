@@ -145,3 +145,40 @@ export function saveDiscoveryMapSelectedBanner(selectedBannerId) {
       typeof selectedBannerId === "string" ? selectedBannerId : null,
   });
 }
+
+// Shareable /map links (2027-01-02): /map?bbox=west,south,east,north in
+// degrees (the Android app uses the same format). A link opens the map fitted
+// to that box; moving the map keeps the address bar in step (replaceState),
+// so the URL can be shared at any time. Without bbox the last view
+// (localStorage, above) is used.
+export function parseMapBbox(search) {
+  let value;
+  try {
+    value = new URLSearchParams(search ?? "").get("bbox");
+  } catch {
+    return null;
+  }
+  if (!value) {
+    return null;
+  }
+  const parts = value.split(",").map((part) => Number(part.trim()));
+  if (parts.length !== 4 || parts.some((part) => !Number.isFinite(part))) {
+    return null;
+  }
+  const [west, south, east, north] = parts;
+  if (
+    south < -90 || north > 90 || south >= north ||
+    west < -180 || west > 180 || east < -180 || east > 180 || west === east
+  ) {
+    return null;
+  }
+  return { west, south, east, north };
+}
+
+export function formatMapBbox({ west, south, east, north }) {
+  return [west, south, east, north].map((value) => Number(value.toFixed(5))).join(",");
+}
+
+export function getMapBboxPath(bbox) {
+  return `/map?bbox=${formatMapBbox(bbox)}`;
+}

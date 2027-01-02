@@ -1,0 +1,155 @@
+{
+  "$comment": "Navigation contract for OpenBanners. Keep this file byte-identical in the website (Gamer1120/OpenBanners, docs/navigation-contract.json) and the Android app (Gamer1120/OpenBanners-app, docs/navigation-contract.json). Each repo has a table-driven test that renders every page in every state with a faked API and fails when a required link or way out is missing, or when a page, state, link or way out in this file has no check.",
+  "version": 1,
+  "tabs": [
+    "Banners",
+    "Map",
+    "Search",
+    "Lists"
+  ],
+  "crumbStart": "All countries",
+  "texts": {
+    "agentSignIn": "Sign in to see banners by this agent",
+    "placeNotFound": "Place not found",
+    "didYouMean": "Did you mean {place}?",
+    "mapStatusChip": "All banners"
+  },
+  "links": {
+    "back": "Back arrow in the top bar: back in the app's own history, otherwise up to the parent.",
+    "up": "A visible link to the parent page (banner: its place; place: the level above, via the breadcrumb).",
+    "crumb": "Breadcrumb that starts with crumbStart.",
+    "share": "A share action for this page.",
+    "map": "Opens the map showing this banner or place (/map?bbox=west,south,east,north for places).",
+    "related": "Links to related pages (banner: its author; place: the places inside it; agent and search: banners; search: places)."
+  },
+  "waysOut": {
+    "back": "The back arrow.",
+    "retry": "Retry: loads the page again (place: the place and its sub-places).",
+    "signIn": "Sign in button.",
+    "search": "Link to Search.",
+    "allCountries": "Link to All countries.",
+    "map": "Link to the map.",
+    "newPlan": "Link to start a new plan.",
+    "tabs": "The bottom tabs (only counts on tab root pages: search, map)."
+  },
+  "pages": {
+    "banner": {
+      "route": "/banner/{bannerId}",
+      "links": [
+        "back",
+        "up",
+        "share",
+        "map",
+        "related"
+      ],
+      "states": {
+        "loading": [
+          "back"
+        ],
+        "notFound": [
+          "back",
+          "search",
+          "map"
+        ],
+        "offline": [
+          "back",
+          "retry"
+        ]
+      }
+    },
+    "place": {
+      "route": "/browse/{placeId}",
+      "links": [
+        "back",
+        "up",
+        "crumb",
+        "map",
+        "related"
+      ],
+      "states": {
+        "loading": [
+          "back"
+        ],
+        "notFound": [
+          "back",
+          "search",
+          "allCountries"
+        ],
+        "offline": [
+          "back",
+          "retry",
+          "allCountries"
+        ]
+      }
+    },
+    "agent": {
+      "route": "/agent/{agentName}",
+      "links": [
+        "back",
+        "related"
+      ],
+      "states": {
+        "loading": [
+          "back"
+        ],
+        "signedOut401": [
+          "back",
+          "signIn"
+        ],
+        "offline": [
+          "back",
+          "retry"
+        ]
+      }
+    },
+    "search": {
+      "route": "/search/{query}",
+      "links": [
+        "related"
+      ],
+      "states": {
+        "loading": [
+          "tabs"
+        ],
+        "noResults": [
+          "tabs"
+        ],
+        "offline": [
+          "retry",
+          "tabs"
+        ]
+      }
+    },
+    "plan": {
+      "route": "/planner/{planId}",
+      "links": [
+        "back",
+        "share"
+      ],
+      "states": {
+        "loading": [
+          "back"
+        ],
+        "notFound": [
+          "back",
+          "newPlan"
+        ],
+        "offline": [
+          "back",
+          "newPlan"
+        ]
+      }
+    },
+    "map": {
+      "route": "/map?bbox={west},{south},{east},{north}",
+      "links": [
+        "share"
+      ],
+      "states": {
+        "loading": [
+          "tabs"
+        ]
+      }
+    }
+  }
+}

@@ -210,7 +210,6 @@
   "Couldn't determine your location. Please check browser location access.": "Не вдалося визначити твоє місцезнаходження. Перевір доступ браузера до геолокації.",
   "Couldn't determine your location. Please check your browser location settings and try again.": "Не вдалося визначити твоє місцезнаходження. Перевір налаштування геолокації в браузері й спробуй ще раз.",
   "Couldn't download your data. Try again later.": "Не вдалося завантажити дані. Спробуй пізніше.",
-  "Couldn't get your location. Zoom in on the map to see banners.": "Не вдалося визначити твоє місцеперебування. Наблизь мапу, щоб побачити банери.",
   "Couldn't load banners in this area. Please try again.": "Не вдалося завантажити банери в цій області. Спробуй ще раз.",
   "Couldn't load banners near you.": "Не вдалося завантажити банери поруч з тобою.",
   "Couldn't load banners.": "Не вдалося завантажити банери.",
@@ -1111,7 +1110,6 @@
   "You’re an author of this banner": "Ти серед авторів цього банера",
   "You’re looking at a read-only link, so you can’t change this plan.": "Це посилання лише для перегляду, тож ти не можеш змінити цей план.",
   "Zoom in": "Наблизити",
-  "Zoom in to see banners": "Наблизь мапу, щоб побачити банери",
   "Zoom out": "Віддалити",
   "Z–A": "Я–А",
   "about {length} including the walks between missions": "близько {length} разом із переходами між місіями",
@@ -1373,5 +1371,7 @@
   "Get it on F-Droid": "Завантажити з F-Droid",
   "OpenBanners is now an app. Get it on Google Play or F-Droid.": "OpenBanners тепер застосунок. Завантажте його з Google Play або F-Droid.",
   "Google Play and the Google Play logo are trademarks of Google LLC.": "Google Play і логотип Google Play є торговельними марками Google LLC.",
-  "Municipality": "Громада"
+  "Municipality": "Громада",
+  "Only the biggest banners – zoom in to see all": "Лише найбільші банери – наблизьте, щоб побачити всі",
+  "Couldn't get your location. Zoom in on the map to see all banners.": "Не вдалося визначити ваше місцезнаходження. Наблизьте карту, щоб побачити всі банери."
 }

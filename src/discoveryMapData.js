@@ -67,16 +67,20 @@ export function buildDiscoveryMapUrl({
   showOfflineBanners,
   limit,
   offset,
+  overview = false,
 }) {
   const url = new URL("https://api.bannergress.com/bnrs");
-  url.searchParams.set("orderBy", "proximityStartPoint");
-  url.searchParams.set("orderDirection", "ASC");
+  // Overview (zoomed out past MIN_LOAD_TILE_LEVEL): the biggest banners first.
+  url.searchParams.set("orderBy", overview ? "numberOfMissions" : "proximityStartPoint");
+  url.searchParams.set("orderDirection", overview ? "DESC" : "ASC");
   url.searchParams.set("minLatitude", String(visibleArea.minLatitude));
   url.searchParams.set("maxLatitude", String(visibleArea.maxLatitude));
   url.searchParams.set("minLongitude", String(visibleArea.minLongitude));
   url.searchParams.set("maxLongitude", String(visibleArea.maxLongitude));
-  url.searchParams.set("proximityLatitude", String(originLatitude));
-  url.searchParams.set("proximityLongitude", String(originLongitude));
+  if (!overview) {
+    url.searchParams.set("proximityLatitude", String(originLatitude));
+    url.searchParams.set("proximityLongitude", String(originLongitude));
+  }
   url.searchParams.set("limit", String(limit));
   url.searchParams.set("offset", String(offset));
 
@@ -96,6 +100,7 @@ export async function fetchDiscoveryMapPage({
   showHiddenBanners,
   offset,
   signal,
+  overview = false,
 }) {
   const response = await fetchBannergress(
     buildDiscoveryMapUrl({
@@ -105,6 +110,7 @@ export async function fetchDiscoveryMapPage({
       showOfflineBanners,
       limit: DISCOVERY_MAP_PAGE_SIZE,
       offset,
+      overview,
     }),
     {
       authenticate: !showHiddenBanners,
@@ -180,11 +186,13 @@ export function calculateDistanceMeters(latitudeA, longitudeA, latitudeB, longit
 }
 
 export function resetDiscoveryMapData() {
-  for (const [key, load] of [...tileInflight]) {
+  for (const [key, load] of [...tileInflight, ...overviewInflight]) {
     stopTile(key, load);
   }
+  overviewInflight.clear();
   tileCache.clear();
   tileInflight.clear();
+  overviewCache.clear();
   pageWaiters.splice(0).forEach((waiter) => waiter.resolve(null));
   pageActive = 0;
   pageEpoch += 1;
@@ -206,11 +214,21 @@ const tileCache = new globalThis.Map();
 const tileInflight = new globalThis.Map();
 
 // Views whose tiles would be bigger than this level's (5.6° squares, about a
-// country: zoom 6 on a phone, 7 on a desktop) load nothing new: a world or
-// continent view would be thousands of pages of 50 per tile from Bannergress
-// (a level-6 tile over the Netherlands is already 3,000-6,000 banners). The
-// map then says "zoom in" and shows only banners it already has.
+// country: zoom 6 on a phone, 7 on a desktop) don't load every banner: a world
+// or continent view would be thousands of pages of 50 per tile from
+// Bannergress (a level-6 view over the Netherlands is already ~13,000 banners
+// in 270 pages, one level out ~30,000). Instead they load an overview
+// (2027-01-02, Michael: "I need to zoom in quite far before it starts loading
+// banners"; the map used to stay empty): the OVERVIEW_PAGES × 50 banners with
+// the most missions per tile (Bannergress orderBy=numberOfMissions, ~0.2 s a
+// page even for the whole world), kept in overviewCache, shown together with
+// everything already loaded, and the map says "zoom in to see all banners".
 export const MIN_LOAD_TILE_LEVEL = 6;
+export const OVERVIEW_PAGES = 2;
+
+// Overview tiles: key -> { banners, complete }, same tile grid as tileCache.
+const overviewCache = new globalThis.Map();
+const overviewInflight = new globalThis.Map();
 
 export function isTooFarOutToLoad(area) {
   return Boolean(area) && tileLevelFor(area) < MIN_LOAD_TILE_LEVEL;
@@ -335,6 +353,19 @@ export function knownTileBanners(tile, filterKey) {
   return found;
 }
 
+// Overview banners (any level) that lie inside a tile.
+export function overviewTileBanners(tile, filterKey) {
+  const bounds = tileBounds(tile);
+  const suffix = `:${filterKey}`;
+  const found = [];
+  for (const [key, entry] of overviewCache) {
+    if (key.endsWith(suffix)) {
+      found.push(...entry.banners.filter((banner) => inTile(banner, bounds)));
+    }
+  }
+  return found;
+}
+
 /* ---------- page scheduler ----------
  * Zoomed out, one tile can hold thousands of banners (hundreds of pages of
  * 50, fetched one after another). The slots used to be taken per tile and
@@ -411,8 +442,9 @@ function releasePageSlot(ticket) {
 
 function stopTile(key, load) {
   load.stopped = true;
-  if (tileInflight.get(key) === load) {
-    tileInflight.delete(key);
+  const inflight = load.inflight ?? tileInflight;
+  if (inflight.get(key) === load) {
+    inflight.delete(key);
   }
   load.controller?.abort();
   drainPageWaiters();
@@ -430,14 +462,15 @@ function releaseTile(key, load, token) {
   }, TILE_RELEASE_GRACE_MS);
 }
 
-async function runTile(load, key, tile, filters) {
+async function runTile(load, key, tile, filters, overview = false) {
+  const cache = overview ? overviewCache : tileCache;
   const bounds = tileBounds(tile);
   const origin = {
     originLatitude: roundCoordinate(load.centerLatitude, 5),
     originLongitude: roundCoordinate(load.centerLongitude, 5),
   };
   // Continue a tile that was stopped part-way instead of starting over.
-  let banners = tileCache.get(key)?.banners ?? [];
+  let banners = cache.get(key)?.banners ?? [];
   let offset = banners.length;
 
   while (true) {
@@ -458,6 +491,7 @@ async function runTile(load, key, tile, filters) {
         showHiddenBanners: filters.showHiddenBanners,
         offset,
         signal: load.controller?.signal,
+        overview,
       });
     } catch (error) {
       if (load.stopped) {
@@ -477,8 +511,10 @@ async function runTile(load, key, tile, filters) {
     }
     const known = new Set(banners.map((banner) => banner?.id));
     banners = [...banners, ...pageData.filter((banner) => !known.has(banner?.id))];
-    const complete = pageData.length < DISCOVERY_MAP_PAGE_SIZE;
-    tileCache.set(key, { banners, complete });
+    const complete =
+      pageData.length < DISCOVERY_MAP_PAGE_SIZE ||
+      (overview && offset + pageData.length >= OVERVIEW_PAGES * DISCOVERY_MAP_PAGE_SIZE);
+    cache.set(key, { banners, complete });
     load.holders.forEach((holder) => holder.onPage());
     if (complete) {
       return banners;
@@ -491,10 +527,11 @@ async function runTile(load, key, tile, filters) {
 // holder: { generation, centerLatitude, centerLongitude, onPage }, called
 // with the tile's banners in the cache after every page. Returns the load's
 // promise (banners, or null if it was stopped) and a release function.
-function loadTile(tile, filters, filterKey, holder) {
+function loadTile(tile, filters, filterKey, holder, overview = false) {
+  const inflight = overview ? overviewInflight : tileInflight;
   const key = tileKey(tile, filterKey);
   const token = {};
-  let load = tileInflight.get(key);
+  let load = inflight.get(key);
   if (!load) {
     const bounds = tileBounds(tile);
     load = {
@@ -507,12 +544,13 @@ function loadTile(tile, filters, filterKey, holder) {
     };
     load.holders.set(token, holder);
     const current = load;
-    load.promise = runTile(load, key, tile, filters).finally(() => {
-      if (tileInflight.get(key) === current) {
-        tileInflight.delete(key);
+    load.inflight = inflight;
+    load.promise = runTile(load, key, tile, filters, overview).finally(() => {
+      if (inflight.get(key) === current) {
+        inflight.delete(key);
       }
     });
-    tileInflight.set(key, load);
+    inflight.set(key, load);
   } else {
     load.holders.set(token, holder);
     drainPageWaiters();
@@ -553,6 +591,7 @@ export function useDiscoveryMapBanners(visibleArea, userLocation, filters) {
     let ignore = false;
     const releases = [];
     const tiles = tilesForArea(normalizedVisibleArea);
+    const tooFar = isTooFarOutToLoad(normalizedVisibleArea);
     const originLatitude = normalizedOriginLocation.latitude;
     const originLongitude = normalizedOriginLocation.longitude;
 
@@ -574,6 +613,13 @@ export function useDiscoveryMapBanners(visibleArea, userLocation, filters) {
             seen.set(banner.id, banner);
           }
         }
+        if (!complete) {
+          for (const banner of overviewTileBanners(tile, filterKey)) {
+            if (banner?.id && !seen.has(banner.id)) {
+              seen.set(banner.id, banner);
+            }
+          }
+        }
       }
       setBanners(normalizeFetchedBanners([...seen.values()], originLatitude, originLongitude) ?? []);
       setHasMoreBannersInView(pending);
@@ -582,9 +628,13 @@ export function useDiscoveryMapBanners(visibleArea, userLocation, filters) {
 
     const timeoutId = window.setTimeout(async () => {
       setError("");
-      const missing = tiles.filter((tile) => !cachedTileBanners(tile, filterKey));
+      const missing = tiles.filter(
+        (tile) =>
+          !cachedTileBanners(tile, filterKey) &&
+          !(tooFar && overviewCache.get(tileKey(tile, filterKey))?.complete)
+      );
       publish();
-      if (!missing.length || isTooFarOutToLoad(normalizedVisibleArea)) {
+      if (!missing.length) {
         setLoading(false);
         return;
       }
@@ -607,7 +657,7 @@ export function useDiscoveryMapBanners(visibleArea, userLocation, filters) {
       };
       const loads = [...missing]
         .sort((a, b) => centerDistance(a) - centerDistance(b))
-        .map((tile) => loadTile(tile, filters, filterKey, holder));
+        .map((tile) => loadTile(tile, filters, filterKey, holder, tooFar));
       loads.forEach((load) => releases.push(load.release));
       const results = await Promise.allSettled(loads.map((load) => load.promise));
       if (ignore) {

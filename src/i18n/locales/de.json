@@ -198,7 +198,6 @@
   "Couldn't determine your location. Please check browser location access.": "Dein Standort konnte nicht ermittelt werden. Prüfe bitte den Standortzugriff im Browser.",
   "Couldn't determine your location. Please check your browser location settings and try again.": "Dein Standort konnte nicht ermittelt werden. Prüfe bitte die Standorteinstellungen deines Browsers und versuch es noch einmal.",
   "Couldn't download your data. Try again later.": "Deine Daten konnten nicht heruntergeladen werden. Versuch es später noch einmal.",
-  "Couldn't get your location. Zoom in on the map to see banners.": "Dein Standort ließ sich nicht ermitteln. Zoome in die Karte hinein, um Banner zu sehen.",
   "Couldn't load banners in this area. Please try again.": "Banner in diesem Gebiet konnten nicht geladen werden. Versuch es bitte noch einmal.",
   "Couldn't load banners near you.": "Banner in deiner Nähe konnten nicht geladen werden.",
   "Couldn't load banners.": "Banner konnten nicht geladen werden.",
@@ -1051,7 +1050,6 @@
   "You’re an author of this banner": "Du bist Ersteller dieses Banners",
   "You’re looking at a read-only link, so you can’t change this plan.": "Du siehst einen Nur-Lesen-Link, daher kannst du diesen Plan nicht ändern.",
   "Zoom in": "Hineinzoomen",
-  "Zoom in to see banners": "Zoome hinein, um Banner zu sehen",
   "Zoom out": "Herauszoomen",
   "Z–A": "Z–A",
   "about {length} including the walks between missions": "etwa {length} inklusive der Wege zwischen den Missionen",
@@ -1249,5 +1247,7 @@
   "Get it on F-Droid": "Jetzt bei F-Droid",
   "OpenBanners is now an app. Get it on Google Play or F-Droid.": "OpenBanners gibt es jetzt als App. Hol sie dir bei Google Play oder F-Droid.",
   "Google Play and the Google Play logo are trademarks of Google LLC.": "Google Play und das Google Play-Logo sind Marken von Google LLC.",
-  "Municipality": "Gemeinde"
+  "Municipality": "Gemeinde",
+  "Only the biggest banners – zoom in to see all": "Nur die größten Banner – zoome hinein für alle",
+  "Couldn't get your location. Zoom in on the map to see all banners.": "Dein Standort wurde nicht gefunden. Zoome in die Karte, um alle Banner zu sehen."
 }

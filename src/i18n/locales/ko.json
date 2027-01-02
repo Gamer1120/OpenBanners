@@ -192,7 +192,6 @@
   "Couldn't determine your location. Please check browser location access.": "위치를 확인할 수 없습니다. 브라우저의 위치 접근 권한을 확인하세요.",
   "Couldn't determine your location. Please check your browser location settings and try again.": "위치를 확인할 수 없습니다. 브라우저 위치 설정을 확인한 후 다시 시도하세요.",
   "Couldn't download your data. Try again later.": "데이터를 다운로드할 수 없습니다. 나중에 다시 시도하세요.",
-  "Couldn't get your location. Zoom in on the map to see banners.": "위치를 가져오지 못했습니다. 배너를 보려면 지도를 확대하세요.",
   "Couldn't load banners in this area. Please try again.": "이 지역의 배너를 불러올 수 없습니다. 다시 시도하세요.",
   "Couldn't load banners near you.": "내 주변 배너를 불러올 수 없습니다.",
   "Couldn't load banners.": "배너를 불러올 수 없습니다.",
@@ -1021,7 +1020,6 @@
   "You’re an author of this banner": "이 배너의 작성자입니다",
   "You’re looking at a read-only link, so you can’t change this plan.": "읽기 전용 링크로 보고 있어 이 계획을 변경할 수 없습니다.",
   "Zoom in": "확대",
-  "Zoom in to see banners": "배너를 보려면 지도를 확대하세요",
   "Zoom out": "축소",
   "Z–A": "Z–A",
   "about {length} including the walks between missions": "미션 사이 이동을 포함해 약 {length}",
@@ -1187,5 +1185,7 @@
   "Get it on F-Droid": "F-Droid에서 받기",
   "OpenBanners is now an app. Get it on Google Play or F-Droid.": "OpenBanners가 이제 앱으로 나왔습니다. Google Play 또는 F-Droid에서 받으세요.",
   "Google Play and the Google Play logo are trademarks of Google LLC.": "Google Play 및 Google Play 로고는 Google LLC의 상표입니다.",
-  "Municipality": "시군구"
+  "Municipality": "시군구",
+  "Only the biggest banners – zoom in to see all": "가장 큰 배너만 표시 – 확대하면 모두 보입니다",
+  "Couldn't get your location. Zoom in on the map to see all banners.": "위치를 가져올 수 없습니다. 지도를 확대하면 모든 배너가 보입니다."
 }

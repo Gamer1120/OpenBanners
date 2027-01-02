@@ -210,7 +210,6 @@
   "Couldn't determine your location. Please check browser location access.": "Nepodařilo se zjistit tvou polohu. Zkontroluj prosím přístup prohlížeče k poloze.",
   "Couldn't determine your location. Please check your browser location settings and try again.": "Nepodařilo se zjistit tvou polohu. Zkontroluj prosím nastavení polohy v prohlížeči a zkus to znovu.",
   "Couldn't download your data. Try again later.": "Data se nepodařilo stáhnout. Zkus to později.",
-  "Couldn't get your location. Zoom in on the map to see banners.": "Nepodařilo se zjistit tvou polohu. Přibliž mapu a uvidíš bannery.",
   "Couldn't load banners in this area. Please try again.": "Bannery v této oblasti se nepodařilo načíst. Zkus to prosím znovu.",
   "Couldn't load banners near you.": "Bannery poblíž tebe se nepodařilo načíst.",
   "Couldn't load banners.": "Bannery se nepodařilo načíst.",
@@ -1111,7 +1110,6 @@
   "You’re an author of this banner": "Jsi autorem tohoto banneru",
   "You’re looking at a read-only link, so you can’t change this plan.": "Díváš se přes odkaz jen pro čtení, takže tento plán nemůžeš měnit.",
   "Zoom in": "Přiblížit",
-  "Zoom in to see banners": "Přibliž mapu a uvidíš bannery",
   "Zoom out": "Oddálit",
   "Z–A": "Z–A",
   "about {length} including the walks between missions": "asi {length} včetně přesunů mezi misemi",
@@ -1373,5 +1371,7 @@
   "Get it on F-Droid": "Nyní na F-Droid",
   "OpenBanners is now an app. Get it on Google Play or F-Droid.": "OpenBanners je teď aplikace. Stáhněte si ji z Google Play nebo F-Droid.",
   "Google Play and the Google Play logo are trademarks of Google LLC.": "Google Play a logo Google Play jsou ochranné známky společnosti Google LLC.",
-  "Municipality": "Obec"
+  "Municipality": "Obec",
+  "Only the biggest banners – zoom in to see all": "Jen největší bannery – přibližte pro zobrazení všech",
+  "Couldn't get your location. Zoom in on the map to see all banners.": "Nepodařilo se zjistit vaši polohu. Přibližte mapu pro zobrazení všech bannerů."
 }

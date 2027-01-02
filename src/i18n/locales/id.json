@@ -192,7 +192,6 @@
   "Couldn't determine your location. Please check browser location access.": "Lokasimu tidak bisa ditentukan. Cek izin akses lokasi di browser.",
   "Couldn't determine your location. Please check your browser location settings and try again.": "Lokasimu tidak bisa ditentukan. Cek pengaturan lokasi browser lalu coba lagi.",
   "Couldn't download your data. Try again later.": "Datamu tidak bisa diunduh. Coba lagi nanti.",
-  "Couldn't get your location. Zoom in on the map to see banners.": "Lokasimu tidak bisa didapat. Perbesar peta untuk melihat banner.",
   "Couldn't load banners in this area. Please try again.": "Banner di area ini tidak bisa dimuat. Coba lagi.",
   "Couldn't load banners near you.": "Banner di dekatmu tidak bisa dimuat.",
   "Couldn't load banners.": "Banner tidak bisa dimuat.",
@@ -1021,7 +1020,6 @@
   "You’re an author of this banner": "Kamu salah satu pembuat banner ini",
   "You’re looking at a read-only link, so you can’t change this plan.": "Kamu membuka link hanya-baca, jadi kamu tidak bisa mengubah rencana ini.",
   "Zoom in": "Perbesar",
-  "Zoom in to see banners": "Perbesar peta untuk melihat banner",
   "Zoom out": "Perkecil",
   "Z–A": "Z–A",
   "about {length} including the walks between missions": "sekitar {length} termasuk jalan kaki antar-misi",
@@ -1187,5 +1185,7 @@
   "Get it on F-Droid": "Temukan di F-Droid",
   "OpenBanners is now an app. Get it on Google Play or F-Droid.": "OpenBanners kini hadir sebagai aplikasi. Dapatkan di Google Play atau F-Droid.",
   "Google Play and the Google Play logo are trademarks of Google LLC.": "Google Play dan logo Google Play adalah merek dagang Google LLC.",
-  "Municipality": "Kabupaten/Kota"
+  "Municipality": "Kabupaten/Kota",
+  "Only the biggest banners – zoom in to see all": "Hanya banner terbesar – perbesar untuk melihat semua",
+  "Couldn't get your location. Zoom in on the map to see all banners.": "Lokasi Anda tidak dapat ditemukan. Perbesar peta untuk melihat semua banner."
 }

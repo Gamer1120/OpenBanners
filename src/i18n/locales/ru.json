@@ -210,7 +210,6 @@
   "Couldn't determine your location. Please check browser location access.": "Не удалось определить твоё местоположение. Проверь доступ браузера к геолокации.",
   "Couldn't determine your location. Please check your browser location settings and try again.": "Не удалось определить твоё местоположение. Проверь настройки геолокации в браузере и попробуй ещё раз.",
   "Couldn't download your data. Try again later.": "Не удалось скачать данные. Попробуй позже.",
-  "Couldn't get your location. Zoom in on the map to see banners.": "Не удалось определить твоё местоположение. Приблизь карту, чтобы увидеть баннеры.",
   "Couldn't load banners in this area. Please try again.": "Не удалось загрузить баннеры в этой области. Попробуй ещё раз.",
   "Couldn't load banners near you.": "Не удалось загрузить баннеры рядом с тобой.",
   "Couldn't load banners.": "Не удалось загрузить баннеры.",
@@ -1111,7 +1110,6 @@
   "You’re an author of this banner": "Ты один из авторов этого баннера",
   "You’re looking at a read-only link, so you can’t change this plan.": "Ты открыл ссылку только для просмотра, поэтому не можешь менять этот план.",
   "Zoom in": "Приблизить",
-  "Zoom in to see banners": "Приблизь карту, чтобы увидеть баннеры",
   "Zoom out": "Отдалить",
   "Z–A": "Я–А",
   "about {length} including the walks between missions": "около {length} с учётом переходов между миссиями",
@@ -1373,5 +1371,7 @@
   "Get it on F-Droid": "Доступно в F-Droid",
   "OpenBanners is now an app. Get it on Google Play or F-Droid.": "OpenBanners теперь приложение. Скачайте его в Google Play или F-Droid.",
   "Google Play and the Google Play logo are trademarks of Google LLC.": "Google Play и логотип Google Play являются товарными знаками Google LLC.",
-  "Municipality": "Муниципалитет"
+  "Municipality": "Муниципалитет",
+  "Only the biggest banners – zoom in to see all": "Только самые большие баннеры – приблизьте, чтобы увидеть все",
+  "Couldn't get your location. Zoom in on the map to see all banners.": "Не удалось определить ваше местоположение. Приблизьте карту, чтобы увидеть все баннеры."
 }

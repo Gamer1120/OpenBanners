@@ -198,7 +198,6 @@
   "Couldn't determine your location. Please check browser location access.": "No se pudo determinar tu ubicación. Revisa el acceso a la ubicación del navegador.",
   "Couldn't determine your location. Please check your browser location settings and try again.": "No se pudo determinar tu ubicación. Revisa los ajustes de ubicación del navegador e inténtalo de nuevo.",
   "Couldn't download your data. Try again later.": "No se pudieron descargar tus datos. Inténtalo más tarde.",
-  "Couldn't get your location. Zoom in on the map to see banners.": "No se pudo obtener tu ubicación. Acerca el mapa para ver banners.",
   "Couldn't load banners in this area. Please try again.": "No se pudieron cargar los banners de esta zona. Inténtalo de nuevo.",
   "Couldn't load banners near you.": "No se pudieron cargar los banners cerca de ti.",
   "Couldn't load banners.": "No se pudieron cargar los banners.",
@@ -1051,7 +1050,6 @@
   "You’re an author of this banner": "Eres autor de este banner",
   "You’re looking at a read-only link, so you can’t change this plan.": "Estás viendo un enlace de solo lectura, así que no puedes cambiar este plan.",
   "Zoom in": "Acercar",
-  "Zoom in to see banners": "Acerca el mapa para ver banners",
   "Zoom out": "Alejar",
   "Z–A": "Z–A",
   "about {length} including the walks between missions": "unos {length} contando los trayectos entre misiones",
@@ -1249,5 +1247,7 @@
   "Get it on F-Droid": "Disponible en F-Droid",
   "OpenBanners is now an app. Get it on Google Play or F-Droid.": "OpenBanners ya es una app. Consíguela en Google Play o F-Droid.",
   "Google Play and the Google Play logo are trademarks of Google LLC.": "Google Play y el logotipo de Google Play son marcas de Google LLC.",
-  "Municipality": "Municipio"
+  "Municipality": "Municipio",
+  "Only the biggest banners – zoom in to see all": "Solo los banners más grandes – acerca para ver todos",
+  "Couldn't get your location. Zoom in on the map to see all banners.": "No se pudo obtener tu ubicación. Acerca el mapa para ver todos los banners."
 }

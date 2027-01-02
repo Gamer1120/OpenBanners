@@ -742,6 +742,65 @@ test("shows parent place as the top places list entry", async () => {
   ).toHaveAttribute("href", "/browse/leiden-8522");
 });
 
+test("keeps every higher level reachable when places share a name", async () => {
+  global.fetch.mockImplementation((url) => {
+    if (url.includes("/places/groningen-9a3b")) {
+      return jsonResponse({
+        id: "groningen-9a3b",
+        longName: "Groningen",
+        formattedAddress: "Groningen, Netherlands",
+        numberOfBanners: 66,
+        type: "locality",
+        parentPlace: {
+          id: "groningen-8374",
+          longName: "Groningen",
+          type: "administrative_area_level_2",
+          parentPlace: {
+            id: "groningen-903f",
+            longName: "Groningen",
+            type: "administrative_area_level_1",
+            parentPlace: {
+              id: "netherlands-2585",
+              longName: "Netherlands",
+              formattedAddress: "Netherlands",
+              type: "country",
+            },
+          },
+        },
+      });
+    }
+
+    if (url.includes("/places?used=true&parentPlaceId=groningen-9a3b")) {
+      return jsonResponse([]);
+    }
+
+    if (url.includes("/bnrs?") && url.includes("placeId=groningen-9a3b")) {
+      return jsonResponse([]);
+    }
+
+    throw new Error(`Unhandled fetch: ${url}`);
+  });
+
+  renderWithProviders(
+    <BrowsingPage placeId="groningen-9a3b" />,
+    { route: "/browse/groningen-9a3b" }
+  );
+
+  const scope = await screen.findByRole("navigation", { name: /scope/i });
+  expect(
+    await within(scope).findByRole("link", { name: "Groningen (Province)" })
+  ).toHaveAttribute("href", "/browse/groningen-903f");
+  expect(within(scope).getByRole("link", { name: "Groningen (Municipality)" })).toHaveAttribute(
+    "href",
+    "/browse/groningen-8374"
+  );
+  expect(within(scope).getByRole("link", { name: /^netherlands$/i })).toHaveAttribute(
+    "href",
+    "/browse/netherlands-2585"
+  );
+  expect(within(scope).getByText("Groningen (City)")).toHaveAttribute("aria-current", "page");
+});
+
 test("links country browse pages back to all countries", async () => {
   global.fetch.mockImplementation((url) => {
     if (url.includes("/places/netherlands-2585")) {

@@ -7,7 +7,7 @@ import SearchResults from "./components/SearchResults";
 import { BackButton } from "./components/TopMenu";
 import { parseMapBbox, formatMapBbox } from "./discoveryMapState";
 import { setUpTarget } from "./upNavigation";
-import { clearSuggestCache } from "./placeSuggest";
+import { clearSuggestCache, editDistance, suggestPlace } from "./placeSuggest";
 import { getPlaceMatchRank } from "./cityPlace";
 import { filterSummary } from "./components/discoveryMap/mapFilters";
 
@@ -86,6 +86,27 @@ describe("search", () => {
     const suggestion = await screen.findByRole("link", { name: "Enschede" }, { timeout: 3000 });
     expect(suggestion).toHaveAttribute("href", "/browse/enschede-1");
     expect(suggestion.closest(".did-you-mean").textContent).toBe("Did you mean Enschede?");
+  });
+
+  test("typos OpenStreetMap doesn't know fall back to the closest Bannergress place name", async () => {
+    global.fetch = vi.fn((url) => {
+      const text = String(url);
+      if (text.includes("/geocode/")) {
+        return ok({ result: null });
+      }
+      if (text.includes("/places?") && text.includes("query=ensc")) {
+        return ok([
+          { id: "lonsdale", longName: "Point Lonsdale", numberOfBanners: 2 },
+          { id: "enschede-1", longName: "Enschede", numberOfBanners: 200 },
+        ]);
+      }
+      return ok([]);
+    });
+    expect(editDistance("enschde", "enschede")).toBe(1);
+    expect(editDistance("amsetrdam", "amsterdam")).toBe(1);
+    expect((await suggestPlace("enschde"))?.id).toBe("enschede-1");
+    clearSuggestCache();
+    expect(await suggestPlace("xqzvwk")).toBeNull();
   });
 
   test("whole-word and prefix matches rank above inner substrings (nyc)", () => {
